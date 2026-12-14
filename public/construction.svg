@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 458 218" fill="none">
+  <defs>
+    <linearGradient id="arch" x1="0" y1="0" x2=".8" y2="1">
+      <stop stop-color="#ffbc89"/><stop offset=".44" stop-color="#f58a56"/><stop offset="1" stop-color="#df542e"/>
+    </linearGradient>
+    <linearGradient id="clay" x1="0" y1="0" x2=".5" y2="1">
+      <stop stop-color="#ffdab1"/><stop offset=".5" stop-color="#f49762"/><stop offset="1" stop-color="#d55b36"/>
+    </linearGradient>
+    <linearGradient id="inner" x2="1" y2=".3">
+      <stop stop-color="#8c3225"/><stop offset="1" stop-color="#ef7943"/>
+    </linearGradient>
+    <linearGradient id="risers" x2="0" y2="1">
+      <stop stop-color="#c7d9f4"/><stop offset="1" stop-color="#96b3de"/>
+    </linearGradient>
+    <linearGradient id="edge" x2=".8" y2=".6">
+      <stop stop-color="#7299cb"/><stop offset="1" stop-color="#325b9a"/>
+    </linearGradient>
+    <radialGradient id="ball" cx=".24" cy=".2" r=".84">
+      <stop stop-color="#8daddb"/><stop offset=".32" stop-color="#537fb9"/><stop offset=".65" stop-color="#305895"/><stop offset=".93" stop-color="#182e56"/><stop offset="1" stop-color="#283e61"/>
+    </radialGradient>
+    <radialGradient id="gold" cx=".26" cy=".22" r=".85">
+      <stop stop-color="#ffebac"/><stop offset=".5" stop-color="#ffcc60"/><stop offset=".89" stop-color="#e99824"/><stop offset="1" stop-color="#f3ae4d"/>
+    </radialGradient>
+    <filter id="shadow" x="-40%" y="-140%" width="200%" height="400%">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+    <filter id="paper">
+      <feTurbulence type="fractalNoise" baseFrequency=".87" numOctaves="3" stitchTiles="stitch" result="noise"/>
+      <feColorMatrix in="noise" type="saturate" values="0"/>
+      <feComposite in2="SourceGraphic" operator="in" result="texture"/>
+      <feBlend in="SourceGraphic" in2="texture" mode="soft-light" result="grain"/>
+      <feComposite in="grain" in2="SourceGraphic" operator="arithmetic" k2=".32" k3=".68"/>
+    </filter>
+    <pattern id="dot" width="14" height="14" patternUnits="userSpaceOnUse">
+      <circle cx="7" cy="7" r=".86" fill="#8e99a5"/>
+    </pattern>
+    <radialGradient id="fade"><stop offset=".6" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+    <mask id="mask"><ellipse cx="244" cy="109" rx="224" ry="118" fill="url(#fade)"/></mask>
+  </defs>
+  <rect width="458" height="218" fill="url(#dot)" opacity=".52" mask="url(#mask)"/>
+  <g stroke="#88929e" stroke-width=".85">
+    <path stroke-dasharray="3 4" d="m51 134 242 66m-175 2 271-86m-56-100v165M169 24v166M63 185l280-89M127 44l294 83"/>
+    <path d="M58 77h10m-5-5v10m317 93h12m-6-6v12M165 35h8m-4-4v8m238 76h10m-5-5v10M88 175h8m-4-4v8"/>
+  </g>
+  <g fill="#152846" filter="url(#shadow)">
+    <path d="m101 155 140 38 127-41-110-30z" opacity=".17"/>
+    <ellipse cx="304" cy="182" rx="59" ry="8" opacity=".25"/>
+    <ellipse cx="183" cy="183" rx="56" ry="7" opacity=".17"/>
+  </g>
+  <g filter="url(#paper)">
+    <!-- Extruded arch, projected onto two oblique planes. -->
+    <path d="M178 161V96C178 47 216 7 252 20L282 31L247 76L209 112L207 173Z" fill="url(#clay)"/>
+    <path d="M249 138V84C249 58 231 58 225 65L252 45l35 13v90l-10 2Z" fill="url(#inner)"/>
+    <path d="M207 173V107C207 34 307-7 307 72V139L277 150V86C277 46 237 71 237 102V163Z" fill="url(#arch)"/>
+    <path d="M207 173V107C207 34 307-7 307 72" stroke="#ffcf9f" opacity=".65"/>
+    <!-- Four steps -->
+    <path fill="url(#edge)" d="m189 191 57-20v-19l-57 20zm-29-28 57-20v-18l-57 20zm-28-26 57-20V99l-57 20zm-28-27 57-20V72l-57 20z"/>
+    <path fill="#d9e7f9" d="m76 84 57-20 28 8-57 20zm28 26 57-20 28 9-57 20zm28 27 57-20 28 8-57 20zm28 26 57-20 29 9-57 20z"/>
+    <path fill="url(#risers)" d="M76 84v73l113 34v-19l-29-9v-18l-28-8v-18l-28-9V92Z"/>
+    <circle cx="303" cy="145" r="40" fill="url(#ball)"/>
+    <circle cx="141" cy="47" r="17" fill="url(#gold)"/>
+  </g>
+  <g stroke="#6e7d90" stroke-width="1.1" stroke-linejoin="round">
+    <path d="m342 54 31-11 32 9v34l-31 11-32-9zM342 54l32 9 31-11m-31 11v34"/>
+    <path stroke-dasharray="3 3" d="M342 88l31-11V43m0 34 32 9"/>
+  </g>
+</svg>
