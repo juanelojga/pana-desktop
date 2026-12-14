@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pana Design System</title>
+    <link rel="icon" href="/pana.svg" />
+    <script>
+      try {
+        const theme = localStorage.getItem('pana-theme')
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme
+      } catch {}
+    </script>
+    <!-- pana:design -->
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <aside id="sidebar">
+      <a class="brand" href="#overview"
+        ><img src="/pana.svg" width="32" height="32" alt="" />Pana <span id="version"></span
+      ></a>
+      <div id="search-trigger"></div>
+      <nav class="pana-side-nav" aria-label="Design system"></nav>
+      <div id="source"></div>
+    </aside>
+    <div class="workspace">
+      <header>
+        <button
+          id="menu"
+          type="button"
+          class="pana-button pana-button--ghost pana-icon-button"
+          aria-label="Toggle navigation"
+          aria-controls="sidebar"
+          data-pana-tooltip="Toggle navigation"
+        ></button>
+        <hr class="pana-hr--vertical" />
+        <nav id="trail" aria-label="Breadcrumb"></nav>
+        <div id="tools"></div>
+      </header>
+      <main tabindex="-1"></main>
+    </div>
+    <dialog id="mobile-menu" class="pana-bottom-sheet" aria-label="Navigation" data-height="hug">
+      <div class="pana-bottom-sheet__panel">
+        <div class="pana-bottom-sheet__handle" aria-hidden="true"></div>
+        <div class="pana-bottom-sheet__header">
+          <h3 class="pana-bottom-sheet__title">Navigation</h3>
+          <button
+            type="button"
+            class="pana-button pana-button--ghost pana-icon-button pana-bottom-sheet__close"
+            aria-label="Close"
+            data-sheet-close
+          ></button>
+        </div>
+        <div class="pana-bottom-sheet__body"></div>
+      </div>
+    </dialog>
+    <dialog
+      class="pana-dialog pana-command-palette"
+      id="search"
+      aria-label="Search the design system"
+      data-hotkey="k"
+    >
+      <div class="pana-command-palette__input">
+        <input
+          type="search"
+          role="combobox"
+          aria-expanded="true"
+          aria-controls="results"
+          aria-autocomplete="list"
+          aria-label="Search"
+          placeholder="Search foundations, components, templates…"
+          autocomplete="off"
+          autofocus
+        />
+      </div>
+      <div id="results" class="pana-command-palette__list" role="listbox" aria-label="Pages"></div>
+      <div class="pana-command-palette__footer">
+        <span class="pana-command-palette__hint"
+          ><kbd class="pana-kbd">↑</kbd><kbd class="pana-kbd">↓</kbd> Navigate</span
+        >
+        <span class="pana-command-palette__hint"><kbd class="pana-kbd">↵</kbd> Open</span>
+        <span class="pana-command-palette__hint"><kbd class="pana-kbd">Esc</kbd> Close</span>
+      </div>
+    </dialog>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

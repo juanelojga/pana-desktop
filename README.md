@@ -1,1 +1,38 @@
-# pana-desktop
+# Pana Desktop
+
+A standalone Vite frontend built with the [Pana Design System](https://github.com/juanelojga/pana-system-design). The initial screen is a component explorer. It runs locally without a Pana host, SDK, or backend.
+
+## Run
+
+Use Node.js 22.12 or later.
+
+```sh
+npm ci
+npm run dev
+```
+
+Use Ctrl+K or Cmd+K to search. Choose a component to try its live preview, copy its example markup, or read its spec. The theme selector follows the system by default.
+
+## Build a screen
+
+- Add component IDs to `panaDesign([...])` in [vite.config.js](vite.config.js). Vite resolves dependencies from [the component index](public/design/index.json) and injects styles and scripts at the marker in [index.html](index.html).
+- Use [the design guide](public/design/DESIGN.md) and the corresponding `public/design/components/<id>/README.md` for markup, accessibility, and behavior. For dynamically rendered controls, call the component's initialization method if needed.
+- The shell, search, and routes live in [src/main.js](src/main.js). [src/overview.js](src/overview.js) shows how to compose controls on a page. Use the `--pana-*` tokens for layout and theme values in [src/style.css](src/style.css).
+- The Pana kit and the gallery examples are independent of the shell. The demo templates use sample data.
+
+## Check
+
+```sh
+npx playwright install chromium
+npm test
+```
+
+The Playwright suite builds the app and checks the production preview. Run `npm run build` to write the static site to `dist/` and `npm run preview` to serve it at the origin root.
+
+## Source
+
+[juanelojga/pana-system-design at c7f4e4a](https://github.com/juanelojga/pana-system-design/tree/c7f4e4ad675303904c252173b8c78768625aefd6/com.juanelojga.design-showcase/gui) supplies the unchanged `design/` and `catalog.json` in `public/`. This is Pana Design System v0.1.0, schema 4, pinned at [c1febc3](https://github.com/ultr4nerd/pana-design-system/tree/c1febc3d4c26be75f1f1af4c02345878796b3534). No sibling checkout is required.
+
+To update, replace both entries together from the same showcase commit, refresh `public/RELEASE.json` from its pinned design submodule, update the commit references here, and run the tests. Keep local changes outside the snapshot.
+
+The kit includes the [font notices](public/design/fonts/LICENSES.md) and [Hugeicons license](public/design/icons/hugeicons/LICENSE.md). Additional shell icons in `src/icons.json` are from [Hugeicons Free 4.5.0](src/ICONS-LICENSE.md). The overview illustration and orange mark are local artwork.
