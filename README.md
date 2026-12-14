@@ -29,6 +29,19 @@ npm test
 
 The Playwright suite builds the app and checks the production preview. Run `npm run build` to write the static site to `dist/` and `npm run preview` to serve it at the origin root.
 
+## Agent skills
+
+[Codex skills](.agents/skills/) and [Claude Code links](.claude/skills/) share one set of instructions. [AGENTS.md](AGENTS.md) covers desktop conventions. Run `npm run check:skills` to verify the checkout.
+
+| Work | Skills |
+| --- | --- |
+| Pana | [open-pana](.agents/skills/open-pana/SKILL.md), [ask-pana](.agents/skills/ask-pana/SKILL.md), [build-trick](.agents/skills/build-trick/SKILL.md) |
+| Planning | [grilling](.agents/skills/grilling/SKILL.md), [grill-with-docs](.agents/skills/grill-with-docs/SKILL.md), [to-spec](.agents/skills/to-spec/SKILL.md), [to-tickets](.agents/skills/to-tickets/SKILL.md) |
+| Engineering | [domain-modeling](.agents/skills/domain-modeling/SKILL.md), [codebase-design](.agents/skills/codebase-design/SKILL.md), [tdd](.agents/skills/tdd/SKILL.md), [implement](.agents/skills/implement/SKILL.md) |
+| Review and documentation | [trick-review](.agents/skills/trick-review/SKILL.md), [pr](.agents/skills/pr/SKILL.md), [retro](.agents/skills/retro/SKILL.md), [writing-for-agents](.agents/skills/writing-for-agents/SKILL.md) |
+
+The shared skills come from [pana-system-design at c7f4e4a](https://github.com/juanelojga/pana-system-design/tree/c7f4e4ad675303904c252173b8c78768625aefd6/.agents/skills) with desktop-specific guidance. See [credits](.agents/skills/CREDITS.md). The trick scaffold runs in the upstream project.
+
 ## Source
 
 [juanelojga/pana-system-design at c7f4e4a](https://github.com/juanelojga/pana-system-design/tree/c7f4e4ad675303904c252173b8c78768625aefd6/com.juanelojga.design-showcase/gui) supplies the unchanged `design/` and `catalog.json` in `public/`. This is Pana Design System v0.1.0, schema 4, pinned at [c1febc3](https://github.com/ultr4nerd/pana-design-system/tree/c1febc3d4c26be75f1f1af4c02345878796b3534). No sibling checkout is required.
