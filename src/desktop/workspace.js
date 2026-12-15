@@ -245,7 +245,7 @@ export async function syncDesks(m, first) {
         ? { view: 'list' }
         : m.device.home
           ? { view: m.device.last ? 'desk' : 'list', deskId: m.device.last }
-          : { view: 'library' },
+          : { view: m.device.startOnHome ? 'home' : 'library' },
     )
     m.pages.set(key, pageState(m))
     if (links.length) {

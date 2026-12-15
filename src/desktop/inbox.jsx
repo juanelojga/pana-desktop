@@ -239,7 +239,8 @@ export function InboxButton({ m }) {
   const total = m.device.count !== false && m.data.inbox.filter((i) => !i.read).length
   return (
     <Button
-      icon="inbox"
+      icon={m.phone ? undefined : 'inbox'}
+      small={m.phone}
       aria-label="Inbox"
       aria-expanded={!!m.side}
       variant="ghost"

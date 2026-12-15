@@ -17,18 +17,29 @@ const choices = [
 ]
 
 export function Views({ m }) {
+  const active = ['desk', 'review'].includes(m.view) ? 'list' : m.view
   const root = useRef()
   useLayoutEffect(() => {
     const el = root.current
     PanaTabs.attach(el)
-    const change = (e) => m.visit(e.detail.value)
+    const change = (e) => {
+      const view = e.detail.value
+      m.visit(view)
+      if (view !== 'list' && !!m.device.startOnHome !== (view === 'home'))
+        m.store({ startOnHome: view === 'home' })
+    }
     el.addEventListener('pana-change', change)
     return () => el.removeEventListener('pana-change', change)
   }, [])
   return (
-    <nav class="pana-tabs pana-tabs--lg" aria-label="Desktop views" ref={root}>
+    <nav
+      class={m.phone ? 'pana-tabs' : 'pana-tabs pana-tabs--lg'}
+      aria-label="Desktop views"
+      ref={root}
+    >
       <div class="pana-tabs__strip">
         {[
+          ['home', 'Home'],
           ['library', 'All tricks'],
           ['list', 'Desks'],
         ].map(([id, label]) => (
@@ -37,7 +48,7 @@ export function Views({ m }) {
             class="pana-tab"
             key={id}
             data-value={id}
-            aria-current={(id === 'library') === (m.view === 'library') ? 'true' : undefined}
+            aria-current={id === active ? 'true' : undefined}
           >
             <span class="pana-tab__label" data-label={label}>
               {label}
@@ -135,7 +146,7 @@ function DeskList({ m }) {
       <div class="home-choice">
         <Group
           label="On this device"
-          helper="Open your last desk when you visit Desktop. Switch this off to start in All tricks."
+          helper="Open your last desk when you visit Desktop. Switch this off to return to Home or All tricks."
         >
           <Switch
             label="Start with Desks"

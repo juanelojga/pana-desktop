@@ -304,6 +304,7 @@ dialog.pana-dialog.wide {
     text-align: start;
     padding-block: var(--pana-space-2);
   }
+  .tile .shortcut-art,
   .tile .emblem {
     width: 44px;
     height: 44px;
