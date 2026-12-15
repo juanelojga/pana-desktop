@@ -1,6 +1,6 @@
 # Desks progress
 
-**Current release** — Pana Desktop 0.2.0 installed on Development. [Deployment checks](#deployment).
+**Current release** — Pana Desktop 0.2.0 · Development · [`cd0363d` verified on staging](#installed-revision).
 
 **Verification** — [Specifications 00–08 in the installed trick](#installed-trick) · [Build and browser results](#development-checks) · [Follow-up verification](#follow-up-verification). Host-only criteria remain open.
 
@@ -9,14 +9,14 @@ Update this summary and the relevant row at each transition. Follow the [decisio
 | ID | Assignment | Status | Approval reference | Latest checkpoint or review | Acceptance reference |
 | --- | --- | --- | --- | --- | --- |
 | 00 | [Host discovery](specs/00-host-discovery.md) | Trick boundary verified | [Dec 14](#decision-log) | [Discovery](#discovery) · [Trick](#installed-trick) | — |
-| 01 | [Launcher](specs/01-launcher.md) | Verified in trick · native gaps | [Dec 14](#decision-log) | [Review 01](#review-01) | — |
-| 02 | [Responsive launcher](specs/02-responsive-launcher.md) | Verified in trick | [Dec 14](#decision-log) | [Review 02](#review-02) | — |
-| 03 | [Notification inbox](specs/03-notification-inbox.md) | Verified in trick · native gaps | [Dec 14](#decision-log) | [Review 03](#review-03) | — |
+| 01 | [Launcher](specs/01-launcher.md) | Verified in trick · native gaps | [Dec 14](#decision-log) | [Review 01](#review-01) · [Follow-up](#follow-up-verification) | — |
+| 02 | [Responsive launcher](specs/02-responsive-launcher.md) | Verified in trick | [Dec 14](#decision-log) | [Review 02](#review-02) · [Follow-up](#follow-up-verification) | — |
+| 03 | [Notification inbox](specs/03-notification-inbox.md) | Verified in trick · native gaps | [Dec 14](#decision-log) | [Review 03](#review-03) · [Follow-up](#follow-up-verification) | — |
 | 04 | [Priority banners](specs/04-priority-banners.md) | Verified in trick · native gaps | [Dec 14](#decision-log) | [Review 04](#review-04) | — |
 | 05 | [Desks home](specs/05-desks-home.md) | Verified in trick · native gaps | [Dec 14](#decision-log) | [Review 05](#review-05) | — |
 | 06 | [Notes and documents](specs/06-notes-and-documents.md) | Verified in trick · native gaps | [Dec 14](#decision-log) | [Review 06](#review-06) | — |
 | 07 | [Desk organization](specs/07-desk-organization.md) | Verified in trick | [Dec 14](#decision-log) | [Review 07](#review-07) | — |
-| 08 | [Rewind](specs/08-rewind.md) | Verified in trick · native gaps | [Dec 14](#decision-log) | [Review 08](#review-08) | — |
+| 08 | [Rewind](specs/08-rewind.md) | Verified in trick · native gaps | [Dec 14](#decision-log) | [Review 08](#review-08) · [Follow-up](#follow-up-verification) | — |
 
 ## Decision log
 
@@ -262,7 +262,7 @@ The staging shell shares space with chat. The isolated visual tests use the full
 - `4214486` · A library refresh could remove its waiting banner and leave the open search menu in the previous position. Desktop now repositions the menu after a render. The test checks its own trigger, viewport bounds, focus and Escape. [Search menu at 1440×900, light](evidence/01-search-1440x900-light.png).
 - `cd0363d` · Rewind could take focus back from the name field if editing started immediately after navigation. Focus restoration now respects a field that was focused in the meantime. Both immediate typing and the original cancel flow passed 12 times each on WebKit, including rejection of a whitespace-only name.
 
-**Self-review.** The fixes change Desktop's presentation and its compiled GUI. No change to the design snapshot, handler contracts, database, library order or saved preferences. Repeated the three affected test files twice in Chromium with 40 passes. Rebuilt all 314 captures at the original sizes in both themes. Compared them with the previous release and inspected all changed captures, including the priority and earlier groups in light and dark.
+**Self-review.** The fixes change Desktop's presentation and its compiled GUI. No change to the design snapshot, handler contracts, database, library order or saved preferences. The launcher, responsive and inbox suites ran twice in Chromium. All 40 tests passed. Rebuilt all 314 captures at the original sizes in both themes. Compared them with the previous release and inspected all changed captures, including the priority and earlier groups in light and dark.
 
 **Final checks.** Built `cd0363d` from a clean archive with Node 24.14.0 and Python 3.12.16. The packaged GUI matched the committed files byte for byte. The strict trick check reported zero errors and zero warnings. All 15 skill definitions and links passed.
 
@@ -273,3 +273,9 @@ The staging shell shares space with chat. The isolated visual tests use the full
 | `npx playwright test --browser=webkit` | 68 passed |
 
 The [browser test boundaries](#development-checks) are unchanged. The local review at `~/.local/share/pana-desktop/reviews/2026-12-14/review.html` includes the 12 original welcome captures and all 314 screenshots from this build. Each image decoded successfully. The gallery and its ZIP contain only synthetic examples.
+
+### Installed revision
+
+2026-12-14 · 22:20 America/Guayaquil · [PR #8](https://github.com/juanelojga/pana-desktop/pull/8) merged into `release/next` at `252d66c`. The merged trick directory matches the tested package at `cd0363d`. After a fast-forward pull, `npm ci --no-audit --no-fund`, `npm run check:skills` and `npm test` passed again. Both builds, 15 backend tests and 68 Chromium tests completed with a clean working tree.
+
+Backstage reported **Up to date** for Pana Desktop on Development at `cd0363d`. The installed welcome screen and Desks loaded successfully. The checks covered all four [staging sizes](#deployment). Two runs started at 375×812 with notification preferences open. Each run activated Close and immediately widened the screen, once to 768×1024 and once to the default browser size. The sheet stayed closed both times and focus returned to the collapsed Inbox button. The checks left the desk list and preferences unchanged and sent no library or card requests to live chat.
