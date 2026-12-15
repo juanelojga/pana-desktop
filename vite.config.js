@@ -52,6 +52,7 @@ function desktopTrick() {
     'bottomsheet',
     'alertdialog',
     'overflowlist',
+    'tabs',
     'timeinput',
     'group',
     'selector',

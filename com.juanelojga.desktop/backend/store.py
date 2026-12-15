@@ -33,6 +33,15 @@ trick = Trick([
     ALTER TABLE activity ADD COLUMN resolved INTEGER NOT NULL DEFAULT 0;
     CREATE INDEX activity_source ON activity(source, category, resolved);
     """,
+    """
+    CREATE TABLE desks (
+        id TEXT PRIMARY KEY, folded TEXT UNIQUE NOT NULL, body TEXT NOT NULL
+    );
+    CREATE TABLE receipts (
+        operation TEXT PRIMARY KEY, signature TEXT NOT NULL, result TEXT NOT NULL,
+        history TEXT, created INTEGER NOT NULL DEFAULT (unixepoch())
+    );
+    """,
 ])
 
 

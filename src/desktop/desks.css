@@ -1,0 +1,197 @@
+.workspace .desktop-tools {
+  justify-content: space-between;
+  gap: var(--pana-space-1);
+  margin-bottom: var(--pana-space-2);
+}
+.desktop-tools .pana-tabs {
+  min-width: 0;
+  max-width: 100%;
+}
+.desk-board,
+.desk-list,
+.editor,
+.picker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--pana-space-4);
+  align-content: start;
+}
+.desk-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr));
+  gap: var(--pana-space-5);
+}
+.desk-card {
+  display: grid;
+  gap: var(--pana-space-3);
+  align-content: start;
+  grid-template-columns: minmax(0, 1fr);
+  border: var(--pana-border-width) solid var(--pana-color-border);
+  min-width: 0;
+  color: inherit;
+  background: var(--pana-color-background-surface);
+  border-radius: var(--pana-radius-container);
+  padding: var(--pana-space-2);
+  cursor: pointer;
+  text-align: start;
+}
+.desk-card .bar {
+  padding: 0 var(--pana-space-3) var(--pana-space-2);
+}
+.desk-card:hover {
+  box-shadow: var(--pana-shadow-low);
+}
+.desk-card:focus-visible {
+  outline: var(--pana-focus-ring-width) solid var(--pana-color-focus-ring);
+  outline-offset: var(--pana-focus-ring-offset);
+}
+.cover {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: var(--pana-radius-container);
+  background: var(--pana-color-background-muted);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: clamp(180px, 20vw, 260px);
+  padding: var(--pana-space-8);
+}
+.cover img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 80% center;
+  z-index: -2;
+}
+.cover-copy {
+  width: 49%;
+  overflow-wrap: anywhere;
+}
+.cover-name {
+  font: var(--pana-font-weight-display)
+    clamp(var(--pana-font-size-display), 4vw, calc(1.65 * var(--pana-font-size-display)))/1.1
+    var(--pana-font-family-display);
+  letter-spacing: -0.035em;
+}
+.cover-copy p {
+  margin-top: var(--pana-space-2);
+  line-height: var(--pana-font-line-height-body);
+}
+.cover.mini {
+  min-height: 136px;
+  padding: var(--pana-space-5);
+  border-radius: var(--pana-radius-container-inner);
+}
+.cover.mini .cover-name,
+.major {
+  font: var(--pana-font-weight-title) var(--pana-font-size-title)/var(--pana-font-line-height-title)
+    var(--pana-font-family-title);
+}
+.cover.mini p {
+  font-size: var(--pana-font-size-secondary);
+  line-height: var(--pana-font-line-height-secondary);
+  margin-top: var(--pana-space-1);
+}
+.cover.mini img {
+  object-fit: cover;
+  object-position: 83% center;
+}
+.cover::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, var(--pana-color-background-card-muted), transparent 70%);
+  opacity: 0.52;
+}
+.cover.mini::before {
+  opacity: 0.94;
+}
+.major {
+  margin-top: var(--pana-space-3);
+}
+.board-slots {
+  margin: 0;
+  grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+}
+.slot {
+  min-width: 0;
+  min-height: 138px;
+}
+.buttons {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--pana-space-2);
+}
+.review-items {
+  padding-inline-start: var(--pana-space-6);
+}
+.home-choice {
+  max-width: 480px;
+  margin-block: var(--pana-space-4);
+}
+.first-desk {
+  max-width: 680px;
+  justify-self: center;
+  width: 100%;
+  padding-top: var(--pana-space-8);
+}
+.first-desk .cover {
+  min-height: 158px;
+}
+.first-desk .cover::before {
+  content: none;
+}
+.picker {
+  gap: var(--pana-space-1);
+}
+.picker .launch > :last-child {
+  margin-inline-start: auto;
+  flex: none;
+}
+@media (max-width: 700px) {
+  .cover {
+    padding: var(--pana-space-5);
+    min-height: 160px;
+  }
+  .cover::before {
+    opacity: 1;
+  }
+  .cover-copy {
+    width: 60%;
+  }
+  .board-slots {
+    grid-template-columns: repeat(auto-fill, minmax(116px, 1fr));
+  }
+}
+@media (max-width: 540px) {
+  .board-slots {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .slot {
+    min-height: 60px;
+  }
+  .cover img {
+    object-position: 82% center;
+  }
+  .cover::before {
+    background: linear-gradient(
+      90deg,
+      var(--pana-color-background-muted),
+      color-mix(in srgb, var(--pana-color-background-muted) 75%, transparent) 40%,
+      transparent 76%
+    );
+  }
+  .desktop-tools .pana-tab {
+    padding-inline: var(--pana-space-2);
+  }
+}
+@media (max-width: 360px) {
+  .desktop-tools .pana-button > .pana-icon {
+    display: none;
+  }
+}

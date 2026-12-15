@@ -136,3 +136,50 @@ class DesktopTest(unittest.TestCase):
         self.env["TRICK_CALLER_ROLE"] = "guest"
         self.rule(fails=True)
         self.call("mark_read", ids="[1]", fails=True)
+
+    def edit(self, kind, *, operation=None, fails=False, **data):
+        import uuid
+        return self.call("edit_desks", operation=operation or uuid.uuid4().hex,
+                         change=json.dumps({"kind": kind, **data}), fails=fails)
+
+    def test_create_rename_and_recover_without_duplicating(self):
+        self.edit("create", name=" ", fails=True)
+        result = self.edit("create", operation="create1", name="Cuenca")
+        self.assertEqual(result, self.edit("create", operation="create1", name="Cuenca"))
+        self.assertEqual(result, self.call("receipt", operation="create1"))
+        self.assertFalse(self.call("receipt", operation="missing")["found"])
+        self.edit("create", operation="create1", name="Studio", fails=True)
+        self.edit("create", name=" cuenca  ", fails=True)
+        desk, = self.call("workspace")["desks"]
+        self.assertEqual(desk["id"], result["desk"])
+        self.edit("rename", desk=desk["id"], rev=desk["rev"], name="Viaje", cover="studio")
+        conflict = self.edit("rename", desk=desk["id"], rev=desk["rev"], name="Stale")
+        self.assertTrue(conflict["conflict"])
+        final, = self.call("workspace")["desks"]
+        self.assertEqual((final["id"], final["name"], final["cover"]), (desk["id"], "Viaje", "studio"))
+        self.assertEqual(final["rev"], desk["rev"] + 1)
+        self.env["TRICK_CALLER_ROLE"] = "guest"
+        self.edit("create", name="Forbidden", fails=True)
+        self.call("receipt", operation="create1", fails=True)
+
+    def test_shared_membership_and_optimistic_revisions(self):
+        self.sync()
+        a, b = [self.edit("create", name=n)["desk"] for n in ("Trip", "Plan")]
+        added = self.edit("add", desk=a, rev=1, ref="t:test.todo")
+        self.assertTrue(self.edit("add", desk=a, rev=1, ref="t:test.notes")["conflict"])
+        duplicate = self.edit("add", desk=a, rev=2, ref="t:test.todo")
+        self.assertTrue(duplicate["duplicate"])
+        self.assertEqual(added["focus"], duplicate["focus"])
+        self.edit("add", desk=b, rev=1, ref="t:test.todo")
+        self.edit("add", desk=b, rev=2, ref="t:test.foreign", fails=True)
+        self.edit("remove", desk=a, rev=2, item=added["focus"])
+        result = self.call("workspace")
+        self.assertEqual(result["library"], APPS)
+        self.assertEqual(result["rules"], [])
+        first, second = result["desks"]
+        self.assertEqual(first["items"], [])
+        self.assertEqual(second["items"][0]["ref"], "t:test.todo")
+        self.sync([])
+        self.assertEqual(self.call("workspace")["desks"][1]["items"], second["items"])
+        self.edit("add", desk=a, rev=3, ref="t:test.todo", fails=True)
+        self.edit("add", desk="unknown", rev=1, ref="t:test.notes", fails=True)

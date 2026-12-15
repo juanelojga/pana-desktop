@@ -5,6 +5,13 @@
   "icon": "hugeicons:grid-view",
   "entrypoint": "gui/index.html",
   "events": {
+    "edit_desks": {
+      "schema": {
+        "operation": "string",
+        "change": "string"
+      },
+      "handler": "scripts/run.sh"
+    },
     "sync_library": {
       "schema": {
         "items": "string"
@@ -48,6 +55,13 @@
     },
     "workspace": {
       "params": {},
+      "handler": "scripts/run.sh",
+      "returns": "object"
+    },
+    "receipt": {
+      "params": {
+        "operation": "string"
+      },
       "handler": "scripts/run.sh",
       "returns": "object"
     },

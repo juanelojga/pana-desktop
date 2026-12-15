@@ -4,6 +4,7 @@ import { session } from './session'
 import { Loading, Problem, Button, Banner } from './ui'
 import { Library, Favorites } from './library'
 import './style.css'
+import { Views, Desks, DeskDialogs } from './desks'
 import { InboxButton, Side, Priority } from './inbox'
 
 function Pending({ m }) {
@@ -67,14 +68,23 @@ function Desktop({ m }) {
       <Favorites m={m} />
       <main class="workspace">
         <div class="desktop-tools">
+          <Views m={m} />
           <InboxButton m={m} />
         </div>
         {!m.modal && !m.side && <Problem m={m} />}
         <Pending m={m} />
-        <Library m={m} />
+        {m.notice && (
+          <Banner title={m.notice}>
+            <Button small onClick={() => m.update({ notice: null })}>
+              Dismiss
+            </Button>
+          </Banner>
+        )}
+        {m.view === 'library' ? <Library m={m} /> : <Desks m={m} />}
       </main>
       <Side m={m} />
       <Priority m={m} />
+      <DeskDialogs m={m} />
     </div>
   )
 }

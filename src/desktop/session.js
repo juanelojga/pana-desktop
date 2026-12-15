@@ -1,3 +1,4 @@
+import { installDesks, syncDesks } from './workspace'
 import { installDelivery, reconcileDelivery } from './delivery'
 // The server issues a stable, opaque namespace for this installation.
 // Only preferences and opaque IDs belong here, never display names or files.
@@ -27,6 +28,10 @@ export function session(sdk, paint) {
 
   function reset() {
     generation++
+    state.pages?.clear()
+    state.notice = state.deskId = state.expanded = null
+    state.selection = []
+    state.arranging = false
     PanaContextMenu.close()
     state.toast?.dismiss()
     clearTimeout(state.due)
@@ -55,17 +60,21 @@ export function session(sdk, paint) {
     }
   }
 
-  function store(change) {
+  function store(change, retry) {
     const next = { ...readDevice(), ...change }
     try {
       localStorage.setItem(state.key, JSON.stringify(next))
     } catch {
-      displayError('Could not save on this device.', () => {
-        if (store(change)) {
-          state.error = null
-          paint()
-        }
-      })
+      displayError(
+        'Could not save on this device.',
+        retry ||
+          (() => {
+            if (store(change)) {
+              state.error = null
+              paint()
+            }
+          }),
+      )
       return false
     }
     state.device = next
@@ -90,7 +99,8 @@ export function session(sdk, paint) {
       displayError(data?.error || 'Desktop is unavailable.', refresh)
       return
     }
-    if (state.data?.scope !== data.scope) {
+    const first = state.data?.scope !== data.scope
+    if (first) {
       if (state.data) reset()
       state.key = 'pana-desktop:' + sdk.id + ':' + data.scope
       state.device = readDevice()
@@ -101,7 +111,8 @@ export function session(sdk, paint) {
       const status = data.requests[state.pending.request]
       if (status && status !== 'pending') state.pending.status = status
     }
-    return reconcileDelivery(state)
+    await syncDesks(state, first)
+    if (state.data === data) return reconcileDelivery(state)
   }
 
   async function perform(work, retry = () => perform(work)) {
@@ -196,6 +207,7 @@ export function session(sdk, paint) {
   setInterval(() => {
     if (!document.hidden && !state.busy) refresh()
   }, 10000)
+  installDesks(state)
   installDelivery(state)
   return Object.assign(state, {
     readDevice,

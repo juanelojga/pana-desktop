@@ -50,6 +50,7 @@ export function appActions(m, id) {
     if (index < ids.length - 1) result.push({ label: 'Move down', run: () => move(m, id, index + 1) })
   }
   if (app) result.push({ label: 'Notification settings', run: () => m.openSide('source', id) })
+  if (app) result.push({ label: 'Add to desk', run: () => m.show({ type: 'place', ref: 't:' + id }) })
   return result
 }
 
@@ -61,7 +62,7 @@ export function Emblem({ app }) {
   )
 }
 
-export function Launch({ m, id, compact = false }) {
+export function Launch({ m, id, compact = false, placement, actions }) {
   const app = m.app(id)
   const name = app?.name || 'Unavailable'
   return (
@@ -69,11 +70,12 @@ export function Launch({ m, id, compact = false }) {
       type="button"
       class={compact ? 'launch compact' : 'launch'}
       data-app={id}
+      data-placement={placement}
       aria-label={app ? 'Ask Pana to open ' + name : name}
       disabled={!app}
       aria-disabled={app ? m.busy : undefined}
       aria-current={app && m.pending?.id === id ? 'true' : undefined}
-      {...contextProps(appActions(m, id))}
+      {...contextProps(actions || appActions(m, id))}
       onClick={() => {
         if (!m.busy) m.ask({ id })
       }}
@@ -131,7 +133,7 @@ function Dock({ m, ids }) {
           variant="ghost"
           icon="grid-view"
           onClick={() => {
-            m.update({ view: 'library', query: '' })
+            m.visit('library')
             document.getElementById('all-tricks')?.focus()
           }}
         >
@@ -168,7 +170,7 @@ export function Favorites({ m }) {
           <Button
             icon="grid-view"
             onClick={() => {
-              m.update({ modal: null, view: 'library', query: '', editing: true })
+              m.visit('library', null, null, { editing: true })
               requestAnimationFrame(() => document.getElementById('all-tricks')?.focus())
             }}
           >

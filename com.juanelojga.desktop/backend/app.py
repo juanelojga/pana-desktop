@@ -3,6 +3,7 @@ import json
 import sys
 
 import alerts
+import desks
 
 from pana_trick import Fail
 from store import trick, account, require_owner, library, replace_library, identifier, target_for, requests
@@ -36,13 +37,23 @@ def register(group, *fields):
 
 @register("queries")
 def overview(db):
-    return {"tricks": len(library(db))}
+    return {"tricks": len(library(db)), "desks": len(desks.snapshot(db))}
 
 
 @register("queries")
 def workspace(db):
-    return {**alerts.snapshot(db), "scope": account(db), "library": library(db), "requests": requests(db),
+    return {**alerts.snapshot(db), "desks": desks.snapshot(db), "scope": account(db), "library": library(db), "requests": requests(db),
             "synced": db.execute("SELECT synced FROM account").fetchone()[0]}
+
+
+@register("events", "operation", "change")
+def edit_desks(db, operation, change):
+    return desks.edit(db, operation, change)
+
+
+@register("queries", "operation")
+def receipt(db, operation):
+    return desks.receipt(db, operation)
 
 
 @register("events", "items")

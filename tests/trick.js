@@ -73,6 +73,8 @@ export const test = base.extend({
       calls: [],
       fail: null,
       drop: null,
+      edit: (change, operation = crypto.randomUUID()) =>
+        call('edit_desks', { operation, change: JSON.stringify(change) }),
       rule: (source, category, mode) => call('set_rule', { source, category, mode }),
       sync: (items = apps) => call('sync_library', { items: JSON.stringify(items) }),
       async seedDevice(target, preferences) {

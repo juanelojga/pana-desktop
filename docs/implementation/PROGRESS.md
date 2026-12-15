@@ -1,8 +1,8 @@
 # Desks progress
 
-**Current assignment** — 05 · Desks home. [Scope and evidence](#installed-trick).
+**Current assignment** — 06 · Notes and documents. [Scope and evidence](#installed-trick).
 
-**Next action** — Implement stable shared desks, local layouts and explicit Desktop home choice.
+**Next action** — Verify access-controlled references and recovery for moved notes and missing uploads.
 
 Update this summary and the relevant row at each transition. Follow the [decision rules](EXECUTION.md#human-decisions). Keep completed checkpoints and evidence references available across sessions. A dash means no record yet.
 
@@ -13,8 +13,8 @@ Update this summary and the relevant row at each transition. Follow the [decisio
 | 02 | [Responsive launcher](specs/02-responsive-launcher.md) | Verified in trick | [Dec 14](#decision-log) | [Review 02](#review-02) | — |
 | 03 | [Notification inbox](specs/03-notification-inbox.md) | Verified in trick · native gaps | [Dec 14](#decision-log) | [Review 03](#review-03) | — |
 | 04 | [Priority banners](specs/04-priority-banners.md) | Verified in trick · native gaps | [Dec 14](#decision-log) | [Review 04](#review-04) | — |
-| 05 | [Desks home](specs/05-desks-home.md) | In progress | [Dec 14](#decision-log) | — | — |
-| 06 | [Notes and documents](specs/06-notes-and-documents.md) | Approved | [Dec 14](#decision-log) | — | — |
+| 05 | [Desks home](specs/05-desks-home.md) | Verified in trick · native gaps | [Dec 14](#decision-log) | [Review 05](#review-05) | — |
+| 06 | [Notes and documents](specs/06-notes-and-documents.md) | In progress | [Dec 14](#decision-log) | — | — |
 | 07 | [Desk organization](specs/07-desk-organization.md) | Approved | [Dec 14](#decision-log) | — | — |
 | 08 | [Rewind](specs/08-rewind.md) | Approved | [Dec 14](#decision-log) | — | — |
 
@@ -147,3 +147,19 @@ The verification boundary is the packaged GUI, manifest, SDK calls, actual handl
 `npm test` passed both builds, 4 Python tests and 34 Playwright tests, including Explorer. See `~/.local/share/pana-desktop/reviews/2026-12-14/04/` for `suite.log`, `changes.patch` and `04-{state}-{width}x{height}-{theme}.png`. Reviewed light and dark in Chromium at 1440×900, 1024×768, 768×1024 and 375×812 using synthetic data and the actual package behind an emulated SDK. No physical-device or native host suite.
 
 **Self-review.** Reviewed light and dark with keyboard focus and compact controls. Fixed a separate overflow remeasurement race and repeated the rotation test five times. Permission and time are simulated in isolated browser tests. No system notifications were issued. Desktop applies its own quiet hours while open. Native quiet hours, other Pana replies, delivery above a different trick and physical audio output are unverified.
+
+### Review 05
+
+2026-12-14 · Shared desks and local home · Development from `6a5fdb6` in `codex/desktop-desks`. Approved in the [decision log](#decision-log). Changed src/desktop including original cover artwork, com.juanelojga.desktop, tests and Vite config.
+
+| ID | Result | Observation and evidence |
+| --- | --- | --- |
+| 05.1 | Pass in trick | All tricks remains the default. Local opt-in resumes the last accessible desk. Opt-out and missing-ID fallback passed. See `05-first` and `05-list`. |
+| 05.2 | Pass | The same ID survives a rename. Blank and equivalent names are rejected. Switching desks preserved pins, order, search and inbox. Reviewed `05-home`, `05-studio` and `05-switch`. |
+| 05.3 | Pass | Two placements of the same trick are independent. Removing one leaves the other. Re-adding reveals and focuses the existing placement. Creating from a shortcut saves both together. |
+| 05.4 | Pass in trick | A single activation requests one verified card and Dismiss returns to the placement. A remote add appended after a reserved gap. Direct launch remains with Pana. |
+| 05.5 | Pass | Two browser contexts retained independent layout and pins. A stale rename required explicit review. A failed write and a lost response followed by reload left one confirmed creation. Browser Back restored search and focus. |
+
+`npm test` passed both builds, 6 Python tests and 41 Playwright tests, including Explorer. See `~/.local/share/pana-desktop/reviews/2026-12-14/05/` for `suite.log`, `changes.patch` and `05-{state}-{width}x{height}-{theme}.png`. Reviewed light and dark in Chromium at 1440×900, 1024×768, 768×1024 and 375×812 using synthetic data and the actual package behind an emulated SDK. No physical-device or native host suite.
+
+**Self-review.** Compared the two original theme-aware illustrations with the Cuenca and Studio references, including the unillustrated fallback. The home switch applies inside this installed trick. Operation receipts contain IDs only in the response. Browser storage contains local choices and opaque references. An unacknowledged operation is checked on restart. The host start surface remains unchanged.
