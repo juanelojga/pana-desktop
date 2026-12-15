@@ -4,6 +4,7 @@ import { session } from './session'
 import { Loading, Problem, Button, Banner } from './ui'
 import { Library, Favorites } from './library'
 import './style.css'
+import './library.css'
 import { Views, Desks, DeskDialogs } from './desks'
 import { InboxButton, Side, Priority } from './inbox'
 

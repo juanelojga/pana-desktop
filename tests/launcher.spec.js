@@ -354,3 +354,52 @@ test('01 a completed refresh keeps the open search menu attached to its result',
   await page.keyboard.press('Escape')
   await expect(trigger).toBeFocused()
 })
+
+test('launcher art follows purpose across search, pins and the mobile dock', async ({
+  desktop,
+  page,
+}) => {
+  const items = [
+    { id: 'work.daily', name: 'Daily Checklist', icon: 'grid-view' },
+    { id: 'work.personal', name: 'Mis tareas', icon: 'grid-view' },
+    { id: 'work.meeting', name: 'Meeting Notes', icon: 'file-01' },
+    { id: 'work.planner', name: 'Planner', icon: 'calendar-03' },
+    { id: 'work.team-chat', name: 'Team', icon: 'grid-view' },
+    { id: 'work.unknown', name: 'Zeta', icon: 'unknown' },
+  ]
+  await desktop.sync(items)
+  await desktop.open()
+  const library = page.locator('.library')
+  const symbols = ['tasks', 'tasks', 'notes', 'calendar', 'chat', 'initial']
+  for (const [i, item] of items.entries()) {
+    const icon = button(library, 'Open ' + item.name).locator('.trick-icon')
+    await expect(icon).toHaveAttribute('data-symbol', symbols[i])
+    await expect(icon).toHaveAttribute('aria-hidden', 'true')
+  }
+  await expect(library.locator('.trick-icon text')).toHaveText('Z')
+  await pin(page, 'Meeting Notes')
+  await page.getByRole('searchbox').fill('meeting')
+  await expect(library.locator('.trick-icon')).toHaveAttribute('data-symbol', 'notes')
+  await expect(favorites(page).locator('.trick-icon')).toHaveAttribute('data-symbol', 'notes')
+  await page.setViewportSize({ width: 375, height: 812 })
+  await expect(page.locator('.dock .trick-icon')).toHaveAttribute('data-symbol', 'notes')
+})
+
+test('compact tiles leave room for the favorites dock', async ({ desktop, page }) => {
+  await desktop.sync()
+  await desktop.seedDevice(page, { pins: apps.slice(0, 4).map((app) => app.id) })
+  await desktop.open()
+  const tiles = page.locator('.library .tile')
+  await expect(tiles).toHaveCount(apps.length)
+  await page.evaluate(() => document.fonts.ready)
+  for (const [width, height, columns] of [[1360, 850, 5], [375, 812, 2]]) {
+    await page.setViewportSize({ width, height })
+    const boxes = await tiles.evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect()))
+    expect(boxes.filter((box) => box.y === boxes[0].y)).toHaveLength(columns)
+    if (columns === 2) {
+      const dock = page.locator('.dock')
+      await expect(dock).toBeVisible()
+      expect(boxes.at(-1).bottom).toBeLessThan((await dock.boundingBox()).y)
+    }
+  }
+})
