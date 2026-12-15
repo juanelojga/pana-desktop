@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'preact/hooks'
 import { Button, Tool, Empty, Field, Icon, Menu, Panel, contextProps } from './ui'
 import { placement } from './workspace'
+import { TilePattern, TrickIcon, trickArt } from './trick-art'
 import welcome from './desk.svg'
 
 export function pins(m) {
@@ -63,9 +64,10 @@ export function Emblem({ app }) {
   )
 }
 
-export function Launch({ m, id, compact = false, placement, actions }) {
+export function Launch({ m, id, compact = false, placement, actions, art }) {
   const app = m.app(id)
   const name = app?.name || 'Unavailable'
+  const artwork = compact && app ? trickArt(app) : art
   return (
     <button
       type="button"
@@ -79,7 +81,13 @@ export function Launch({ m, id, compact = false, placement, actions }) {
       {...contextProps(actions || appActions(m, id))}
       onClick={() => m.launch(id)}
     >
-      <Emblem app={app} />
+      {artwork ? (
+        <span class="trick-mark" aria-hidden="true" style={compact ? artwork.style : undefined}>
+          <TrickIcon art={artwork} name={name} />
+        </span>
+      ) : (
+        <Emblem app={app} />
+      )}
       <span class="app-label" title={name}>
         {name}
       </span>
@@ -238,6 +246,17 @@ function PinList({ m, editing }) {
     <>
       {!ids.length && (
         <div class="hint">
+          <div class="pin-art" aria-hidden="true">
+            <span>
+              <Icon name="file-01" />
+            </span>
+            <span>
+              <Icon name="mail-01" />
+            </span>
+            <span>
+              <Icon name="star" />
+            </span>
+          </div>
           <strong>No favorites yet</strong>
           <p>Choose Pin to favorites from a trick’s menu.</p>
         </div>
@@ -301,10 +320,42 @@ export function Library({ m }) {
   const sync = () => m.ask({ sync: true })
   return (
     <section class="library">
-      <div class="bar">
-        <h1 tabIndex="-1" id="all-tricks">
-          All tricks
-        </h1>
+      <div class={list.length ? 'library-head' : 'bar'}>
+        <div class="library-title">
+          <h1 tabIndex="-1" id="all-tricks">
+            All tricks
+          </h1>
+          {list.length > 0 && <span>{list.length} installed</span>}
+        </div>
+        {list.length > 0 && (
+          <div class="library-filter">
+            <Field
+              type="search"
+              aria-label="Search tricks"
+              placeholder="Search tricks"
+              icon="search-01"
+              value={m.query}
+              onInput={(e) => m.update({ query: e.target.value })}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') {
+                  e.preventDefault()
+                  m.update({ query: '' })
+                }
+                if (e.key === 'ArrowDown') {
+                  e.preventDefault()
+                  document.querySelector('.tiles .launch')?.focus()
+                }
+              }}
+            />
+            <Button
+              aria-pressed={!!m.unplaced}
+              variant={m.unplaced ? 'primary' : 'secondary'}
+              onClick={() => m.update({ unplaced: !m.unplaced })}
+            >
+              Unplaced
+            </Button>
+          </div>
+        )}
         {list.length > 0 && (
           <div class="actions">
             <Tool label="Refresh tricks with Pana" icon="refresh-01" onClick={sync} />
@@ -336,63 +387,41 @@ export function Library({ m }) {
             Ask Pana to bring your installed tricks here, then pin the ones you use most.
           </Empty>
         </div>
-      ) : (
-        <>
-          <div class="filter library-filter">
-            <Field
-              type="search"
-              aria-label="Search tricks"
-              placeholder="Search tricks"
-              icon="search-01"
-              value={m.query}
-              onInput={(e) => m.update({ query: e.target.value })}
-              onKeyDown={(e) => {
-                if (e.key === 'Escape') {
-                  e.preventDefault()
-                  m.update({ query: '' })
-                }
-                if (e.key === 'ArrowDown') {
-                  e.preventDefault()
-                  document.querySelector('.tiles .launch')?.focus()
-                }
-              }}
-            />
-            <Button
-              aria-pressed={!!m.unplaced}
-              variant={m.unplaced ? 'primary' : 'secondary'}
-              onClick={() => m.update({ unplaced: !m.unplaced })}
-            >
-              Unplaced
-            </Button>
-          </div>
-          {matches.length ? (
-            <div class="tiles">
-              {matches.map((app) => (
-                <div class="tile" key={app.id}>
-                  <Launch m={m} id={app.id} />
-                  <div class="tile-actions">
-                    <Menu label={'Manage ' + app.name} items={appActions(m, app.id)} />
-                  </div>
-                  {m.editing && (
-                    <Button variant="ghost" small onClick={() => appActions(m, app.id)[1].run()}>
-                      {pins(m).includes(app.id) ? 'Unpin' : 'Pin'}
-                    </Button>
-                  )}
+      ) : matches.length ? (
+        <div class="tiles">
+          {matches.map((app) => {
+            const art = trickArt(app)
+            return (
+              <div
+                class="tile"
+                key={app.id}
+                style={art.style}
+                data-long={app.name.length > 12 || undefined}
+              >
+                <TilePattern pattern={art.pattern} />
+                <Launch m={m} id={app.id} art={art} />
+                <div class="tile-actions">
+                  <Menu label={'Manage ' + app.name} items={appActions(m, app.id)} />
                 </div>
-              ))}
-            </div>
-          ) : (
-            <Empty
-              title="No matches"
-              icon="search-01"
-              actions={
-                <Button onClick={() => m.update({ query: '', unplaced: false })}>Clear search</Button>
-              }
-            >
-              Try a different trick name.
-            </Empty>
-          )}
-        </>
+                {m.editing && (
+                  <Button variant="ghost" small onClick={() => appActions(m, app.id)[1].run()}>
+                    {pins(m).includes(app.id) ? 'Unpin' : 'Pin'}
+                  </Button>
+                )}
+              </div>
+            )
+          })}
+        </div>
+      ) : (
+        <Empty
+          title="No matches"
+          icon="search-01"
+          actions={
+            <Button onClick={() => m.update({ query: '', unplaced: false })}>Clear search</Button>
+          }
+        >
+          Try a different trick name.
+        </Empty>
       )}
     </section>
   )

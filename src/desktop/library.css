@@ -1,0 +1,247 @@
+.library {
+  container-type: inline-size;
+}
+.library-head {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--pana-space-4);
+}
+.library-head h1 {
+  font: var(--pana-font-weight-display)
+    clamp(var(--pana-font-size-display), 6cqi, calc(1.6 * var(--pana-font-size-display)))/1.04
+    var(--pana-font-family-display);
+  letter-spacing: -0.035em;
+}
+.library-title {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--pana-space-1) var(--pana-space-4);
+  color: var(--pana-color-text-secondary);
+}
+.library-title h1 {
+  color: var(--pana-color-text-primary);
+}
+.library-filter {
+  width: 100%;
+  max-width: 430px;
+  justify-self: end;
+  display: flex;
+  gap: var(--pana-space-2);
+  align-items: center;
+  flex-wrap: wrap;
+}
+.library-filter .pana-field {
+  min-width: min(155px, 100%);
+  flex: 1;
+}
+.library .tiles {
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: var(--pana-space-3);
+}
+.library .tile,
+.compact .trick-mark {
+  background:
+    linear-gradient(120deg, var(--tile-tint), transparent 95%),
+    linear-gradient(var(--tile-tint), var(--tile-tint)), var(--tile-tint);
+}
+.library .tile {
+  --pattern-width: 57%;
+  --pattern-inset: -18%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 1fr;
+  justify-items: start;
+  isolation: isolate;
+  border-radius: var(--pana-radius-container);
+}
+.library .tile[data-long] {
+  --pattern-width: 44%;
+  --pattern-inset: -18%;
+}
+.tile-pattern {
+  mask-image: radial-gradient(
+    circle at calc(100% - var(--pana-space-5)) var(--pana-space-5),
+    transparent var(--pana-space-3),
+    var(--pana-color-text-primary) var(--pana-space-7)
+  );
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  color: color-mix(in srgb, var(--tile-ink) 63%, var(--tile-tint));
+}
+.tile-pattern svg {
+  position: absolute;
+  width: var(--pattern-width);
+  right: var(--pattern-inset);
+  bottom: 0;
+  transform: translateY(31%);
+  overflow: hidden;
+}
+.library .tile .launch {
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  text-align: start;
+  min-height: calc(4 * var(--pana-space-8) - var(--pana-space-2));
+  padding: var(--pana-space-4);
+  padding-right: calc(var(--pattern-width) + var(--pattern-inset));
+}
+.library .tile .app-label {
+  font-size: var(--pana-font-size-body);
+  font-weight: var(--pana-font-weight-semibold);
+  line-height: var(--pana-font-line-height-body);
+  letter-spacing: -0.035em;
+}
+.library .tile-actions {
+  position: absolute;
+  top: var(--pana-space-1);
+  right: var(--pana-space-1);
+}
+.trick-mark {
+  --wash: color-mix(in srgb, var(--tile-tint) 70%, var(--pana-color-background-surface));
+  width: 38px;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.trick-icon {
+  width: 100%;
+  height: 100%;
+}
+.compact .trick-mark {
+  width: 36px;
+  border-radius: var(--pana-radius-element);
+}
+.compact .trick-icon {
+  width: 64%;
+  height: 64%;
+}
+.favorites h2 {
+  font-family: var(--pana-font-family-title);
+  letter-spacing: -0.03em;
+}
+.favorites .pin-list {
+  gap: var(--pana-space-2);
+}
+.favorites .compact {
+  gap: var(--pana-space-3);
+}
+.favorites .compact .app-label {
+  font-size: var(--pana-font-size-body);
+  letter-spacing: -0.02em;
+}
+.favorites .trick-mark {
+  width: 40px;
+}
+.dock .trick-mark {
+  width: 34px;
+}
+.favorites .hint {
+  margin-top: var(--pana-space-6);
+  padding: var(--pana-space-6) var(--pana-space-3);
+  border: var(--pana-border-width) dashed var(--pana-color-border-strong);
+  border-radius: var(--pana-radius-container);
+  text-align: center;
+}
+.hint strong {
+  color: var(--pana-color-text-primary);
+}
+.pin-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: var(--pana-space-5);
+}
+.pin-art > span {
+  display: grid;
+  place-items: center;
+  background: var(--pana-color-background-surface);
+  box-shadow: var(--pana-shadow-xs);
+  border-radius: var(--pana-radius-element);
+  width: 40px;
+  height: 40px;
+}
+.pin-art > :first-child {
+  transform: translateX(var(--pana-space-4)) rotate(-18deg);
+}
+.pin-art > :nth-child(2) {
+  order: 1;
+  transform: translateX(calc(-1 * var(--pana-space-4))) rotate(18deg);
+}
+.pin-art > :last-child {
+  transform: translateY(calc(-1 * var(--pana-space-2)));
+  z-index: 1;
+  background: var(--pana-color-status-warning);
+  color: var(--pana-color-on-warning);
+}
+@container (max-width: 720px) {
+  .library-head {
+    grid-template-columns: 1fr auto;
+    gap: var(--pana-space-3);
+  }
+  .library-head h1 {
+    font-size: calc(1.2 * var(--pana-font-size-display));
+  }
+  .library-title {
+    font-size: var(--pana-font-size-secondary);
+    column-gap: var(--pana-space-3);
+  }
+  .library-filter {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    max-width: none;
+  }
+  .library .tiles {
+    margin-top: var(--pana-space-3);
+  }
+}
+@container (max-width: 460px) {
+  .library .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--pana-space-2);
+  }
+  .library .tile {
+    --pattern-width: 50%;
+    --pattern-inset: -14%;
+  }
+  .library .tile[data-long] {
+    --pattern-width: 42%;
+    --pattern-inset: -18%;
+  }
+  .library .tile .launch {
+    padding: var(--pana-space-2) var(--pana-space-3);
+    padding-right: calc(var(--pattern-width) + var(--pattern-inset));
+    min-height: calc(2 * var(--pana-space-8) + var(--pana-space-3));
+    gap: var(--pana-space-2);
+  }
+  .library .tile .app-label {
+    font-size: var(--pana-font-size-secondary);
+    line-height: var(--pana-font-line-height-secondary);
+  }
+  .library .tile-actions {
+    top: 0;
+    right: 0;
+  }
+  .library .trick-mark {
+    width: 28px;
+  }
+}
+@container (max-width: 290px) {
+  .library .tiles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 540px) {
+  .workspace:has(.library-head) {
+    gap: var(--pana-space-3);
+  }
+  .workspace:has(.library-head) .desktop-tools {
+    margin-bottom: 0;
+  }
+}
