@@ -39,6 +39,7 @@ export function session(sdk, paint) {
     generation++
     state.clearAccess()
     state.pages?.clear()
+    state.draftId = state.comparison = state.reviewed = null
     state.notice = state.deskId = state.expanded = null
     state.selection = []
     state.arranging = false

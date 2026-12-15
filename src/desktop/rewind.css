@@ -1,0 +1,128 @@
+.from-chat {
+  margin-top: calc(-1 * var(--pana-space-2));
+}
+.rewind {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--pana-space-5);
+  width: 100%;
+  max-width: 720px;
+  margin-inline: auto;
+}
+.rewind .editor {
+  gap: var(--pana-space-5);
+}
+.rewind .pana-field {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--pana-space-4);
+}
+.rewind .candidate > .pana-checkbox {
+  flex: none;
+  min-width: revert;
+}
+.candidate,
+.candidate * {
+  cursor: pointer;
+}
+.candidate:has(:disabled),
+.candidate:has(:disabled) * {
+  color: var(--pana-color-text-secondary);
+  cursor: default;
+}
+.candidate-copy {
+  display: flex;
+  flex-wrap: wrap;
+  flex: 1;
+  gap: var(--pana-space-1) var(--pana-space-4);
+  justify-content: space-between;
+  align-items: center;
+}
+.candidate-copy > span {
+  min-width: 0;
+}
+.candidate:has(:focus-visible) {
+  background: var(--pana-color-state-hover);
+}
+@media (hover: hover) {
+  .candidate:not(:has(:disabled)):hover {
+    background: var(--pana-color-state-hover);
+  }
+}
+.review-note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--pana-space-3);
+}
+.review-note .pana-icon,
+.candidate .pana-icon {
+  flex: none;
+}
+.review-actions {
+  border-top: var(--pana-border-width) solid var(--pana-color-border);
+  margin-top: var(--pana-space-5);
+  padding-top: var(--pana-space-4);
+}
+.comparison {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--pana-space-1);
+  padding-inline: var(--pana-space-4);
+  border-inline-start: var(--pana-focus-ring-width) solid var(--pana-color-border);
+}
+@media (max-width: 600px) {
+  .candidate.pana-group__row {
+    gap: var(--pana-space-2);
+    padding-inline: var(--pana-space-3);
+  }
+  .candidate-copy {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .duplicate {
+    max-width: 30%;
+  }
+  .rewind .editor,
+  .rewind {
+    gap: var(--pana-space-4);
+  }
+  .review-actions {
+    margin-top: 0;
+  }
+}
+
+/* Keep the decision in reach above the device dock. Allow the whole form
+   to scroll on very short screens, including when the keyboard opens. */
+@media (min-height: 520px) {
+  .review-actions {
+    --dock-space: env(safe-area-inset-bottom);
+    position: sticky;
+    z-index: 2;
+    bottom: var(--dock-space);
+    padding-block: var(--pana-space-3);
+    background: var(--pana-color-background-body);
+  }
+  .review-actions::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    inset-inline: 0;
+    height: var(--dock-space);
+    background: var(--pana-color-background-body);
+  }
+  html:has(.rewind) {
+    scroll-padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+}
+@media (min-height: 520px) and (max-width: 1099px) {
+  .review-actions {
+    --dock-space: calc(104px + env(safe-area-inset-bottom));
+  }
+  .shell:has(.dock:not(:has(.launch))) .review-actions {
+    --dock-space: calc(80px + env(safe-area-inset-bottom));
+  }
+  html:has(.rewind) {
+    scroll-padding-bottom: calc(192px + env(safe-area-inset-bottom));
+  }
+}

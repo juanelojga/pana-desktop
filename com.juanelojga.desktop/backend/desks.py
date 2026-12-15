@@ -6,6 +6,7 @@ import unicodedata
 from uuid import uuid4
 
 import references
+import rewind
 from organization import (Stale, group, expand, stack_change, locate, find_ref,
                           transfer, undo_fields, validate_items)
 from pana_trick import Fail
@@ -87,8 +88,28 @@ class Edit:
         self.desks[key] = desk
         return desk
 
+    def save_draft(self, data):
+        refs = rewind.selected(self.db, data)
+        name = label(data.get("name"), 64)
+        match = named(self.db, name)
+        if data.get("desk") != (match and match["id"]):
+            raise Stale
+        desk = self.load(match["id"], data.get("rev")) if match else self.create({"name": name})
+        result = {"desk": desk["id"], "added": 0}
+        for ref in refs:
+            placed = add(self.db, desk, ref)
+            if not placed.get("duplicate"):
+                if not result["added"]:
+                    result["focus"] = placed["focus"]
+                result["added"] += 1
+        if not result["added"]:
+            result.update(duplicate=True, focus=placed["focus"])
+        return result
+
     def apply(self, data):
         kind = data.get("kind")
+        if kind == "rewind":
+            return self.save_draft(data)
         if kind == "create":
             desk = self.create(data)
             result = {"desk": desk["id"]}
@@ -192,8 +213,14 @@ def edit(db, operation, change):
         for desk in work.desks.values():
             validate_items(desk)
     except Stale:
-        return {"conflict": True, "found": False}
+        conflict = {"conflict": True, "found": False}
+        if data.get("kind") == "rewind":
+            match = named(db, label(data.get("name"), 64))
+            conflict["match"] = match and match["id"]
+        return conflict
     changes = work.commit()
+    if data.get("kind") == "rewind":
+        rewind.discard(db, data["draft"])
     if data.get("kind") == "undo":
         db.execute("UPDATE receipts SET history = NULL WHERE operation = ?", (data["original"],))
         changes = {}

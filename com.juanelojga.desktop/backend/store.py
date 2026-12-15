@@ -50,6 +50,13 @@ trick = Trick([
         expires INTEGER NOT NULL, revision INTEGER NOT NULL
     );
     """,
+    """
+    CREATE TABLE drafts (
+        id TEXT PRIMARY KEY, request TEXT UNIQUE NOT NULL, status TEXT NOT NULL,
+        name TEXT, choices TEXT, signature TEXT,
+        created INTEGER NOT NULL DEFAULT (unixepoch())
+    );
+    """,
 ])
 
 

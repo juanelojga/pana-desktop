@@ -1,8 +1,8 @@
 # Desks progress
 
-**Current assignment** — 08 · Rewind. [Scope and evidence](#installed-trick).
+**Current assignment** — Development deployment. [Scope and evidence](#installed-trick).
 
-**Next action** — Implement reviewed chat suggestions, retry-safe saves and validated desk and draft cards.
+**Next action** — Check a clean build with Python 3.12, verify the Development merge and observe the installed package in staging.
 
 Update this summary and the relevant row at each transition. Follow the [decision rules](EXECUTION.md#human-decisions). Keep completed checkpoints and evidence references available across sessions. A dash means no record yet.
 
@@ -16,7 +16,7 @@ Update this summary and the relevant row at each transition. Follow the [decisio
 | 05 | [Desks home](specs/05-desks-home.md) | Verified in trick · native gaps | [Dec 14](#decision-log) | [Review 05](#review-05) | — |
 | 06 | [Notes and documents](specs/06-notes-and-documents.md) | Verified in trick · native gaps | [Dec 14](#decision-log) | [Review 06](#review-06) | — |
 | 07 | [Desk organization](specs/07-desk-organization.md) | Verified in trick | [Dec 14](#decision-log) | [Review 07](#review-07) | — |
-| 08 | [Rewind](specs/08-rewind.md) | In progress | [Dec 14](#decision-log) | — | — |
+| 08 | [Rewind](specs/08-rewind.md) | Verified in trick · native gaps | [Dec 14](#decision-log) | [Review 08](#review-08) | — |
 
 ## Decision log
 
@@ -195,3 +195,19 @@ The verification boundary is the packaged GUI, manifest, SDK calls, actual handl
 `npm test` passed both builds, 10 Python tests and 53 Playwright tests, including Explorer. See `~/.local/share/pana-desktop/reviews/2026-12-14/07/` for `suite.log`, `changes.patch` and `07-{state}-{width}x{height}-{theme}.png`. Reviewed light and dark in Chromium at 1440×900, 1024×768, 768×1024 and 375×812 using synthetic data and the actual package behind an emulated SDK. No physical-device or native host suite.
 
 **Self-review.** Found two Undo actions briefly exposed during the dismissal animation. The prior toast becomes inert and hidden from accessibility APIs immediately. Repeated the affected test and ran the complete suite. Saved views beyond verified references and routine controls remain in the owning trick.
+
+### Review 08
+
+2026-12-14 · Rewind from chat · Development from `fa25e65` in `codex/desktop-desks`. Approved in the [decision log](#decision-log). Changed src/desktop, tests and com.juanelojga.desktop.
+
+| ID | Result | Observation and evidence |
+| --- | --- | --- |
+| 08.1 | Pass in trick | Suggestions require an owner request and a matching proposal. Opening a declared draft leaves membership unchanged. Unsupported or withdrawn choices stay unchecked. A failed proposal, unknown ID and guest role cannot save. See `draft`. |
+| 08.2 | Pass | Empty suggestions, a blank name and zero selections cannot save. The mobile iframe returned to the same conversation with its input intact. Cancel removed the proposal. A partial selection left sources, routines and inbox unchanged. |
+| 08.3 | Pass | The current revision and candidate access are rechecked on save. A later addition changed the comparison from four additions and one duplicate to three and two. Confirming preserved both gaps and existing placements. See `compare`. |
+| 08.4 | Pass | Tested three concurrent saves with the same identity, failed capacity validation, a lost acknowledgment, restart, newly excluded file, and guarded Undo. Only opaque operation and slot intent reach local storage. See `retry` and `success`. |
+| 08.5 | Pass in trick | An authorized second browser opened the same desk ID with its own order. Back returned to the list. Ambiguous, missing and archived links fell back without a preview. A guest received only a denial. See `reopen`. |
+
+`npm test` passed both builds, 15 Python tests and 62 Playwright tests, including Explorer. See `~/.local/share/pana-desktop/reviews/2026-12-14/08/` for `suite.log`, `changes.patch` and `08-{state}-{width}x{height}-{theme}.png`. Reviewed light and dark in Chromium at 1440×900, 1024×768, 768×1024 and 375×812 using synthetic data and the actual package behind an emulated SDK. No physical-device or native host suite.
+
+**Self-review.** Corrected the save row under the compact dock and an error dismissal that reverted a checkbox. The pinned upstream package check now recognizes every handler and its documentation. Chat and GUI share the SDK owner role. Desktop holds the temporary proposal and requires explicit review, since the host supplies no chat-only identity or draft service. The harness models the conversation and cards. Live chat delivery is outside this verification.

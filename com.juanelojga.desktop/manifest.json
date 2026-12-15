@@ -5,6 +5,32 @@
   "icon": "hugeicons:grid-view",
   "entrypoint": "gui/index.html",
   "events": {
+    "request_rewind": {
+      "schema": {
+        "request": "string"
+      },
+      "handler": "scripts/run.sh"
+    },
+    "propose_desk": {
+      "schema": {
+        "request": "string",
+        "name": "string",
+        "items": "string"
+      },
+      "handler": "scripts/run.sh"
+    },
+    "fail_rewind": {
+      "schema": {
+        "request": "string"
+      },
+      "handler": "scripts/run.sh"
+    },
+    "discard_draft": {
+      "schema": {
+        "draft": "string"
+      },
+      "handler": "scripts/run.sh"
+    },
     "supply_references": {
       "schema": {
         "items": "string"
@@ -101,5 +127,9 @@
       "handler": "scripts/run.sh",
       "returns": "object"
     }
+  },
+  "links": {
+    "draft": "a ready draft id, from workspace",
+    "desk": "an active desk id, from workspace"
   }
 }

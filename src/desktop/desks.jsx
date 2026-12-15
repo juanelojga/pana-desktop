@@ -7,6 +7,7 @@ import studio from './studio.svg'
 import { referenceApp, titleOf, RefTile, ReferencePicker } from './references'
 import { Grid, extraActions, ArrangeDialog, member } from './arrange'
 import './desks.css'
+import { FromChat, Review } from './rewind'
 
 const covers = { valley, studio }
 const choices = [
@@ -85,6 +86,7 @@ function DeskList({ m }) {
             New desk
           </Button>
         </div>
+        <FromChat m={m} />
         {list.length ? (
           <div class="desk-cards">
             {list.map((d) => (
@@ -415,6 +417,7 @@ function Board({ m, desk }) {
   const list = m.data.desks.filter((d) => !d.archived)
   const choices = list.map((d) => ({ value: d.id, label: d.name, run: () => m.visit('desk', d.id) }))
   const options = [
+    { label: 'Get desk card', run: () => m.ask({ id: 'd:' + desk.id }) },
     { label: 'Rename desk', run: () => m.show({ type: 'name', desk: desk.id, rev: desk.rev }) },
     { label: 'New desk', run: () => m.show({ type: 'name' }) },
     ...(m.device.undo && (m.device.undo.original || m.device.undo.desk === desk.id)
@@ -436,6 +439,13 @@ function Board({ m, desk }) {
           <Menu label="Desk options" items={options} />
         </div>
       </div>
+      {m.reviewed === desk.id && (
+        <Banner title="Saved to Desks">
+          <Button small disabled={m.busy} onClick={() => m.ask({ id: 'd:' + desk.id })}>
+            Get desk card
+          </Button>
+        </Banner>
+      )}
       <Cover desk={desk} />
       <div class="bar">
         <h2 class="major">
@@ -463,6 +473,11 @@ function Board({ m, desk }) {
 }
 
 export function Desks({ m }) {
+  if (m.view === 'review') {
+    const draft = m.draft()
+    if (draft) return <Review m={m} draft={draft} key={draft.id} />
+    if (m.busy || m.device.outbox) return null
+  }
   const desk = m.desk()
   return m.view === 'desk' && desk ? <Board m={m} desk={desk} /> : <DeskList m={m} />
 }

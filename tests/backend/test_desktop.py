@@ -24,7 +24,7 @@ class DesktopTest(unittest.TestCase):
         subprocess.run(["./install.sh"], cwd=PACKAGE, env=self.env, check=True, timeout=10)
         self.manifest = json.loads((PACKAGE / "manifest.json").read_text())
 
-    def call(self, name, *, fails=False, **fields):
+    def call(self, name, /, *, fails=False, **fields):
         env = self.env.copy()
         if name in self.manifest.get("queries", {}):
             spec = self.manifest["queries"][name]
@@ -300,3 +300,139 @@ class DesktopTest(unittest.TestCase):
         self.assertEqual(restored["desks"][0]["items"][0]["name"], "Trip")
         self.edit("ungroup", desk=desk, rev=8, item=stack)
         self.assertEqual([i["id"] for i in self.call("workspace")["desks"][0]["items"]], ids[2::-1]+[ids[3]])
+
+    def draft(self, *items, request="source", name="Cuenca"):
+        initial = self.call("request_rewind", request=request)
+        self.assertEqual(initial["status"], "waiting")
+        proposal = dict(request=request, name=name, items=json.dumps(items))
+        ready = self.call("propose_desk", **proposal)
+        self.assertEqual(ready, self.call("propose_desk", **proposal))
+        self.assertEqual(initial["draft"], ready["draft"])
+        return next(d for d in self.call("workspace")["drafts"] if d["id"] == ready["draft"])
+
+    @staticmethod
+    def review(draft):
+        return dict(draft=draft["id"], version=draft["version"], name=draft["name"],
+                    selected=[c["id"] for c in draft["choices"] if c.get("ref")])
+
+    def test_rewind_requires_an_owner_request_and_discard_ends_access(self):
+        args = dict(request="source", items="[]", name="Cuenca")
+        self.call("propose_desk", **args, fails=True)
+        self.call("request_rewind", request="other")
+        self.call("propose_desk", request="other", name="Cuenca",
+                  items='["An excerpt from chat"]', fails=True)
+        self.call("fail_rewind", request="other")
+        self.assertEqual(self.call("workspace")["drafts"][0]["status"], "failed")
+        draft = self.draft()
+        self.assertEqual(draft["choices"], [])
+        self.edit("rewind", fails=True, **self.review(draft))
+        self.env["TRICK_CALLER_ROLE"] = "guest"
+        self.call("request_rewind", request="guest", fails=True)
+        self.call("discard_draft", draft=draft["id"], fails=True)
+        self.call("propose_desk", **args, fails=True)
+        self.edit("rewind", fails=True, **self.review(draft))
+        self.env["TRICK_CALLER_ROLE"] = "owner"
+        self.call("discard_draft", draft=draft["id"])
+        self.call("discard_draft", draft=draft["id"])
+        self.call("propose_desk", **args, fails=True)
+        self.assertNotIn("Cuenca", json.dumps(self.call("workspace")))
+        self.assertEqual(self.call("workspace")["desks"], [])
+
+    def test_rewind_selects_once_and_rechecks_references(self):
+        self.sync()
+        note, upload = self.supply(
+            {"kind": "note", "owner": "test.notes", "path": "My trip/Plan.md"},
+            {"kind": "file", "file": "booking.pdf", "date": "2026-12-11"})["refs"]
+        draft = self.draft("t:test.todo", note, upload, "t:absent", "t:test.todo", None)
+        self.assertEqual(len(draft["choices"]), 5)
+        self.assertNotIn("absent", json.dumps(draft))
+        self.assertNotIn("My trip", json.dumps(draft))
+        data = self.review(draft)
+        self.assertEqual(len(data["selected"]), 3)
+        for field in [dict(name=" "), dict(draft="other-account"), dict(selected=["injected"]),
+                      dict(selected=[draft["choices"][-1]["id"]]), dict(selected=[])]:
+            self.edit("rewind", fails=True, **{**data, **field})
+        self.supply({"ref": note, "available": False})
+        self.assertTrue(self.edit("rewind", **data)["conflict"])
+        before = self.call("workspace")
+        self.assertEqual(before["desks"], [])
+        data = self.review(before["drafts"][0])
+        data["selected"] = data["selected"][1:]
+        save = self.edit("rewind", operation="save", **data)
+        self.assertEqual(save, self.edit("rewind", operation="save", **data))
+        self.edit("rewind", operation="replay", fails=True, **data)
+        after = self.call("workspace")
+        self.assertEqual(after["drafts"], [])
+        for key in ("library", "refs", "rules", "inbox", "requests"):
+            self.assertEqual(before[key], after[key])
+        desk, = after["desks"]
+        self.assertEqual([x["ref"] for x in desk["items"]], [upload])
+        self.edit("undo", original="save")
+        self.assertTrue(self.call("workspace")["desks"][0]["archived"])
+
+    def test_rewind_existing_desk_requires_fresh_comparison_and_protects_cards(self):
+        self.sync()
+        draft = self.draft("t:test.todo", "t:test.notes")
+        data = self.review(draft)
+        target = self.edit("create", name="CUENCA", include="t:test.todo")
+        self.assertTrue(self.edit("rewind", **data)["conflict"])
+        data.update(desk=target["desk"], rev=1)
+        self.edit("rename", desk=target["desk"], rev=1, name="Cuenca", subtitle="New")
+        self.assertTrue(self.edit("rewind", **data)["conflict"])
+        data["rev"] = 2
+        self.edit("rewind", **data, operation="approve")
+        desk, = self.call("workspace")["desks"]
+        self.assertEqual([x["ref"] for x in desk["items"]], ["t:test.todo", "t:test.notes"])
+        self.assertEqual(desk["items"][0]["id"], target["focus"])
+        self.call("request_open", request="card", id="d:" + desk["id"])
+        self.assertEqual(self.call("resolve_request", request="card")["target"]["desk"], desk["id"])
+        self.edit("undo", original="approve")
+        self.assertEqual(len(self.call("workspace")["desks"][0]["items"]), 1)
+        archived = self.edit("finish", desk=desk["id"], rev=4, confirmed=True)
+        self.assertTrue(archived["found"])
+        self.call("resolve_request", request="card", fails=True)
+        self.call("request_open", request="again", id="d:" + desk["id"], fails=True)
+
+    def test_rewind_atomic_failure_concurrent_receipt_and_expiration(self):
+        from concurrent.futures import ThreadPoolExecutor
+        import sqlite3
+        self.sync()
+        draft = self.draft("t:test.todo", "t:test.notes")
+        desk_id = self.edit("create", name=draft["name"])["desk"]
+        desktop = self.call("workspace")["desks"][0]
+        desktop["items"] = [{"id": str(i), "ref": f"t:previous.{i}"} for i in range(499)]
+        database = Path(self.env["TRICK_APP_SUPPORT"]) / "data.db"
+        with sqlite3.connect(database) as db:
+            db.execute("UPDATE desks SET body = ?", (json.dumps(desktop),))
+        data = {**self.review(draft), "desk": desk_id, "rev": 1}
+        self.edit("rewind", operation="too-many", fails=True, **data)
+        self.assertFalse(self.call("receipt", operation="too-many")["found"])
+        self.assertEqual(self.call("workspace")["desks"], [desktop])
+        data["selected"] = data["selected"][:1]
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            results = list(pool.map(lambda _: self.edit("rewind", operation="save", **data), range(3)))
+        self.assertEqual(results, [results[0]] * 3)
+        self.assertEqual(len(self.call("workspace")["desks"][0]["items"]), 500)
+        newer = self.draft("t:test.todo", request="another", name="Other")
+        with sqlite3.connect(database) as db:
+            db.execute("UPDATE drafts SET created = 0")
+        self.edit("rewind", fails=True, **self.review(newer))
+        self.assertEqual(self.call("workspace")["drafts"], [])
+
+    def test_packaged_manifest_matches_handlers_and_skill(self):
+        import re
+        runtime = subprocess.run(["python3", "-B", "backend/app.py", "--manifest"],
+                                 cwd=PACKAGE, env=self.env, check=True, capture_output=True, timeout=10)
+        self.assertEqual(self.manifest, json.loads(runtime.stdout))
+        self.assertEqual(self.manifest["id"], PACKAGE.name)
+        self.assertTrue((PACKAGE / self.manifest["entrypoint"]).is_file())
+        skill = (PACKAGE / "SKILL.md").read_text()
+        self.assertIn("name: " + PACKAGE.name + "\n", skill)
+        registered = re.findall(r'@trick\.handler\("(\w+)"\)', (PACKAGE / "backend/app.py").read_text())
+        self.assertCountEqual(registered, [*self.manifest["queries"], *self.manifest["events"]])
+        for section, kind in [("queries", "Query"), ("events", "Event")]:
+            self.assertEqual(set(re.findall(kind + r" `(\w+)`", skill)), set(self.manifest[section]))
+            for definition in self.manifest[section].values():
+                self.assertTrue(os.access(PACKAGE / definition["handler"], os.X_OK))
+        for hook in ["install.sh", "uninstall.sh"]:
+            self.assertTrue(os.access(PACKAGE / hook, os.X_OK))

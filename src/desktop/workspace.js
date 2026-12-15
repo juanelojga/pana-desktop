@@ -27,6 +27,7 @@ function pageState(m) {
   return {
     view: m.view,
     deskId: m.deskId,
+    draftId: m.draftId,
     query: m.query,
     unplaced: m.unplaced,
     editing: m.editing,
@@ -55,10 +56,15 @@ function restore(view) {
 }
 
 function applyView(m, view) {
-  const missing = view.view === 'desk' && !current(m, view.deskId)
+  const missingDesk = view.view === 'desk' && !current(m, view.deskId)
+  const missingDraft = view.view === 'review' && !m.draft(view.draftId)
+  const missing = missingDesk || missingDraft
   Object.assign(m, {
     view: missing ? 'list' : view.view,
     deskId: missing ? null : view.deskId,
+    draftId: missing ? null : view.draftId,
+    reviewed: null,
+    comparison: null,
     query: view.query || '',
     unplaced: !!view.unplaced,
     editing: !!view.editing,
@@ -69,17 +75,31 @@ function applyView(m, view) {
     expanded: null,
     conflict: null,
     error: null,
-    notice: missing ? 'This desk is unavailable.' : null,
+    notice: missingDesk
+      ? 'This desk is unavailable.'
+      : missingDraft
+        ? 'This draft is unavailable.'
+        : null,
   })
+}
+
+function cardURL() {
+  const url = new URL(location.href)
+  url.searchParams.delete('desk')
+  url.searchParams.delete('draft')
+  return url
 }
 
 function visit(m, view, deskId, focus, extra = {}) {
   const next = { view, deskId, focus, ...extra }
   // Keep names, filters and focus in memory, never in URLs or browser history.
-  if (m.view !== view || m.deskId !== deskId) {
+  if (m.view !== view || m.deskId !== deskId || m.draftId !== extra.draftId) {
     m.pages.set(history.state?.desktopPage, pageState(m))
     const key = crypto.randomUUID()
-    history.pushState({ desktopPage: key }, '')
+    const url = cardURL()
+    if (extra.card) url.searchParams.set(extra.card, deskId || extra.draftId)
+    if (extra.replace) history.replaceState({ desktopPage: key }, '', url)
+    else history.pushState({ desktopPage: key }, '', url)
     m.pages.set(key, next)
   }
   applyView(m, next)
@@ -91,7 +111,8 @@ function visit(m, view, deskId, focus, extra = {}) {
     if (m.device.last !== deskId || !m.device.layouts?.[deskId]) m.store({ last: deskId, layouts })
   }
   m.paint()
-  restore(next)
+  if (extra.card) window.scrollTo(0, 0)
+  else restore(next)
 }
 
 export function stackLayout(order, stack) {
@@ -175,16 +196,21 @@ function completed(m, record, result) {
   if (result.undoable) change.undo = { original: result.operation, layouts: prior }
   if (record.kind === 'undo') change.undo = null
   if (!m.store(change, () => completed(m, record, result))) return
-  if (m.desk(result.desk)) m.visit('desk', result.desk, result.focus)
+  const fromDraft = record.kind === 'rewind'
+  if (m.desk(result.desk))
+    m.visit('desk', result.desk, result.focus, { replace: fromDraft && m.view === 'review' })
   else m.visit('list')
+  if (fromDraft && m.desk(result.desk)) m.update({ reviewed: result.desk })
   if (result.undoable)
     offerUndo(
       m,
-      record.kind === 'finish'
-        ? 'Desk archived'
-        : record.kind === 'restore'
-          ? 'Desk restored'
-          : 'Desk updated',
+      fromDraft
+        ? 'Desk saved'
+        : record.kind === 'finish'
+          ? 'Desk archived'
+          : record.kind === 'restore'
+            ? 'Desk restored'
+            : 'Desk updated',
     )
   else if (record.kind === 'undo') m.dismissToast()
   if (result.duplicate) m.update({ notice: 'Already on this desk.' })
@@ -197,20 +223,35 @@ async function recover(m, record) {
   if (!result?.ok) throw Error('Unknown receipt')
   if (result.found) completed(m, record, result)
   else m.store({ outbox: null })
+  return result.found
 }
 
 export async function syncDesks(m, first) {
   if (first) {
     m.pages = new Map()
     const key = crypto.randomUUID()
-    history.replaceState({ desktopPage: key }, '')
+    const url = new URL(location.href)
+    const links = ['desk', 'draft'].flatMap((name) =>
+      url.searchParams.getAll(name).map((id) => ({ name, id })),
+    )
+    history.replaceState({ desktopPage: key }, '', cardURL())
     applyView(
       m,
-      m.device.home
-        ? { view: m.device.last ? 'desk' : 'list', deskId: m.device.last }
-        : { view: 'library' },
+      links.length
+        ? { view: 'list' }
+        : m.device.home
+          ? { view: m.device.last ? 'desk' : 'list', deskId: m.device.last }
+          : { view: 'library' },
     )
     m.pages.set(key, pageState(m))
+    if (links.length) {
+      const { name, id } = links[0]
+      if (links.length !== 1) m.notice = 'This link is unavailable.'
+      else if (name === 'desk' && current(m, id)) m.visit('desk', id, null, { card: name })
+      else if (name === 'draft' && m.draft(id))
+        m.visit('review', null, null, { card: name, draftId: id })
+      else m.notice = name === 'draft' ? 'This draft is unavailable.' : 'This desk is unavailable.'
+    }
     if (m.device.outbox) {
       try {
         await recover(m, m.device.outbox)
@@ -220,6 +261,19 @@ export async function syncDesks(m, first) {
         )
       }
     }
+  } else if (m.view === 'review' && !m.draft(m.draftId) && !m.busy) {
+    if (m.device.outbox?.draft === m.draftId) {
+      const record = m.device.outbox
+      try {
+        await recover(m, record)
+      } catch {
+        m.displayError('Could not verify your last edit.', () => m.perform(() => recover(m, record)))
+        return
+      }
+      if (m.view !== 'review') return
+    }
+    applyView(m, { view: 'list' })
+    m.notice = 'This draft is unavailable.'
   } else if (m.view === 'desk' && !current(m, m.deskId)) {
     applyView(m, { view: 'list' })
     m.notice = 'This desk is unavailable.'
@@ -238,13 +292,14 @@ export async function syncDesks(m, first) {
 }
 
 function submit(m, change, intent = {}, operation = crypto.randomUUID()) {
-  const record = { operation, kind: change.kind, desk: change.desk, intent }
+  const record = { operation, kind: change.kind, desk: change.desk, draft: change.draft, intent }
   const retry = () => submit(m, change, intent, operation)
   return m.perform(async (active) => {
     const last = m.device.outbox
     if (last && last.operation !== operation) {
-      await recover(m, last)
-      if (!active() || m.device.outbox) return
+      const recovered = await recover(m, last)
+      if (!active() || m.device.outbox || (recovered && record.draft && record.draft === last.draft))
+        return
       await m.refresh()
       if (!active()) return
     }
@@ -264,7 +319,10 @@ function submit(m, change, intent = {}, operation = crypto.randomUUID()) {
     if (!active()) return
     if (result.conflict) {
       m.store({ outbox: null })
-      m.show({ type: 'conflict', change, intent })
+      if (change.kind === 'rewind') {
+        if (m.draft(change.draft)) m.update({ comparison: { name: change.name, desk: result.match } })
+        else m.visit('list')
+      } else m.show({ type: 'conflict', change, intent })
       return
     }
     completed(m, record, result)
@@ -274,6 +332,7 @@ function submit(m, change, intent = {}, operation = crypto.randomUUID()) {
 export function installDesks(m) {
   m.visit = (...args) => visit(m, ...args)
   m.desk = (id = m.deskId) => current(m, id)
+  m.draft = (id = m.draftId) => m.data?.drafts.find((d) => d.id === id && d.status === 'ready')
   m.edit = (change, intent) => submit(m, change, intent)
   history.scrollRestoration = 'manual'
   window.addEventListener('popstate', (e) => {
