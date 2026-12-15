@@ -110,6 +110,7 @@
   text-align: start;
   padding-block: var(--pana-space-2);
 }
+.stack-list .shortcut-art,
 .stack-list .emblem,
 .stack-list .paper {
   width: 44px;

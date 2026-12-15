@@ -403,3 +403,68 @@ test('compact tiles leave room for the favorites dock', async ({ desktop, page }
     }
   }
 })
+
+test('Home follows local pins, opens installed IDs and remembers the selected start view', async ({
+  page,
+  desktop,
+}) => {
+  const launches = []
+  await page.exposeFunction('testOpenTrick', (id) => launches.push(id))
+  await desktop.sync()
+  await desktop.open()
+  const views = page.getByRole('navigation', { name: 'Desktop views' })
+  await button(views, 'Home').click()
+  await button(page, 'Choose tricks').click()
+  await pin(page, 'Whiteboard')
+  await pin(page, 'Notepad')
+  await button(views, 'Home').click()
+  await page.reload()
+  await expect(button(views, 'Home')).toHaveAttribute('aria-current', 'true')
+  await expect(favorites(page).locator('.app-label')).toHaveText(['Whiteboard', 'Notepad'])
+  await button(favorites(page), 'Open Whiteboard').press('Enter')
+  await expect.poll(() => launches).toEqual(['example.2'])
+  expect(desktop.messages).toEqual([])
+  await button(page, 'Manage favorites').click()
+  await button(page, 'Move Notepad up').click()
+  await page.keyboard.press('Escape')
+  await expect(button(page, 'Manage favorites')).toBeFocused()
+  await expect(favorites(page).locator('.app-label')).toHaveText(['Notepad', 'Whiteboard'])
+  await desktop.sync(apps.slice(2))
+  await desktop.refresh()
+  await expect(button(favorites(page), 'Unavailable')).toBeDisabled()
+  await button(views, 'All tricks').click()
+  await page.reload()
+  await expect(button(views, 'All tricks')).toHaveAttribute('aria-current', 'true')
+})
+
+for (const theme of ['light', 'dark'])
+  test('Home shows five favorite shortcuts across viewport sizes in ' + theme, async ({
+    page,
+    desktop,
+  }) => {
+    const items = ['Backstage', 'TuGestion', 'Whiteboard', 'Engineering Loop', 'keypaste'].map(
+      (name, i) => ({ id: 'example.' + i, name, icon: 'grid-view' }),
+    )
+    await desktop.sync(items)
+    const { desk } = await desktop.edit({ kind: 'create', name: 'Favorites' })
+    for (const [i, item] of items.entries())
+      await desktop.edit({ kind: 'add', desk, rev: i + 1, ref: 't:' + item.id })
+    await desktop.seedDevice(page, { startOnHome: true, pins: items.map((a) => a.id) })
+    await desktop.open(page, '?theme=' + theme)
+    await expect(favorites(page).locator('.app-label')).toHaveText(items.map((a) => a.name))
+    await expect(page.locator('time')).toBeVisible()
+    await inspect(page, '01-home', [...probes, [320, 568], [280, 410]])
+    const symbols = ['tools', 'dashboard', 'paint', 'code', 'key']
+    const artwork = (root) => root.locator('.shortcut-art svg').evaluateAll(
+      (nodes) => nodes.map((node) => node.dataset.symbol),
+    )
+    expect(await artwork(favorites(page))).toEqual(symbols)
+    await button(page, 'Add favorites').click()
+    await expect(button(page, 'Done')).toBeVisible()
+    await button(page, 'Desks').click()
+    await button(page, 'Open Favorites').click()
+    const board = page.locator('.desk-board')
+    await expect(board).toBeVisible()
+    expect(await artwork(board)).toEqual(symbols)
+    await inspect(page, '01-favorite-desk', [[607, 800], [375, 812]])
+  })

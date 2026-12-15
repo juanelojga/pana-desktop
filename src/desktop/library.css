@@ -114,6 +114,25 @@
   width: 100%;
   height: 100%;
 }
+.shortcut-art {
+  width: 72px;
+  border-radius: var(--pana-radius-container);
+  box-shadow: var(--pana-shadow-low);
+  --hue: rgb(from var(--tile-tint) r g b / 1);
+  --wash: color-mix(in srgb, var(--pana-color-on-info) 20%, transparent);
+  color: var(--pana-color-on-info);
+  background:
+    radial-gradient(ellipse at 45% 0%, var(--wash), transparent 75%),
+    linear-gradient(155deg, var(--hue), color-mix(in srgb, var(--hue) 48%, var(--tile-ink)));
+  border: var(--pana-border-width) solid var(--wash);
+}
+.shortcut-art:has([data-symbol='tools']) {
+  --hue: var(--pana-color-status-accent);
+}
+.shortcut-art .trick-icon {
+  width: 64%;
+  height: 64%;
+}
 .compact .trick-mark {
   width: 36px;
   border-radius: var(--pana-radius-element);

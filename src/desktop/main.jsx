@@ -7,6 +7,7 @@ import './style.css'
 import './library.css'
 import { Views, Desks, DeskDialogs } from './desks'
 import { InboxButton, Side, Priority } from './inbox'
+import { Home } from './home'
 
 function Pending({ m }) {
   const p = m.pending
@@ -64,13 +65,16 @@ function Desktop({ m }) {
     ) : (
       <Loading />
     )
+  const home = m.view === 'home'
   return (
-    <div class={m.wide && m.side ? 'shell with-panel' : 'shell'}>
+    <div class={'shell' + (m.wide && m.side ? ' with-panel' : '') + (home ? ' home' : '')}>
       <Favorites m={m} />
       <main class="workspace">
         <div class="desktop-tools">
           <Views m={m} />
-          <InboxButton m={m} />
+          <div class="inbox-action">
+            <InboxButton m={m} />
+          </div>
         </div>
         {!m.modal && !m.side && <Problem m={m} />}
         <Pending m={m} />
@@ -81,7 +85,7 @@ function Desktop({ m }) {
             </Button>
           </Banner>
         )}
-        {m.view === 'library' ? <Library m={m} /> : <Desks m={m} />}
+        {home ? <Home m={m} /> : m.view === 'library' ? <Library m={m} /> : <Desks m={m} />}
       </main>
       <Side m={m} />
       <Priority m={m} />

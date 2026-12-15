@@ -6,6 +6,8 @@ This repository builds the installed **Pana Desktop** trick and a separate compo
 
 The [Pana Desktop trick](com.juanelojga.desktop/) uses Pana’s theme and the owner’s private trick storage. Open Desktop, choose **Get my tricks** and wait for Pana to check the library. Pin with **Edit** or a trick’s menu. Pins are local to each device. The Explorer runs separately.
 
+Choose **Home** to see your favorites over a Cotopaxi sunset with the local time and date. Use **Add favorites** to pin more tricks or **Manage favorites** to reorder them. Desktop remembers whether you last selected **Home** or **All tricks** on this device. **Start with Desks** and links to a specific desk or proposal take precedence.
+
 Selecting a trick in All tricks, search, favorites or a desk sends no chat message. Direct opening depends on [Pana launcher support](docs/implementation/ARCHITECTURE.md#opening-an-installed-trick). On current staging, use Pana’s own launcher to open the trick directly, or choose **Ask Pana in chat** in the Desktop prompt to request a card.
 
 For an optional staging test in Chrome or Edge, see the [sidebar extension experiment](experiments/sidebar-launch/). It ships separately from Desktop. Run `npm run test:sidebar` for its offline Chromium checks.

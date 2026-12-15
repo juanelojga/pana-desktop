@@ -35,6 +35,9 @@ const purposes = [
   ['code', 'purple', 'chevrons', /\b(code|programming|developer|terminal|github|codigo)\b/],
   ['music', 'pink', 'rings', /\b(music|audio|playlist|sound|musica)\b/],
   ['weather', 'yellow', 'dots', /\b(weather|forecast|sun|cloud|clima)\b/],
+  ['dashboard', 'teal', 'blocks', /\b(gestion|dashboard|analytics|tablero)\b/],
+  ['code', 'orange', 'chevrons', /\b(engineering|development|ingenieria)\b/],
+  ['key', 'yellow', 'orbit', /\b(key ?paste|keys?|llaves?|passwords?)\b/],
 ]
 
 function purpose(text = '') {
@@ -210,6 +213,23 @@ function drawing(symbol, name) {
         <>
           <rect x="3" y="5" width="26" height="22" rx="4" fill="var(--wash)" />
           <path d="m11 12-4 4 4 4m10-8 4 4-4 4m-4-10-2 12" />
+        </>
+      )
+    case 'dashboard':
+      return (
+        <>
+          <rect x="3" y="4" width="26" height="24" rx="5" fill="var(--wash)" />
+          <path d="M10 21v-4m6 4V10m6 11v-7" stroke-width="3" />
+        </>
+      )
+    case 'key':
+      return (
+        <>
+          <path
+            d="M13 15a8.5 8.5 0 1 1 5 5l-3 3h-4v4l-2 2H3v-6Z"
+            fill="var(--wash)"
+          />
+          <circle cx="22" cy="10" r="2.5" fill="currentColor" stroke="none" />
         </>
       )
     case 'music':

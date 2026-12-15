@@ -1,0 +1,134 @@
+.shell.home {
+  --glass: color-mix(in srgb, var(--pana-color-background-surface) 80%, transparent);
+  --glint: light-dark(var(--pana-color-on-info), var(--pana-color-text-primary));
+  --shade: light-dark(var(--pana-color-text-primary), var(--pana-color-background-body));
+  grid-template-columns: minmax(0, 1fr);
+  background: var(--shade);
+  isolation: isolate;
+}
+.shell.home.with-panel {
+  grid-template-columns: minmax(0, 1fr) 356px;
+}
+.home::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  --dim: light-dark(transparent, color-mix(in srgb, var(--pana-color-backdrop) 72%, transparent));
+  background:
+    linear-gradient(to bottom, color-mix(in srgb, var(--shade) 38%, transparent), transparent 47%),
+    linear-gradient(var(--dim), var(--dim)),
+    url('./cotopaxi.webp') 32% center / cover;
+}
+.home .workspace {
+  max-width: none;
+  min-height: 100dvh;
+  padding-bottom: max(var(--gutter), 6dvh, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+}
+.home .desktop-tools {
+  margin: 0;
+  align-items: center;
+}
+.home .inbox-action,
+.home-tray {
+  background: var(--glass);
+  border: var(--pana-border-width) solid color-mix(in srgb, var(--glint) 42%, transparent);
+  box-shadow: var(--pana-shadow-low);
+  backdrop-filter: blur(var(--pana-space-5)) saturate(1.25);
+  border-radius: var(--pana-radius-container);
+}
+.home .inbox-action {
+  padding: var(--pana-space-1);
+}
+.home-scene {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  gap: clamp(var(--pana-space-8), 18dvh, 220px);
+  container-type: inline-size;
+}
+.home-clock {
+  text-align: center;
+  margin-top: clamp(var(--pana-space-4), 6dvh, 80px);
+  color: var(--glint);
+  font-size: clamp(var(--pana-font-size-large), 3cqi, var(--pana-font-size-title));
+  font-weight: var(--pana-font-weight-medium);
+  letter-spacing: -.025em;
+}
+.home-clock strong {
+  display: block;
+  font-size: clamp(
+    2 * var(--pana-font-size-display),
+    min(18cqi, 15dvh),
+    4 * var(--pana-font-size-display)
+  );
+  line-height: 1;
+  font-weight: var(--pana-font-weight-semibold);
+  letter-spacing: -.075em;
+  font-variant-numeric: tabular-nums;
+  padding-right: .075em;
+}
+.home-tray {
+  width: fit-content;
+  min-width: min(100%, 260px);
+  max-width: min(100%, 940px);
+  padding: var(--pana-space-3) var(--pana-space-4) var(--pana-space-4);
+  border-radius: var(--pana-radius-28);
+}
+.home-tray > .bar {
+  padding-inline: var(--pana-space-2);
+  margin-bottom: var(--pana-space-2);
+}
+.home-tray h1 {
+  display: flex;
+  align-items: center;
+  gap: var(--pana-space-2);
+  font: var(--pana-font-weight-semibold) var(--pana-font-size-body)/var(--pana-font-line-height-body) var(--pana-font-family);
+}
+.home-pins {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--pana-space-2);
+}
+.home-pins .launch {
+  width: clamp(100px, 15cqi, 138px);
+  padding: var(--pana-space-2) var(--pana-space-1);
+}
+.home-pins .app-label {
+  font-weight: var(--pana-font-weight-semibold);
+  text-wrap: balance;
+  letter-spacing: -.025em;
+}
+.home-pins .trick-mark,
+.home-pins .emblem {
+  width: clamp(60px, 10cqi, 84px);
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: var(--pana-radius-container);
+  box-shadow: var(--pana-shadow-low);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .home-pins .trick-mark {
+    transition: transform var(--pana-motion-duration-fast) var(--pana-motion-ease);
+  }
+  .home-pins .launch:is(:hover, :focus-visible) .trick-mark {
+    transform: translateY(calc(-1 * var(--pana-space-1))) scale(1.06);
+  }
+  .home-pins .launch:active .trick-mark {
+    transform: scale(.96);
+  }
+}
+@container (max-width: 620px) {
+  .home-tray {
+    padding: var(--pana-space-2);
+  }
+  .home-pins .launch {
+    width: clamp(82px, 27cqi, 108px);
+    gap: var(--pana-space-2);
+  }
+}

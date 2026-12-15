@@ -67,7 +67,7 @@ export function Emblem({ app }) {
 export function Launch({ m, id, compact = false, placement, actions, art }) {
   const app = m.app(id)
   const name = app?.name || 'Unavailable'
-  const artwork = compact && app ? trickArt(app) : art
+  const artwork = art || (app && trickArt(app))
   return (
     <button
       type="button"
@@ -82,7 +82,11 @@ export function Launch({ m, id, compact = false, placement, actions, art }) {
       onClick={() => m.launch(id)}
     >
       {artwork ? (
-        <span class="trick-mark" aria-hidden="true" style={compact ? artwork.style : undefined}>
+        <span
+          class={compact || art ? 'trick-mark' : 'trick-mark shortcut-art'}
+          aria-hidden="true"
+          style={artwork.style}
+        >
           <TrickIcon art={artwork} name={name} />
         </span>
       ) : (
@@ -192,7 +196,7 @@ export function Favorites({ m }) {
   const ids = pins(m)
   return (
     <>
-      {m.compact ? (
+      {m.view === 'home' ? null : m.compact ? (
         <Dock key={ids.join('/')} m={m} ids={ids} />
       ) : (
         <nav class="favorites" aria-label="Favorites">
