@@ -29,10 +29,17 @@ To change the installed screen, edit [src/desktop/](src/desktop/), run `npm run 
 
 ## Run
 
-Use Node.js 22.12 or later.
+Use Node.js 22.12 or later and run `npm ci` once to install dependencies.
+
+### Test Desktop locally
+
+With Python 3.12 or later, run `npm run dev:trick` and open the local URL printed by Vite. Add `?theme=dark` or `?theme=light` to try either theme. Edits in `src/desktop/` reload in the browser.
+
+Each server session starts with 12 sample tricks and a temporary SQLite database. The real Python handlers save changes across page reloads. Restarting the server resets the workspace. The mock SDK cannot launch installed tricks or send messages to Pana.
+
+### Explore components
 
 ```sh
-npm ci
 npm run dev
 ```
 
