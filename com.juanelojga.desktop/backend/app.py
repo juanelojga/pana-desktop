@@ -1,4 +1,5 @@
 """Pana Desktop's public handler registry and package manifest."""
+
 import json
 import sys
 
@@ -6,17 +7,30 @@ import alerts
 import desks
 import references
 import rewind
-
 from pana_trick import Fail
-from store import trick, account, require_owner, library, replace_library, identifier, requests
+from store import (
+    account,
+    identifier,
+    library,
+    replace_library,
+    requests,
+    require_owner,
+    trick,
+)
 
 TRICK_ID = "com.juanelojga.desktop"
 MANIFEST = {
-    "id": TRICK_ID, "name": "Pana Desktop", "version": "0.2.0",
-    "icon": "hugeicons:grid-view", "entrypoint": "gui/index.html",
-    "events": {}, "queries": {},
-    "links": {"draft": "a ready draft id, from workspace",
-              "desk": "an active desk id, from workspace"},
+    "id": TRICK_ID,
+    "name": "Pana Desktop",
+    "version": "0.2.0",
+    "icon": "hugeicons:grid-view",
+    "entrypoint": "gui/index.html",
+    "events": {},
+    "queries": {},
+    "links": {
+        "draft": "a ready draft id, from workspace",
+        "desk": "an active desk id, from workspace",
+    },
 }
 
 
@@ -34,7 +48,9 @@ def register(group, *fields):
             args = [read(field) for field in fields]
             with trick.db() as db:
                 return fn(db, *args)
+
         return run
+
     return decorate
 
 
@@ -49,10 +65,16 @@ def overview(db):
 def workspace(db):
     refs = references.snapshot(db)
     apps = library(db)
-    return {**refs, **alerts.snapshot(db), "desks": desks.snapshot(db),
-            "drafts": rewind.snapshot(db, apps, refs["refs"]), "scope": account(db),
-            "library": apps, "requests": requests(db),
-            "synced": db.execute("SELECT synced FROM account").fetchone()[0]}
+    return {
+        **refs,
+        **alerts.snapshot(db),
+        "desks": desks.snapshot(db),
+        "drafts": rewind.snapshot(db, apps, refs["refs"]),
+        "scope": account(db),
+        "library": apps,
+        "requests": requests(db),
+        "synced": db.execute("SELECT synced FROM account").fetchone()[0],
+    }
 
 
 @trick.handler("request_rewind")
@@ -146,7 +168,11 @@ def card_target(db, key):
         desk = desks.get(db, key[2:])
         if desk["archived"]:
             raise Fail("This desk is unavailable.")
-        return {"id": trick.env.get("TRICK_ID"), "desk": desk["id"], "name": desk["name"]}
+        return {
+            "id": trick.env.get("TRICK_ID"),
+            "desk": desk["id"],
+            "name": desk["name"],
+        }
     return references.card_target(db, key)
 
 
@@ -155,9 +181,13 @@ def card_target(db, key):
 def request_open(db, request, id):
     card_target(db, id)
     db.execute("DELETE FROM requests WHERE created < unixepoch() - 3600")
-    db.execute("INSERT OR IGNORE INTO requests(id, target, status) VALUES (?, ?, 'pending')",
-               (identifier(request), id))
-    row = db.execute("SELECT target, status FROM requests WHERE id = ?", (request,)).fetchone()
+    db.execute(
+        "INSERT OR IGNORE INTO requests(id, target, status) VALUES (?, ?, 'pending')",
+        (identifier(request), id),
+    )
+    row = db.execute(
+        "SELECT target, status FROM requests WHERE id = ?", (request,)
+    ).fetchone()
     if row["target"] != id:
         raise Fail("Use a fresh request.")
     return {"status": row["status"]}
@@ -166,8 +196,11 @@ def request_open(db, request, id):
 @trick.handler("resolve_request")
 @register("queries", "request")
 def resolve_request(db, request):
-    row = db.execute("""SELECT target FROM requests WHERE id = ? AND status = 'pending'
-                        AND created >= unixepoch() - 600""", (request,)).fetchone()
+    row = db.execute(
+        """SELECT target FROM requests WHERE id = ? AND status = 'pending'
+                        AND created >= unixepoch() - 600""",
+        (request,),
+    ).fetchone()
     if not row:
         raise Fail("This request has expired or already finished.")
     return {"target": card_target(db, row["target"])}
@@ -178,9 +211,11 @@ def resolve_request(db, request):
 def card_result(db, request, status):
     if status not in ("ready", "failed", "unavailable"):
         raise Fail("Unknown response.")
-    row = db.execute("""UPDATE requests SET status = ? WHERE id = ? AND status = 'pending'
+    row = db.execute(
+        """UPDATE requests SET status = ? WHERE id = ? AND status = 'pending'
                         AND created >= unixepoch() - 600 RETURNING target""",
-                     (status, request)).fetchone()
+        (status, request),
+    ).fetchone()
     if row and row["target"].startswith("d:"):
         if status == "ready":
             card_target(db, row["target"])
@@ -190,10 +225,18 @@ def card_result(db, request, status):
         elif status == "ready":
             references.card_target(db, row["target"])
     elif row and status == "unavailable":
-        update_library(db, json.dumps([app for app in library(db) if app["id"] != row["target"]]))
+        update_library(
+            db, json.dumps([app for app in library(db) if app["id"] != row["target"]])
+        )
     elif row:
-        alerts.publish(db, "app:" + row["target"], "cards", "request:" + request,
-                       target=status, reply=status == "ready")
+        alerts.publish(
+            db,
+            "app:" + row["target"],
+            "cards",
+            "request:" + request,
+            target=status,
+            reply=status == "ready",
+        )
     return {"status": requests(db).get(request, "unavailable")}
 
 
