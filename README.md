@@ -2,6 +2,8 @@
 
 This repository builds the installed **Pana Desktop** trick and a separate component Explorer. Both use the [Pana Design System](https://github.com/juanelojga/pana-system-design). The Explorer runs locally without the Pana host, SDK or backend.
 
+For the proposed native Pana home, see the [Desks proposal and mockups](docs/desks.md) and the [Persistent mode implementation guide](docs/implementation/README.md). The guide starts with discovery in a separate Pana host checkout.
+
 ## Pana Desktop in Backstage
 
 The [Pana Desktop trick](com.juanelojga.desktop/) uses Pana’s theme and the owner’s private trick storage. Open Desktop, choose **Get my tricks** and wait for Pana to check the library. Pin with **Edit** or a trick’s menu. Pins are local to each device. The Explorer runs separately.
