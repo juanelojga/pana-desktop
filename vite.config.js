@@ -1,3 +1,4 @@
+import { svelte } from '@sveltejs/vite-plugin-svelte'
 import { defineConfig } from 'vite'
 import { devTrick } from './scripts/dev-trick.mjs'
 import { readFileSync } from 'node:fs'
@@ -64,7 +65,6 @@ function desktopTrick() {
   return {
     base: './',
     publicDir: false,
-    oxc: { jsx: { runtime: 'automatic', importSource: 'preact' } },
     build: {
       outDir: 'com.juanelojga.desktop/gui',
       emptyOutDir: true,
@@ -72,9 +72,10 @@ function desktopTrick() {
       modulePreload: false,
       cssCodeSplit: false,
       assetsInlineLimit: 0,
-      rolldownOptions: { input: 'src/desktop/main.jsx', preserveEntrySignatures: 'strict' },
+      rolldownOptions: { input: 'src/desktop/main.ts', preserveEntrySignatures: 'strict' },
     },
     plugins: [
+      svelte(),
       devTrick(),
       {
         name: 'desktop-package',

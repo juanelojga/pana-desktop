@@ -10,7 +10,6 @@ export function devTrick() {
         host: '127.0.0.1',
         watch: process.platform === 'linux' ? { usePolling: true, interval: 350 } : {},
       },
-      optimizeDeps: { noDiscovery: true, include: ['preact', 'preact/jsx-dev-runtime'] },
     }),
     transformIndexHtml: {
       order: 'pre',
@@ -18,7 +17,7 @@ export function devTrick() {
         return readFileSync('src/desktop/index.html', 'utf8').replace(
           '<!-- app -->',
           `<script type="module">
-            import { start } from '/src/desktop/main.jsx'
+            import { start } from '/src/desktop/main.ts'
             ${sdk}
             start(Trick({ id: '${dir}' }))
           </script>`,

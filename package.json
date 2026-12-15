@@ -11,14 +11,17 @@
     "test": "npm run build:trick && npm run test:backend && playwright test",
     "test:sidebar": "playwright test --config experiments/sidebar-launch/playwright.config.js",
     "check:skills": "node scripts/check-skills.mjs",
-    "build:trick": "vite build --mode trick",
-    "test:backend": "python3 -B -m unittest discover -s tests/backend"
+    "build:trick": "npm run check && vite build --mode trick",
+    "test:backend": "python3 -B -m unittest discover -s tests/backend",
+    "check": "svelte-check --tsconfig ./tsconfig.json"
   },
   "devDependencies": {
     "@playwright/test": "1.65.2",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@tsconfig/svelte": "^5.0.9",
+    "svelte": "^5.61.1",
+    "svelte-check": "^4.8.1",
+    "typescript": "5.9",
     "vite": "^8.4.3"
-  },
-  "dependencies": {
-    "preact": "11.3.0"
   }
 }
