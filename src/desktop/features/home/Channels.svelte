@@ -137,7 +137,7 @@
       {:else if preview?.status === 'failed'}
         Pana couldn’t load your messages. Try again.
       {:else}
-        Ask Pana to show recent direct messages, mentions and replies here for 10 minutes.
+        Ask Pana to show recent direct messages, mentions and replies here for 20 minutes.
       {/if}
     </p>
   {/if}
