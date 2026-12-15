@@ -102,7 +102,9 @@ class DesktopTest(unittest.TestCase):
         self.sync(changed[::-1])
         self.rule()
         self.sync(changed[::-1])
-        self.assertEqual(self.call("workspace")["inbox"], inbox)
+        current = self.call("workspace")["inbox"]
+        self.assertEqual([i["id"] for i in current], [i["id"] for i in inbox])
+        self.assertEqual([i["category"] for i in current if i["resolved"]], ["library"])
         self.sync(APPS)
         self.call("mark_read", ids=json.dumps([i["id"] for i in inbox]))
         self.call("mark_read", ids=json.dumps([i["id"] for i in inbox]))

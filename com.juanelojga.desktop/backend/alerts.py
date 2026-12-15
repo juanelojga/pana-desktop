@@ -22,6 +22,10 @@ def set_rule(db, source, category, mode):
 
 
 def publish(db, source, category, event, *, target=None, reply=False):
+    if category in ("listing", "library"):
+        db.execute("""UPDATE activity SET resolved = 1
+                      WHERE source = ? AND category = ? AND resolved = 0 AND event != ?""",
+                   (source, category, event))
     mode = db.execute("SELECT mode FROM rules WHERE source = ? AND category = ?",
                       (source, category)).fetchone()
     # Remember muted IDs too. Replays after an opt-in cannot resurrect old events.
@@ -51,7 +55,7 @@ def library_changes(db, before):
 def item(row):
     return {"id": row["id"], "category": row["category"], "source": None if row["revoked"] else row["source"],
             "priority": row["mode"] == "priority", "created": row["created"], "read": bool(row["read"]),
-            "reply": bool(row["reply"])}
+            "reply": bool(row["reply"]), "resolved": bool(row["resolved"])}
 
 
 def snapshot(db):

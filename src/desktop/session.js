@@ -1,3 +1,4 @@
+import { installDelivery, reconcileDelivery } from './delivery'
 // The server issues a stable, opaque namespace for this installation.
 // Only preferences and opaque IDs belong here, never display names or files.
 export function session(sdk, paint) {
@@ -28,6 +29,8 @@ export function session(sdk, paint) {
     generation++
     PanaContextMenu.close()
     state.toast?.dismiss()
+    clearTimeout(state.due)
+    state.banner = null
     state.data = null
     state.device = {}
     state.busy = false
@@ -43,8 +46,17 @@ export function session(sdk, paint) {
     paint()
   }
 
+  function readDevice() {
+    try {
+      const current = JSON.parse(localStorage.getItem(state.key))
+      return current && typeof current === 'object' && !Array.isArray(current) ? current : {}
+    } catch {
+      return {}
+    }
+  }
+
   function store(change) {
-    const next = { ...state.device, ...change }
+    const next = { ...readDevice(), ...change }
     try {
       localStorage.setItem(state.key, JSON.stringify(next))
     } catch {
@@ -81,11 +93,7 @@ export function session(sdk, paint) {
     if (state.data?.scope !== data.scope) {
       if (state.data) reset()
       state.key = 'pana-desktop:' + sdk.id + ':' + data.scope
-      try {
-        state.device = JSON.parse(localStorage.getItem(state.key)) || {}
-      } catch {
-        state.device = {}
-      }
+      state.device = readDevice()
     }
     state.data = data
     if (state.pending?.sync && data.synced !== state.pending.before) state.pending = null
@@ -93,7 +101,7 @@ export function session(sdk, paint) {
       const status = data.requests[state.pending.request]
       if (status && status !== 'pending') state.pending.status = status
     }
-    paint()
+    return reconcileDelivery(state)
   }
 
   async function perform(work, retry = () => perform(work)) {
@@ -188,7 +196,9 @@ export function session(sdk, paint) {
   setInterval(() => {
     if (!document.hidden && !state.busy) refresh()
   }, 10000)
+  installDelivery(state)
   return Object.assign(state, {
+    readDevice,
     refresh,
     store,
     perform,

@@ -1,8 +1,8 @@
 # Desks progress
 
-**Current assignment** — 04 · Priority banners. [Scope and evidence](#installed-trick).
+**Current assignment** — 05 · Desks home. [Scope and evidence](#installed-trick).
 
-**Next action** — Exercise private delivery, permission denial and snooze against controlled time.
+**Next action** — Implement stable shared desks, local layouts and explicit Desktop home choice.
 
 Update this summary and the relevant row at each transition. Follow the [decision rules](EXECUTION.md#human-decisions). Keep completed checkpoints and evidence references available across sessions. A dash means no record yet.
 
@@ -12,8 +12,8 @@ Update this summary and the relevant row at each transition. Follow the [decisio
 | 01 | [Launcher](specs/01-launcher.md) | Verified in trick · native gaps | [Dec 14](#decision-log) | [Review 01](#review-01) | — |
 | 02 | [Responsive launcher](specs/02-responsive-launcher.md) | Verified in trick | [Dec 14](#decision-log) | [Review 02](#review-02) | — |
 | 03 | [Notification inbox](specs/03-notification-inbox.md) | Verified in trick · native gaps | [Dec 14](#decision-log) | [Review 03](#review-03) | — |
-| 04 | [Priority banners](specs/04-priority-banners.md) | In progress | [Dec 14](#decision-log) | — | — |
-| 05 | [Desks home](specs/05-desks-home.md) | Approved | [Dec 14](#decision-log) | — | — |
+| 04 | [Priority banners](specs/04-priority-banners.md) | Verified in trick · native gaps | [Dec 14](#decision-log) | [Review 04](#review-04) | — |
+| 05 | [Desks home](specs/05-desks-home.md) | In progress | [Dec 14](#decision-log) | — | — |
 | 06 | [Notes and documents](specs/06-notes-and-documents.md) | Approved | [Dec 14](#decision-log) | — | — |
 | 07 | [Desk organization](specs/07-desk-organization.md) | Approved | [Dec 14](#decision-log) | — | — |
 | 08 | [Rewind](specs/08-rewind.md) | Approved | [Dec 14](#decision-log) | — | — |
@@ -132,3 +132,18 @@ The verification boundary is the packaged GUI, manifest, SDK calls, actual handl
 `npm test` passed both builds, 4 Python tests and 22 Playwright tests, including Explorer. See `~/.local/share/pana-desktop/reviews/2026-12-14/03/` for `suite.log`, `changes.patch` and `03-{state}-{width}x{height}-{theme}.png`. Reviewed light and dark in Chromium at 1440×900, 1024×768, 768×1024 and 375×812 using synthetic data and the actual package behind an emulated SDK. No physical-device or native host suite.
 
 **Self-review.** Reviewed both themes for empty, populated, preferences and unavailable third-party categories. Corrected destination selection for duplicate display names. The participating service is Desktop itself. Host reminders, chat and push remain independent. Task deadlines and completion events require a structured producer in the other trick.
+
+### Review 04
+
+2026-12-14 · Private priority delivery · Development from `e9b6a52` in `codex/desktop-desks`. Approved in the [decision log](#decision-log). Changed src/desktop, tests, Vite config and com.juanelojga.desktop including activity resolution.
+
+| ID | Result | Observation and evidence |
+| --- | --- | --- |
+| 04.1 | Pass in trick | Local independent choices, no sound or details by default. The sample preview never sends anything. See `04-preview`. |
+| 04.2 | Pass in trick | Only new Priority records are eligible. Suppressed blocked devices, local quiet hours across midnight, inbox-only activity and card replies by request identity. See `04-denied`. |
+| 04.3 | Pass | Reloaded after snooze. Nothing at 599,999 ms, one repeat at 600,000 ms. Read, supersession, permission loss, source removal, disabled delivery and quiet hours suppress repeats. Dismiss leaves inbox intact. |
+| 04.4 | Pass in trick | A polite status did not move focus or change typed search text. Only successful local navigation marks read. See `04-banner` and `delivery.spec.js`. |
+
+`npm test` passed both builds, 4 Python tests and 34 Playwright tests, including Explorer. See `~/.local/share/pana-desktop/reviews/2026-12-14/04/` for `suite.log`, `changes.patch` and `04-{state}-{width}x{height}-{theme}.png`. Reviewed light and dark in Chromium at 1440×900, 1024×768, 768×1024 and 375×812 using synthetic data and the actual package behind an emulated SDK. No physical-device or native host suite.
+
+**Self-review.** Reviewed light and dark with keyboard focus and compact controls. Fixed a separate overflow remeasurement race and repeated the rotation test five times. Permission and time are simulated in isolated browser tests. No system notifications were issued. Desktop applies its own quiet hours while open. Native quiet hours, other Pana replies, delivery above a different trick and physical audio output are unverified.

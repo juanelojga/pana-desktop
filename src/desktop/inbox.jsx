@@ -1,6 +1,9 @@
-import { Button, Tool, Empty, Panel, Group, Selector, Switch, Icon, Problem } from './ui'
+import { Button, Tool, Empty, Panel, Group, Selector, Icon, Problem } from './ui'
 import { pins, appActions, Emblem } from './library'
 import './inbox.css'
+import { DeliverySettings } from './settings'
+import { Banner } from './ui'
+import { dismiss, denied } from './delivery'
 
 const modes = [
   { value: 'priority', label: 'Priority' },
@@ -33,15 +36,7 @@ function Preferences({ m }) {
       <Group label="Desktop">
         <Rule m={m} category="library" label="Library changes" />
       </Group>
-      <Group label="This device">
-        <Switch
-          label="Show unread count"
-          checked={m.device.count !== false}
-          onChange={(count) => {
-            if (m.store({ count })) m.update({ error: null })
-          }}
-        />
-      </Group>
+      <DeliverySettings m={m} />
       {m.data.library.length > 0 && (
         <section>
           <h3>Tricks</h3>
@@ -301,5 +296,31 @@ export function Side({ m }) {
       {!m.modal && <Problem m={m} />}
       {body}
     </aside>
+  )
+}
+
+export function Priority({ m }) {
+  const item = m.data.inbox.find((i) => i.id === m.banner)
+  if (!item || !item.source || item.read || denied() || !m.device.banners || m.modal || m.side)
+    return null
+  const info = describe(m, item)
+  if (!info.action) return null
+  return (
+    <section class="priority" aria-label="Priority update">
+      <Banner title={m.device.details ? info.title : 'New priority update'}>
+        {m.device.details && <p>{info.body}</p>}
+        <div class="actions wrap">
+          <Button small variant="primary" disabled={m.busy} onClick={() => openAlert(m, item)}>
+            Open
+          </Button>
+          <Button small onClick={() => dismiss(m, true)}>
+            Snooze 10 min
+          </Button>
+          <Button small variant="ghost" onClick={() => dismiss(m)}>
+            Dismiss
+          </Button>
+        </div>
+      </Banner>
+    </section>
   )
 }

@@ -89,7 +89,29 @@ export function Launch({ m, id, compact = false }) {
 function Dock({ m, ids }) {
   const root = useRef()
   useLayoutEffect(() => {
-    if (root.current) PanaOverflowList.attach(root.current)
+    const el = root.current
+    if (!el) return
+    PanaOverflowList.attach(el)
+    // OverflowList re-appends the indicator while measuring. Browsers drop
+    // keyboard focus on detach, even if the element ends up in the same spot.
+    const more = el.querySelector('[data-overflow-indicator]')
+    const edits = new MutationObserver(() => {})
+    edits.observe(el, { childList: true })
+    const recover = (e) => {
+      if (e.relatedTarget) return
+      queueMicrotask(() => {
+        if (document.activeElement !== document.body || !el.isConnected) return
+        if (edits.takeRecords().some((r) => Array.from(r.removedNodes).includes(more))) {
+          const target = more.hidden ? el.nextElementSibling : more
+          target.focus({ preventScroll: true })
+        }
+      })
+    }
+    more.addEventListener('blur', recover)
+    return () => {
+      edits.disconnect()
+      more.removeEventListener('blur', recover)
+    }
   }, [])
   const manage = (e) => {
     e.currentTarget.focus({ preventScroll: true })

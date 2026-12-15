@@ -29,6 +29,10 @@ trick = Trick([
         created INTEGER NOT NULL DEFAULT (unixepoch()), UNIQUE(source, event)
     );
     """,
+    """
+    ALTER TABLE activity ADD COLUMN resolved INTEGER NOT NULL DEFAULT 0;
+    CREATE INDEX activity_source ON activity(source, category, resolved);
+    """,
 ])
 
 

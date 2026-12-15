@@ -4,7 +4,7 @@ import { session } from './session'
 import { Loading, Problem, Button, Banner } from './ui'
 import { Library, Favorites } from './library'
 import './style.css'
-import { InboxButton, Side } from './inbox'
+import { InboxButton, Side, Priority } from './inbox'
 
 function Pending({ m }) {
   const p = m.pending
@@ -74,6 +74,7 @@ function Desktop({ m }) {
         <Library m={m} />
       </main>
       <Side m={m} />
+      <Priority m={m} />
     </div>
   )
 }

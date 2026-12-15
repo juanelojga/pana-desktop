@@ -163,13 +163,14 @@ export const probes = [
   [768, 1024],
   [375, 812],
 ]
-export async function inspect(page, label, sizes = probes) {
+export async function inspect(page, label, sizes = probes, reveal) {
   for (const [width, height] of sizes) {
     await page.setViewportSize({ width, height })
     await page.evaluate(
       () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))),
     )
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+    if (reveal) await page.locator(reveal).scrollIntoViewIfNeeded()
     await capture(page, label)
   }
 }
