@@ -1,0 +1,88 @@
+# Desks progress
+
+**Current assignment** — 01 · One-action launcher inside the installed Pana Desktop trick. [Scope and evidence](#installed-trick).
+
+**Next action** — Test the owner-only library and its card request flow. Keep native limitations separate from trick results.
+
+Update this summary and the relevant row at each transition. Follow the [decision rules](EXECUTION.md#human-decisions). Keep completed checkpoints and evidence references available across sessions. A dash means no record yet.
+
+| ID | Assignment | Status | Approval reference | Latest checkpoint or review | Acceptance reference |
+| --- | --- | --- | --- | --- | --- |
+| 00 | [Host discovery](specs/00-host-discovery.md) | Trick boundary verified | [Dec 14](#decision-log) | [Discovery](#discovery) · [Trick](#installed-trick) | — |
+| 01 | [Launcher](specs/01-launcher.md) | In progress | [Dec 14](#decision-log) | — | — |
+| 02 | [Responsive launcher](specs/02-responsive-launcher.md) | Approved | [Dec 14](#decision-log) | — | — |
+| 03 | [Notification inbox](specs/03-notification-inbox.md) | Approved | [Dec 14](#decision-log) | — | — |
+| 04 | [Priority banners](specs/04-priority-banners.md) | Approved | [Dec 14](#decision-log) | — | — |
+| 05 | [Desks home](specs/05-desks-home.md) | Approved | [Dec 14](#decision-log) | — | — |
+| 06 | [Notes and documents](specs/06-notes-and-documents.md) | Approved | [Dec 14](#decision-log) | — | — |
+| 07 | [Desk organization](specs/07-desk-organization.md) | Approved | [Dec 14](#decision-log) | — | — |
+| 08 | [Rewind](specs/08-rewind.md) | Approved | [Dec 14](#decision-log) | — | — |
+
+## Decision log
+
+Append one entry per human decision with date, spec ID, decision, scope or requested changes and a reference to the instruction or review. Include any explicitly accepted limitation. Keep approvals separate from acceptance.
+
+- 2026-12-14 (America/Guayaquil) · 00–08 · The user approved all nine specifications in this session. They requested implementation in order, tests, both themes at all viewports, fixes, self-review and progress updates without intermediate approval, followed by automatic merge and deployment to the testing environment. Stop if an external dependency prevents further work. No human acceptance has been recorded.
+- 2026-12-14 · 00 · The user directed the agent to use the Pana browser skill to locate the host. The only chat inputs were a session reset and one discovery inquiry. The remaining checks were UI observations. No request was sent to a team channel.
+- 2026-12-14 · 00–08 · The user identified the existing installed trick and confirmed the Desktop repository as the implementation target. Continue on the Development channel. The prior native discovery record remains below for reference.
+
+## Run history
+
+Append a dated section per run using the fields below. Link its heading from the table. Include a [review packet](REVIEW.md#review-packet) when ready. Use stable, sanitized local references for evidence outside the repository.
+
+```text
+[Date and time with zone] · [ID] · [status]
+Approved scope and decision reference
+Desktop and host workspaces, revisions, pre-existing changes
+Changed paths and local diff reference for this run
+Passed criterion IDs and evidence for each
+Commands, environment and actual results
+Remaining or failed IDs and recovery attempted
+Blocker, required input and safe next action
+Review packet reference and feedback awaiting resolution
+```
+
+Keep private data, temporary credentials and live access links out of this file.
+
+### Discovery
+
+**2026-12-14 20:38–20:45 America/Guayaquil · 00 · In progress → Blocked.** [Approved scope](#decision-log) · [Source boundary and baseline](ARCHITECTURE.md#host-findings)
+
+Both `juanelojga/pana-desktop` worktrees started clean. The guide is on `main` at `61483bf`. The Development worktree on `release/next` at `f823c71` lacks the guide. The only edits are [this file](PROGRESS.md) and [Architecture](ARCHITECTURE.md) on the local branch `codex/desks-host-discovery`. The local `discovery.patch` records the unstaged diff against `61483bf`. There were no staged or untracked files. No host checkout or host revision was available for comparison.
+
+| Criterion | Result | Evidence and remaining work |
+| --- | --- | --- |
+| 00.1 | Blocked | Checked local projects, Git remotes and accessible GitHub repositories for the launcher and gateway. The Desktop app, trick scaffold and signed-in staging UI were available. Pana confirmed Backstage's trick-only scope and declined to provide native source locations or test instructions. Host build, unit, integration and UI commands remain unknown. |
+| 00.2 | Blocked | [Staging baseline](ARCHITECTURE.md#staging-baseline) covers Edit apps, search selection, no-link launch, split, expand and close. Focus returned to the body. Host identity, grants, declared views and revocation still need source and fixtures. |
+| 00.3 | Blocked | Checked the isolated sample's SQLite migration and rollback code. Native account storage, independent device layouts, concurrent edits and retry ownership remain unknown. |
+| 00.4 | Blocked | Traced the example note event and inspected the documented SDK, links and media behavior. A real alert source, delivery, reply correlation, read state, Notepad resolution, card handlers and draft authorization require host access. |
+| 00.5 | Blocked | Recorded the light staging layout at all four review sizes and the welcome package in both themes. The host's design version, dark shell, test identity isolation and remaining contracts are unverified. |
+
+#### Verification and self-review
+
+Local evidence is in `~/.local/share/pana-desktop/reviews/2026-12-14/00/`. Runs used Linux, Node 24.14.0, npm 11.9.0 and Playwright Chromium 159.0.8154.6.
+
+| Check run | Result | Local evidence |
+| --- | --- | --- |
+| `npm ci --no-audit --no-fund` then `npm test` in the guide worktree | Production build and 6/6 Playwright tests passed, including the Preview path. | `main-test.log` |
+| Same commands on Development | Production build and 7/7 passed, including Development and Preview paths. | `development-test.log` |
+| `node "$EVIDENCE/baseline.mjs"` from Development with `EVIDENCE` set to the local evidence directory | Welcome GUI loaded in light and dark at 1440×900, 1024×768, 768×1024, 375×812, 320×568 and 720×450, then returned to desktop. Reviewed all 12 captures. Heading, illustration and copy fit with no horizontal overflow. | `baseline.log`, `00-welcome-{width}x{height}-{theme}.png` |
+| `bash tests/run.sh` in an isolated archive of `pana-system-design@c7f4e4a`, `examples/com.example.notes` | 33 Python 3.14.4 tests and 6 Node tests passed with temporary data. The error-state test deliberately logs an HTTP 500. | `example-notes-test.log` |
+
+The local checks used synthetic data and emulated viewports. No local test was skipped. The staging observations used a keyboard and pointer with the existing welcome screen. They exclude private content. Physical devices, system delivery, host tests, account switching, denied access, network loss, synchronization and chat card regressions were not exercised. These checks need isolated host fixtures. No native product change, installation, merge or deployment was made.
+
+**Recovery.** Obtain the contributor repositories or a writable testing checkout for the native launcher, chat and backing services, plus the supported test branch and fixture setup. Resume at 00.1. Preserve the existing launcher order and verify shortcut forwarding and focus restoration against the observed baseline. A draft contributor access request is in `access-request.md` in the evidence directory. It has not been sent.
+
+### Installed trick
+
+2026-12-14 · Rechecked the five remote branches and repository permissions. Development starts at `f823c71`. Brought the approved specifications and earlier discovery record from the guide checkout into `codex/desktop-desks`. Retain the same package ID. No changes to the host or design snapshot.
+
+| ID | Trick implementation boundary | Evidence |
+| --- | --- | --- |
+| 00.1 | The entry point is the committed GUI under `com.juanelojga.desktop`. Vite builds it from Desktop source. Backstage reads `release/next`. | [Desktop instructions](../../README.md), original [baseline](#discovery) |
+| 00.2 | Pana can supply an ordered library through a trick event. Shortcuts request a verified card through chat. Only the host can perform a direct launch. | Staging Desks answers, 14 December, 16:04 and 19:10 local. The host list query from a trick is undocumented. |
+| 00.3 | Use the SDK and the trick's own SQLite storage for the owner's data. Deny guests using the server-provided caller role. Scope local UI state by installation and device. | [Handler and storage contracts](ARCHITECTURE.md#source-boundary) |
+| 00.4 | Use Desktop's own typed activity and Pana-confirmed references. A generic refresh is never an alert. A request to Pana is not proof of navigation or delivery. | Staging answers at 19:10 and 19:13, SDK and backend guides. |
+| 00.5 | Keep the host composer and system shortcut. Exercise the compiled trick with isolated data at each probe. | Earlier two-theme captures and [shell baseline](ARCHITECTURE.md#staging-baseline). |
+
+The verification boundary is the packaged GUI, manifest, SDK calls, actual handler processes, isolated owner data and observable behavior in staging. The integration harness must stub the Pana transport and external chat delivery locally. Live grants, host-owned preferences and third-party subscriptions need separate evidence. The native-only criteria remain open.
