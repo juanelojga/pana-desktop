@@ -187,15 +187,19 @@ function followMenu(trigger, api) {
     }
   }
   layer.addEventListener('toggle', toggle)
-  return () => {
-    layer.removeEventListener('toggle', toggle)
-    cleanup()
+  return {
+    position,
+    stop() {
+      layer.removeEventListener('toggle', toggle)
+      cleanup()
+    },
   }
 }
 
 export function Menu({ label, items, icon = 'more-horizontal', children, ...attrs }) {
   const ref = useRef()
   const current = useRef()
+  const follower = useRef()
   current.current = items
   useLayoutEffect(() => {
     const el = ref.current
@@ -209,9 +213,9 @@ export function Menu({ label, items, icon = 'more-horizontal', children, ...attr
       if (el.getAttribute('aria-expanded') === 'true') event.stopImmediatePropagation()
     })
     const tip = !children && PanaTooltip.attach(el, label)
-    const stopFollowing = followMenu(el, api)
+    follower.current = followMenu(el, api)
     return () => {
-      stopFollowing()
+      follower.current.stop()
       api.close(false)
       api.el.remove()
       if (tip) {
@@ -223,6 +227,10 @@ export function Menu({ label, items, icon = 'more-horizontal', children, ...attr
   useLayoutEffect(() => {
     ref.current._panaMenu.setItems(items)
   }, [JSON.stringify(items)])
+  // A status banner can move the trigger without resizing it or the page.
+  useLayoutEffect(() => {
+    follower.current.position()
+  })
   return (
     <button
       ref={ref}

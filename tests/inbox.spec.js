@@ -123,3 +123,19 @@ for (const theme of ['light', 'dark'])
     await button(page, 'Settings for Todo Lists').click()
     await inspect(page, '03-source')
   })
+
+test('03 closing preferences during rotation restores focus without reopening', async ({ page, desktop }) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await desktop.open()
+  for (const width of [812, 1440]) {
+    await page.setViewportSize({ width: 375, height: 812 })
+    await open(page)
+    await prefs(page)
+    await button(page, 'Close').click()
+    await page.setViewportSize({ width, height: 900 })
+    await expect(page.locator('dialog[open], .inbox-panel')).toHaveCount(0)
+    await expect(page.locator('[data-pana-scroll-lock]')).toHaveCount(0)
+    await expect(button(page, 'Inbox')).toBeFocused()
+    await expect(button(page, 'Inbox')).toHaveAttribute('aria-expanded', 'false')
+  }
+})

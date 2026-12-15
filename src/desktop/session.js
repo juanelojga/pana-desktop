@@ -202,11 +202,14 @@ export function session(sdk, paint) {
     )
   }
 
-  wide.addEventListener('change', () => state.update({ wide: wide.matches }))
-  phone.addEventListener('change', () => state.update({ phone: phone.matches }))
-  narrow.addEventListener('change', () => {
-    state.update({ compact: narrow.matches })
-  })
+  function resize() {
+    // A sheet reports dismissal after its exit animation. Don't replace it
+    // with a fresh preferences dialog or sidebar while it is sliding away.
+    if (state.side && !state.modal && document.querySelector('.pana-bottom-sheet[data-closing]'))
+      state.openSide(null)
+    state.update({ wide: wide.matches, phone: phone.matches, compact: narrow.matches })
+  }
+  for (const breakpoint of [wide, phone, narrow]) breakpoint.addEventListener('change', resize)
   window.addEventListener('message', (event) => {
     if (event.source !== parent) return
     const { type, trick_id } = event.data || {}

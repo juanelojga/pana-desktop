@@ -288,3 +288,26 @@ test('08.4 changing a selection after a failed save never replays the earlier se
   const [desk] = await desks(desktop)
   expect(desk.items.map((i) => i.ref).filter((r) => r.startsWith('f:'))).toEqual([])
 })
+
+test('08.2 entering a name immediately after opening review keeps the field focused', async ({
+  desktop,
+  page,
+}) => {
+  await start(desktop)
+  await desktop.open()
+  await button(page, 'Desks').click()
+  // Move focus in the same frame as navigation, before deferred focus restoration.
+  await button(page, 'Review Cuenca').evaluate((opener) => {
+    opener.click()
+    const name = document.getElementById('review-name')
+    name.focus()
+    name.select()
+    return new Promise((resolve) => requestAnimationFrame(() => resolve()))
+  })
+  await expect(field(page)).toBeFocused()
+  await page.keyboard.type(' ')
+  await expect(field(page)).toHaveValue(' ')
+  await expect(button(page, 'Save desk')).toBeDisabled()
+  await page.keyboard.type('Studio')
+  await expect(button(page, 'Save desk')).toBeEnabled()
+})

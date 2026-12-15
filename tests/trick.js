@@ -208,3 +208,27 @@ export async function inspect(page, label, sizes = probes, reveal) {
     await capture(page, label)
   }
 }
+
+export async function expectMenuAt(trigger) {
+  await expect
+    .poll(async () =>
+      trigger.evaluate((el) => {
+        const rect = el.getBoundingClientRect()
+        const popup = document
+          .getElementById(el.getAttribute('aria-controls'))
+          ?.closest('.pana-menu-layer[data-open]')
+          ?.getBoundingClientRect()
+        return (
+          popup &&
+          popup.right <= innerWidth &&
+          popup.left >= 0 &&
+          popup.bottom <= innerHeight &&
+          popup.top >= 0 &&
+          popup.left < rect.right &&
+          popup.right > rect.left &&
+          Math.min(Math.abs(popup.top - rect.bottom), Math.abs(popup.bottom - rect.top)) < 10
+        )
+      }),
+    )
+    .toBe(true)
+}
