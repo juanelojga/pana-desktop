@@ -180,20 +180,176 @@ body {
   white-space: nowrap;
   overflow: hidden;
 }
-@media (max-width: 899px) {
+@media (max-width: 1099px) {
   .shell {
     grid-template-columns: minmax(0, 1fr);
     align-content: start;
     --gutter: var(--pana-space-4);
   }
-  .favorites {
-    border: 0;
-    padding: var(--gutter);
-  }
-  .pin-list {
-    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
-  }
   .tiles {
     grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+  }
+}
+
+html {
+  scroll-padding-block: var(--pana-space-4) 140px;
+}
+.launch[aria-current='true'],
+.launch[data-holding] {
+  background: var(--pana-color-state-selected);
+}
+.panel-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--pana-space-4);
+  align-content: start;
+  min-width: 0;
+}
+.panel-content .pin-list {
+  margin-top: 0;
+}
+.panel-content .pin {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.panel-content .pin > .bar:first-child {
+  flex: 1;
+}
+.panel-content .pin .reorder {
+  flex: none;
+}
+.pana-bottom-sheet__panel {
+  max-width: min(100%, 640px);
+  margin-inline: auto;
+}
+dialog.pana-dialog.wide {
+  width: min(94vw, 680px);
+}
+.pana-dialog__title,
+.pana-bottom-sheet__title,
+.pana-dialog__titles {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pana-context-menu {
+  max-height: calc(100dvh - var(--pana-space-4));
+  overflow: auto;
+}
+@media (max-width: 1099px) {
+  .dock {
+    position: fixed;
+    z-index: 10;
+    bottom: max(var(--pana-space-3), env(safe-area-inset-bottom));
+    inset-inline: max(var(--pana-space-3), env(safe-area-inset-left))
+      max(var(--pana-space-3), env(safe-area-inset-right));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--pana-space-2);
+    margin-inline: auto;
+    width: auto;
+    max-width: 800px;
+    padding: var(--pana-space-2);
+    background: var(--pana-color-background-surface);
+    border: var(--pana-border-width) solid var(--pana-color-border);
+    box-shadow: var(--pana-shadow-low);
+    border-radius: var(--pana-radius-20);
+  }
+  .dock .pana-overflow-list {
+    flex: 1;
+    --pana-overflow-gap: var(--pana-space-1);
+    padding: var(--pana-space-1);
+  }
+  .dock .launch {
+    width: 70px;
+    flex-direction: column;
+    gap: var(--pana-space-1);
+    padding: var(--pana-space-1);
+  }
+  .dock .launch .app-label {
+    font-size: var(--pana-font-size-caption);
+    line-height: var(--pana-font-line-height-caption);
+  }
+  .dock .emblem {
+    width: 32px;
+    height: 32px;
+  }
+  .dock [data-overflow-indicator] {
+    min-height: 44px;
+  }
+  .dock > .pana-icon-button {
+    width: 44px;
+    height: 44px;
+    flex: none;
+  }
+  .workspace {
+    padding-bottom: calc(136px + env(safe-area-inset-bottom));
+  }
+  .pana-toast-region {
+    bottom: calc(116px + env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 540px) {
+  .tiles {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--pana-space-1);
+    margin-top: var(--pana-space-3);
+  }
+  .tile {
+    display: flex;
+    align-items: center;
+    gap: var(--pana-space-2);
+  }
+  .tile-actions {
+    position: static;
+    order: 1;
+  }
+  .tile .launch {
+    flex-direction: row;
+    text-align: start;
+    padding-block: var(--pana-space-2);
+  }
+  .tile .emblem {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--pana-radius-element);
+  }
+  .tile .emblem svg {
+    scale: 1;
+  }
+  .tile .app-label {
+    min-width: 0;
+  }
+  .dock .launch {
+    width: 60px;
+  }
+  .tile .pana-icon-button,
+  .panel-content .pana-icon-button {
+    width: 44px;
+    height: 44px;
+    flex: none;
+  }
+  .pana-menu__item {
+    min-height: 44px;
+  }
+  .grip {
+    display: none;
+  }
+}
+@media (max-width: 359px) {
+  .shell {
+    --gutter: var(--pana-space-3);
+  }
+  .panel-content .pin {
+    display: block;
+  }
+  .reorder {
+    justify-content: flex-end;
+  }
+  .pana-button:not(.pana-icon-button) {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 }

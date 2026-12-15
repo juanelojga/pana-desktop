@@ -1,8 +1,8 @@
 # Desks progress
 
-**Current assignment** — 02 · Responsive launcher. [Scope and evidence](#installed-trick).
+**Current assignment** — 03 · Notification inbox. [Scope and evidence](#installed-trick).
 
-**Next action** — Check touch, overflow and rotation.
+**Next action** — Implement opt-in inbox rules for real Desktop events.
 
 Update this summary and the relevant row at each transition. Follow the [decision rules](EXECUTION.md#human-decisions). Keep completed checkpoints and evidence references available across sessions. A dash means no record yet.
 
@@ -10,8 +10,8 @@ Update this summary and the relevant row at each transition. Follow the [decisio
 | --- | --- | --- | --- | --- | --- |
 | 00 | [Host discovery](specs/00-host-discovery.md) | Trick boundary verified | [Dec 14](#decision-log) | [Discovery](#discovery) · [Trick](#installed-trick) | — |
 | 01 | [Launcher](specs/01-launcher.md) | Verified in trick · native gaps | [Dec 14](#decision-log) | [Review 01](#review-01) | — |
-| 02 | [Responsive launcher](specs/02-responsive-launcher.md) | In progress | [Dec 14](#decision-log) | — | — |
-| 03 | [Notification inbox](specs/03-notification-inbox.md) | Approved | [Dec 14](#decision-log) | — | — |
+| 02 | [Responsive launcher](specs/02-responsive-launcher.md) | Verified in trick | [Dec 14](#decision-log) | [Review 02](#review-02) | — |
+| 03 | [Notification inbox](specs/03-notification-inbox.md) | In progress | [Dec 14](#decision-log) | — | — |
 | 04 | [Priority banners](specs/04-priority-banners.md) | Approved | [Dec 14](#decision-log) | — | — |
 | 05 | [Desks home](specs/05-desks-home.md) | Approved | [Dec 14](#decision-log) | — | — |
 | 06 | [Notes and documents](specs/06-notes-and-documents.md) | Approved | [Dec 14](#decision-log) | — | — |
@@ -101,3 +101,18 @@ The verification boundary is the packaged GUI, manifest, SDK calls, actual handl
 `npm test` passed both builds, 2 Python tests and 12 Playwright tests, including Explorer. See `~/.local/share/pana-desktop/reviews/2026-12-14/01/` for `suite.log`, `changes.patch` and `01-{state}-{width}x{height}-{theme}.png`. Reviewed light and dark in Chromium at 1440×900, 1024×768, 768×1024 and 375×812 using synthetic data and the actual package behind an emulated SDK. No physical-device or native host suite.
 
 **Self-review.** Fixed a focus race between the dropdown and its tooltip. Reviewed the empty, populated and keyboard Edit states against the rail mockup. The label explicitly describes a request to Pana. New handler and device data contain no access links. Preserve the original Pana launcher and chat.
+
+### Review 02
+
+2026-12-14 · Responsive launcher · Development from `3015c4a` in `codex/desktop-desks`. Approved in the [decision log](#decision-log). Changed src/desktop, packaged GUI and tests.
+
+| ID | Result | Observation and evidence |
+| --- | --- | --- |
+| 02.1 | Pass in trick | A tap requests one card. Holding opens the same menu as right click and Shift+F10. Cancel and movement suppress both actions. See `responsive.spec.js`, `02-hold`. |
+| 02.2 | Pass | More appears at five favorites on the phone probe. Routines moves with keyboard controls. Removing an overflow item restores focus to the visible equivalent. See `02-more` and `02-sheet`. |
+| 02.3 | Pass | Rotating an open sheet and returning to search recorded no local writes. Checked order and the one-column phone list. See `02-rotate`, `02-favorites`. |
+| 02.4 | Pass in trick | Long localized labels, reduced keyboard space down to 280×410, restored order on storage failure and retry passed. Native keyboard and composer overlap need a physical host. See `02-zoom`. |
+
+`npm test` passed both builds, 2 Python tests and 17 Playwright tests, including Explorer. See `~/.local/share/pana-desktop/reviews/2026-12-14/02/` for `suite.log`, `changes.patch` and `02-{state}-{width}x{height}-{theme}.png`. Reviewed light and dark in Chromium at 1440×900, 1024×768, 768×1024 and 375×812 using synthetic data and the actual package behind an emulated SDK. No physical-device or native host suite.
+
+**Self-review.** Fixed lost keyboard focus when a reorder replaced the overflow button. The dock reserves bottom clearance within the trick. The composer remains in Pana. Reviewed navigation with mouse, keyboard, emulated touch and pointer cancellation. No host changes.

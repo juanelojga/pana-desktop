@@ -3,7 +3,9 @@
 export function session(sdk, paint) {
   let generation = 0
   let signedOut = false
+  const narrow = matchMedia('(max-width:1099px)')
   const state = {
+    compact: narrow.matches,
     sdk,
     data: null,
     device: {},
@@ -122,6 +124,7 @@ export function session(sdk, paint) {
     const { sync, id } = options
     const scope = state.data.scope
     const origin = document.activeElement
+    if (state.modal) state.show(null)
     const request = crypto.randomUUID()
     perform(
       async () => {
@@ -149,6 +152,9 @@ export function session(sdk, paint) {
     )
   }
 
+  narrow.addEventListener('change', () => {
+    state.update({ compact: narrow.matches })
+  })
   window.addEventListener('message', (event) => {
     if (event.source !== parent) return
     const { type, trick_id } = event.data || {}
@@ -187,6 +193,7 @@ export function session(sdk, paint) {
       paint()
     },
     show(modal) {
+      if (modal && !state.modal) state.opener = document.activeElement
       state.update({ modal, error: null })
     },
     app(id) {

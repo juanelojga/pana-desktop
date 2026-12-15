@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from 'preact/hooks'
-import { Button, Tool, Empty, Field, Icon, Menu, contextProps } from './ui'
+import { Button, Tool, Empty, Field, Icon, Menu, Panel, contextProps } from './ui'
 import welcome from './desk.svg'
 
 export function pins(m) {
@@ -70,6 +70,7 @@ export function Launch({ m, id, compact = false }) {
       aria-label={app ? 'Ask Pana to open ' + name : name}
       disabled={!app}
       aria-disabled={app ? m.busy : undefined}
+      aria-current={app && m.pending?.id === id ? 'true' : undefined}
       {...contextProps(appActions(m, id))}
       onClick={() => {
         if (!m.busy) m.ask({ id })
@@ -83,11 +84,83 @@ export function Launch({ m, id, compact = false }) {
   )
 }
 
+function Dock({ m, ids }) {
+  const root = useRef()
+  useLayoutEffect(() => {
+    if (root.current) PanaOverflowList.attach(root.current)
+  }, [])
+  const manage = (e) => {
+    e.currentTarget.focus({ preventScroll: true })
+    m.show({ type: 'favorites' })
+  }
+  return (
+    <nav class="dock" aria-label="Favorites">
+      {ids.length ? (
+        <div ref={root} class="pana-overflow-list">
+          {ids.map((id) => (
+            <Launch m={m} id={id} key={id} compact />
+          ))}
+          <Button variant="ghost" data-overflow-indicator data-label="More ({n})" onClick={manage} />
+        </div>
+      ) : (
+        <Button
+          variant="ghost"
+          icon="grid-view"
+          onClick={() => {
+            m.update({ view: 'library', query: '' })
+            document.getElementById('all-tricks')?.focus()
+          }}
+        >
+          All tricks
+        </Button>
+      )}
+      <Tool label="Manage favorites" icon="star" onClick={manage} />
+    </nav>
+  )
+}
+
 export function Favorites({ m }) {
+  const ids = pins(m)
+  return (
+    <>
+      {m.compact ? (
+        <Dock key={ids.join('/')} m={m} ids={ids} />
+      ) : (
+        <nav class="favorites" aria-label="Favorites">
+          <div class="bar">
+            <h2>Favorites</h2>
+            <Tool
+              label="Manage favorites"
+              icon="settings-01"
+              onClick={() => m.show({ type: 'favorites' })}
+            />
+          </div>
+          <PinList m={m} editing={m.editing} />
+        </nav>
+      )}
+      {m.modal?.type === 'favorites' && (
+        <Panel m={m} title="Favorites">
+          <PinList m={m} editing />
+          <Button
+            icon="grid-view"
+            onClick={() => {
+              m.update({ modal: null, view: 'library', query: '', editing: true })
+              requestAnimationFrame(() => document.getElementById('all-tricks')?.focus())
+            }}
+          >
+            Edit in All tricks
+          </Button>
+        </Panel>
+      )}
+    </>
+  )
+}
+
+function PinList({ m, editing }) {
   const ids = pins(m)
   const root = useRef()
   useLayoutEffect(() => {
-    if (!m.editing) return
+    if (!editing) return
     const el = root.current
     const drag = PanaDrag.attach({
       root: el,
@@ -99,12 +172,9 @@ export function Favorites({ m }) {
       onDrop: (id, target) => move(m, id, target.index),
     })
     return () => drag.destroy()
-  }, [m.editing])
+  }, [editing])
   return (
-    <nav class="favorites" aria-label="Favorites">
-      <div class="bar">
-        <h2>Favorites</h2>
-      </div>
+    <>
       {!ids.length && (
         <div class="hint">
           <strong>No favorites yet</strong>
@@ -119,7 +189,7 @@ export function Favorites({ m }) {
             <div class="pin" data-pin={id} key={id}>
               <div class="bar">
                 <Launch m={m} id={id} compact />
-                {(!app || m.editing) && (
+                {(!app || editing) && (
                   <Tool
                     label={'Unpin ' + name}
                     icon="cancel-01"
@@ -133,8 +203,8 @@ export function Favorites({ m }) {
                   />
                 )}
               </div>
-              {m.editing && (
-                <div class="bar">
+              {editing && (
+                <div class="bar reorder" data-sheet-nodrag>
                   <span class="grip" aria-hidden="true">
                     <Icon name="drag-drop-vertical" />
                   </span>
@@ -156,7 +226,7 @@ export function Favorites({ m }) {
           )
         })}
       </div>
-    </nav>
+    </>
   )
 }
 
@@ -174,7 +244,7 @@ export function Library({ m }) {
         </h1>
         {list.length > 0 && (
           <div class="actions">
-            {<Tool label="Refresh tricks with Pana" icon="refresh-01" onClick={sync} />}
+            <Tool label="Refresh tricks with Pana" icon="refresh-01" onClick={sync} />
             <Button
               variant="ghost"
               aria-pressed={m.editing}

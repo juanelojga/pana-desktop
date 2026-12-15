@@ -65,7 +65,7 @@ function Desktop({ m }) {
     <div class="shell">
       <Favorites m={m} />
       <main class="workspace">
-        <Problem m={m} />
+        {!m.modal && <Problem m={m} />}
         <Pending m={m} />
         <Library m={m} />
       </main>

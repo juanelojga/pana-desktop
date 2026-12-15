@@ -1,9 +1,5 @@
-import { test, expect, button, menu, apps, inspect, capture } from './trick.js'
+import { test, expect, button, menu, apps, inspect, capture, pin } from './trick.js'
 const favorites = (page) => page.getByRole('navigation', { name: 'Favorites' })
-export const pin = async (page, name) => {
-  await button(page, 'Manage ' + name).click()
-  await menu(page, 'Pin to favorites').click()
-}
 
 test('01.1 pins are independent of the library, persistent and local', async ({
   page,

@@ -3,7 +3,7 @@ import { test as base, expect } from '@playwright/test'
 import { promisify } from 'node:util'
 import { execFile } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, basename } from 'node:path'
 import { tmpdir } from 'node:os'
 
 const exec = promisify(execFile)
@@ -74,6 +74,15 @@ export const test = base.extend({
       fail: null,
       drop: null,
       sync: (items = apps) => call('sync_library', { items: JSON.stringify(items) }),
+      async seedDevice(target, preferences) {
+        const { scope } = await call('workspace')
+        await target.addInitScript(
+          ({ key, value }) => {
+            if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(value))
+          },
+          { key: 'pana-desktop:' + dir + ':' + scope, value: preferences },
+        )
+      },
       async open(target = page, params = '', id = dir) {
         target.on('pageerror', (err) => errors.push(err.stack || err.message))
         await target.route('https://desktop.test/**', async (route) => {
@@ -131,8 +140,14 @@ export const test = base.extend({
 export { expect }
 export const button = (page, name) => page.getByRole('button', { name, exact: true })
 export const menu = (page, name) => page.getByRole('menuitem', { name, exact: true })
+export const pin = async (page, name) => {
+  await button(page, 'Manage ' + name).click()
+  await menu(page, 'Pin to favorites').click()
+}
 export async function capture(page, label) {
   if (!process.env.DESK_EVIDENCE) return
+  const id = basename(process.env.DESK_EVIDENCE)
+  if (/^\d\d$/.test(id) && !label.startsWith(id + '-')) return
   const { width, height } = page.viewportSize()
   const theme = await page.locator('html').getAttribute('data-theme')
   await page.evaluate(() => document.fonts.ready)

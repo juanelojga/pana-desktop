@@ -152,6 +152,7 @@ export function Menu({ label, items, icon = 'more-horizontal', children, ...attr
     const api = PanaMenu.attach(el, items, (value) =>
       current.current.find((i) => (i.value || i.label) === value)?.run(),
     )
+    el.closest('dialog')?.appendChild(api.el)
     // Chromium can restore focus during hidePopover(). Reopening the trigger's
     // hint synchronously while the menu is closing throws InvalidStateError.
     el.addEventListener('focusin', (event) => {
@@ -184,8 +185,19 @@ export function Menu({ label, items, icon = 'more-horizontal', children, ...attr
   )
 }
 
+const gestures = new WeakMap()
+function endHold(el, canceled = false) {
+  const hold = gestures.get(el)
+  if (hold) {
+    clearTimeout(hold.timer)
+    delete el.dataset.holding
+    if (canceled) hold.suppress = true
+  }
+}
+
 export function contextProps(items) {
   function open(target, x, y) {
+    if (!target.isConnected || target.disabled || !items.length) return
     target.focus({ preventScroll: true })
     PanaContextMenu.open(
       target,
@@ -197,9 +209,50 @@ export function contextProps(items) {
       x,
       y,
     )
+    const dialog = target.closest('dialog')
+    const menu = document.querySelector('.pana-context-menu')
+    if (dialog && menu) {
+      dialog.appendChild(menu)
+      menu.querySelector('[role=menuitem]')?.focus({ preventScroll: true })
+    }
   }
   return {
+    onPointerDown(e) {
+      const el = e.currentTarget
+      endHold(el)
+      gestures.delete(el)
+      if (e.pointerType === 'mouse' || e.button !== 0 || !e.isPrimary) return
+      const { clientX: x, clientY: y } = e
+      el.dataset.holding = 'yes'
+      const hold = { x, y }
+      hold.timer = setTimeout(() => {
+        endHold(el, true)
+        open(el, x, y)
+      }, 500)
+      gestures.set(el, hold)
+    },
+    onPointerMove(e) {
+      const el = e.currentTarget
+      const hold = gestures.get(el)
+      if (hold && Math.hypot(hold.x - e.clientX, hold.y - e.clientY) > 8) endHold(el, true)
+    },
+    onPointerCancel(e) {
+      endHold(e.currentTarget, true)
+    },
+    onPointerUp(e) {
+      endHold(e.currentTarget)
+    },
+    onClickCapture(e) {
+      if (e.detail && gestures.get(e.currentTarget)?.suppress) {
+        e.preventDefault()
+        e.stopImmediatePropagation()
+        gestures.delete(e.currentTarget)
+      }
+    },
     onContextMenu(e) {
+      if (gestures.get(e.currentTarget)?.suppress && e.pointerType !== 'mouse')
+        return e.preventDefault()
+      endHold(e.currentTarget, true)
       e.preventDefault()
       open(e.currentTarget, e.clientX, e.clientY)
     },
@@ -211,4 +264,81 @@ export function contextProps(items) {
       }
     },
   }
+}
+
+export function Panel({ m, title, children, form = false, onDismiss, wide = false }) {
+  const ref = useRef()
+  const dismiss = useRef()
+  dismiss.current = onDismiss || (() => m.show(null))
+  // Keep one native modal mounted through rotation and content changes.
+  const mobile = useRef(PanaSheet.compact.matches).current
+  const api = mobile ? PanaSheet : PanaDialog
+  useLayoutEffect(() => {
+    const el = ref.current
+    const opener = m.opener
+    const changed = (e) => {
+      if (e.target === el && !e.detail.open) dismiss.current()
+    }
+    el.addEventListener('pana-open-change', changed)
+    api.open(el, opener)
+    return () => {
+      const ctx = el.querySelector('.pana-context-menu')
+      if (ctx) {
+        PanaContextMenu.close()
+        document.body.appendChild(ctx)
+      }
+      el.removeEventListener('pana-open-change', changed)
+      if (el.open) api.close(el)
+      requestAnimationFrame(() => {
+        if (document.querySelector('dialog[open]')) return
+        const target =
+          opener?.isConnected && opener.getClientRects().length && !opener.disabled
+            ? opener
+            : (opener?.hasAttribute('data-overflow-indicator') &&
+                document.querySelector('[data-overflow-indicator]:not([hidden])')) ||
+              document.querySelector('[aria-label="Manage favorites"]') ||
+              document.querySelector('main h1')
+        target?.focus({ preventScroll: true })
+      })
+    }
+  }, [])
+  const close = (
+    <button
+      type="button"
+      class="pana-button pana-button--ghost pana-icon-button"
+      aria-label="Close"
+      onClick={() => api.close(ref.current)}
+    >
+      <Icon name="cancel-01" />
+    </button>
+  )
+  const props = { ref, 'aria-label': title, 'data-purpose': form ? 'form' : undefined }
+  const content = (
+    <div class="panel-content">
+      <Problem m={m} />
+      {children}
+    </div>
+  )
+  return mobile ? (
+    <dialog class="pana-bottom-sheet" data-height="hug" {...props}>
+      <div class="pana-bottom-sheet__panel">
+        <div class="pana-bottom-sheet__handle" aria-hidden="true" />
+        <div class="pana-bottom-sheet__header">
+          <h2 class="pana-bottom-sheet__title">{title}</h2>
+          {close}
+        </div>
+        <div class="pana-bottom-sheet__body">{content}</div>
+      </div>
+    </dialog>
+  ) : (
+    <dialog class={'pana-dialog' + (wide ? ' wide' : '')} {...props}>
+      <div class="pana-dialog__header">
+        <div class="pana-dialog__titles">
+          <h2 class="pana-dialog__title">{title}</h2>
+        </div>
+        <div class="pana-dialog__actions">{close}</div>
+      </div>
+      <div class="pana-dialog__content">{content}</div>
+    </dialog>
+  )
 }
