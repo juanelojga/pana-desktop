@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "playwright test",
-    "check:skills": "node scripts/check-skills.mjs"
+    "check:skills": "node scripts/check-skills.mjs",
+    "build:trick": "vite build src/intro --base ./ --outDir ../../com.juanelojga.desktop/gui --emptyOutDir"
   },
   "devDependencies": {
     "@playwright/test": "1.65.2",
