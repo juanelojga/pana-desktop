@@ -6,13 +6,15 @@ This repository builds the installed **Pana Desktop** trick and a separate compo
 
 The [Pana Desktop trick](com.juanelojga.desktop/) uses Pana’s theme and the owner’s private trick storage. Open Desktop, choose **Get my tricks** and wait for Pana to check the library. Pin with **Edit** or a trick’s menu. Pins are local to each device. The Explorer runs separately.
 
-Choose **Home** to see your favorites and the local time and date. The Contour Lines wallpaper shows a cat overlooking Quito and the Andes. Use **Add favorites** to pin more tricks or **Manage favorites** to reorder them. Desktop remembers whether you last selected **Home** or **All tricks** on this device. **Start with Desks** and links to a specific desk or proposal take precedence.
+Choose **Home** to see your favorites and the local time and date. The Contour Lines wallpaper shows a cat overlooking Quito and the Andes. Use **Add favorites** to pin more tricks or **Manage favorites** to reorder them. Desktop remembers whether you last selected **Home** or **Configuration** on this device. **Start with Desks** and links to a specific desk or proposal take precedence.
+
+**Configuration** opens **All tricks**, where you can search, refresh and pin installed tricks. Switch to **Favorites** to reorder or remove shortcuts on Home.
 
 Selecting a trick in All tricks, search, favorites or a desk sends no chat message. Direct opening depends on [Pana launcher support](docs/implementation/ARCHITECTURE.md#opening-an-installed-trick). On current staging, use Pana’s own launcher to open the trick directly, or choose **Ask Pana in chat** in the Desktop prompt to request a card.
 
 For an optional staging test in Chrome or Edge, see the [sidebar extension experiment](experiments/sidebar-launch/). It ships separately from Desktop. Run `npm run test:sidebar` for its offline Chromium checks.
 
-- Choose **All tricks → Edit → Manage desks** to create or reopen a workspace. With an empty library, **Manage desks** is available directly in **All tricks**. Add shortcuts, confirmed notes and original upload references. Use **Arrange** to change positions, group items or leave gaps. Finish archives the desk and leaves source items intact. **Start with Desks** applies only to this installation on the current device.
+- Existing desk links and saved **Start with Desks** preferences still open earlier workspaces. Add shortcuts, confirmed notes and original upload references. Use **Arrange** to change positions, group items or leave gaps. Finish archives the desk and leaves source items intact. **Start with Desks** applies only to this installation on the current device.
 - Open **Inbox** to opt into library, listing or card updates. Priority banners appear inside Desktop. Device controls govern counts, quiet hours, sound and details. Host push, reminders and events inside other tricks stay with Pana.
 - Choose **Save from chat** or ask Pana to propose a desk. Review the name, selections, access and any existing desk before saving. **Get desk card** asks Pana for a link that opens the same desk on another authorized device.
 - The owner’s private SQLite database holds shared membership, temporary proposals, confirmations and edit receipts. The browser holds opaque IDs, layout and local preferences. Guests cannot use this package. Pana must recheck notes and uploads after ten minutes or when access changes. No file or chat transcript is imported.

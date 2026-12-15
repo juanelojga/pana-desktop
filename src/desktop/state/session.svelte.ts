@@ -30,7 +30,6 @@ export class Session {
   view = $state<View>('library')
   editing = $state(false)
   query = $state('')
-  unplaced = $state(false)
   notice = $state<string | null>(null)
   deskId = $state<string | null>(null)
   draftId = $state<string | null>(null)
@@ -137,6 +136,11 @@ export class Session {
   visit(destination: Navigation) {
     visit(this, destination)
   }
+
+  get configuring() {
+    return this.view === 'library' || this.view === 'favorites'
+  }
+
   // App renders feature screens only while a workspace is available.
   get workspace(): Snapshot {
     if (!this.data) throw new Error('Desktop workspace is unavailable')
@@ -391,7 +395,6 @@ export class Session {
         | 'phone'
         | 'compact'
         | 'query'
-        | 'unplaced'
         | 'editing'
         | 'comparison'
         | 'reviewed'

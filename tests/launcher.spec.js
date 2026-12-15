@@ -3,7 +3,6 @@ import {
   expect,
   button,
   menu,
-  manageDesks,
   apps,
   launchTargets,
   probes,
@@ -13,6 +12,8 @@ import {
   expectMenuAt,
 } from './trick.js'
 const favorites = (page) => page.getByRole('navigation', { name: 'Favorites' })
+const pinsPanel = (page) => page.getByRole('tabpanel', { name: 'Favorites' })
+const section = (page, name) => page.getByRole('tab', { name, exact: true })
 
 test.describe('01.2 native launch contract', () => {
   test.use({ hasTouch: true, viewport: { width: 1440, height: 900 } })
@@ -54,10 +55,10 @@ test.describe('01.2 native launch contract', () => {
         await page.keyboard.press('Enter')
       })
       await capture(page, '01-sdk-search')
-      await checkLaunches(favorites(page), (tile) => tile.press('Space'))
-      await manageDesks(page)
-      await button(page, 'Open Studio').click()
-      await expect(main.getByRole('heading', { name: 'Studio' })).toBeFocused()
+      await section(page, 'Favorites').click()
+      await checkLaunches(pinsPanel(page), (tile) => tile.press('Space'))
+      await page.goto(new URL('?desk=' + desk, page.url()).href)
+      await expect(main.getByRole('heading', { name: 'Studio' })).toBeVisible()
       await checkLaunches(main, (tile) => tile.press('Enter'))
       await page.setViewportSize({ width: 375, height: 812 })
       await expect(favorites(page).getByRole('heading')).toHaveCount(0)
@@ -75,21 +76,22 @@ test('01.1 pins are independent of the library, persistent and local', async ({
   await desktop.open()
   await pin(page, 'Notepad')
   await pin(page, 'Todo Lists')
-  await button(page, 'Edit').click()
+  await section(page, 'Favorites').click()
   await button(page, 'Move Todo Lists up').press('Enter')
   await page.reload()
-  await expect(favorites(page).getByRole('button', { name: /^Open / })).toHaveText([
+  await section(page, 'Favorites').click()
+  await expect(pinsPanel(page).getByRole('button', { name: /^Open / })).toHaveText([
     'Todo Lists',
     'Notepad',
   ])
   await expect((await desktop.call('workspace')).library).toEqual(apps)
   const other = await browser.newPage()
   await desktop.open(other)
-  await expect(favorites(other).getByText('No favorites yet')).toBeVisible()
+  await section(other, 'Favorites').click()
+  await expect(pinsPanel(other).getByText('No favorites yet')).toBeVisible()
   await other.close()
-  await button(page, 'Manage Notepad').click()
-  await menu(page, 'Unpin').click()
-  await expect(favorites(page).getByRole('button', { name: /^Open / })).toHaveCount(1)
+  await button(page, 'Unpin Notepad').click()
+  await expect(pinsPanel(page).getByRole('button', { name: /^Open / })).toHaveCount(1)
 })
 
 test('01.2–3 tiles, menus, favorites and keyboard search use the installed ID without chat', async ({
@@ -102,7 +104,9 @@ test('01.2–3 tiles, menus, favorites and keyboard search use the installed ID 
   await desktop.open()
   await button(page, 'Open Todo Lists').click()
   await pin(page, 'Notepad')
-  await button(favorites(page), 'Open Notepad').press('Space')
+  await section(page, 'Favorites').click()
+  await button(pinsPanel(page), 'Open Notepad').press('Space')
+  await section(page, 'All tricks').click()
   await button(page, 'Manage Whiteboard').click()
   await menu(page, 'Open').click()
   const search = page.getByRole('searchbox')
@@ -227,12 +231,13 @@ test('01.4 an unavailable launch refreshes the stale pin without opening another
   await desktop.sync(launchTargets)
   await desktop.seedDevice(page, { pins: ['example.claude-connector'] })
   await desktop.open()
-  const pin = button(favorites(page), 'Open Claude Connector')
+  await section(page, 'Favorites').click()
+  const pin = button(pinsPanel(page), 'Open Claude Connector')
   await expect(pin).toBeVisible()
   await desktop.sync([launchTargets[1]])
   await pin.click()
   await expect(page.getByText('This trick is unavailable.')).toBeVisible()
-  await expect(button(favorites(page), 'Unavailable')).toBeDisabled()
+  await expect(button(pinsPanel(page), 'Unavailable')).toBeDisabled()
   await expect(page.getByText('Claude Connector')).toHaveCount(0)
   await expect(page.getByRole('dialog')).toHaveCount(0)
   expect(await page.evaluate(() => window.launches)).toEqual(['example.claude-connector'])
@@ -277,17 +282,19 @@ test('01.4 failed local write, retry, stale pin and account switch', async ({ de
     }
   })
   await pin(page, 'Notepad')
-  await expect(favorites(page).getByText('No favorites yet')).toBeVisible()
+  await expect(page.getByRole('alert')).toBeVisible()
   await button(page, 'Try again').click()
-  await expect(favorites(page).getByText('Notepad')).toBeVisible()
+  await section(page, 'Favorites').click()
+  await expect(pinsPanel(page).getByText('Notepad')).toBeVisible()
   await desktop.sync([apps[0]])
   await desktop.refresh()
-  await expect(favorites(page).getByRole('button', { name: 'Unavailable', exact: true })).toBeDisabled()
+  await expect(pinsPanel(page).getByRole('button', { name: 'Unavailable', exact: true })).toBeDisabled()
   await expect(page.getByText('Notepad')).toHaveCount(0)
   desktop.env.TRICK_APP_SUPPORT = desktop.env.HOME + '/second-account'
   await desktop.sync()
   await page.evaluate(() => window.postMessage({ type: 'mano-auth-changed' }, '*'))
-  await expect(favorites(page).getByText('No favorites yet')).toBeVisible()
+  await section(page, 'Favorites').click()
+  await expect(pinsPanel(page).getByText('No favorites yet')).toBeVisible()
   await page.evaluate(() => window.postMessage({ type: 'mano-logout' }, '*'))
   await expect(page.getByText('This desktop is no longer available.')).toBeVisible()
   await expect(page.getByText('Todo Lists')).toHaveCount(0)
@@ -314,8 +321,10 @@ for (const theme of ['light', 'dark'])
     }
     await page.setViewportSize({ width: 1440, height: 900 })
     await button(page, 'Edit').press('Enter')
+    await section(page, 'Favorites').click()
     await button(page, 'Move Notepad up').focus()
     await inspect(page, '01-edit')
+    await section(page, 'All tricks').click()
     await page.getByRole('searchbox').fill('White')
     for (const [width, height] of probes) {
       await page.setViewportSize({ width, height })
@@ -356,7 +365,7 @@ test('01 a completed refresh keeps the open search menu attached to its result',
   await expect(trigger).toBeFocused()
 })
 
-test('launcher art follows purpose across search, pins and the mobile dock', async ({
+test('launcher art follows purpose across search, pins and mobile Favorites', async ({
   desktop,
   page,
 }) => {
@@ -381,12 +390,13 @@ test('launcher art follows purpose across search, pins and the mobile dock', asy
   await pin(page, 'Meeting Notes')
   await page.getByRole('searchbox').fill('meeting')
   await expect(library.locator('.trick-icon')).toHaveAttribute('data-symbol', 'notes')
-  await expect(favorites(page).locator('.trick-icon')).toHaveAttribute('data-symbol', 'notes')
+  await section(page, 'Favorites').click()
+  await expect(pinsPanel(page).locator('.trick-icon')).toHaveAttribute('data-symbol', 'notes')
   await page.setViewportSize({ width: 375, height: 812 })
-  await expect(page.locator('.dock .trick-icon')).toHaveAttribute('data-symbol', 'notes')
+  await expect(pinsPanel(page).locator('.trick-icon')).toHaveAttribute('data-symbol', 'notes')
 })
 
-test('compact tiles leave room for the favorites dock', async ({ desktop, page }) => {
+test('compact tiles fit without a duplicate favorites dock', async ({ desktop, page }) => {
   await desktop.sync()
   await desktop.seedDevice(page, { pins: apps.slice(0, 4).map((app) => app.id) })
   await desktop.open()
@@ -398,9 +408,8 @@ test('compact tiles leave room for the favorites dock', async ({ desktop, page }
     const boxes = await tiles.evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect()))
     expect(boxes.filter((box) => box.y === boxes[0].y)).toHaveLength(columns)
     if (columns === 2) {
-      const dock = page.locator('.dock')
-      await expect(dock).toBeVisible()
-      expect(boxes.at(-1).bottom).toBeLessThan((await dock.boundingBox()).y)
+      await expect(page.locator('.dock')).toHaveCount(0)
+      expect(boxes.at(-1).bottom).toBeLessThan(height)
     }
   }
 })
@@ -414,7 +423,7 @@ test('Home follows local pins, opens installed IDs and remembers the selected st
   await desktop.sync()
   await desktop.open()
   const views = page.getByRole('navigation', { name: 'Desktop views' })
-  await expect(views.getByRole('button')).toHaveText(['Home', 'All tricks'])
+  await expect(views.getByRole('button')).toHaveText(['Home', 'Configuration'])
   await button(views, 'Home').click()
   await button(page, 'Choose tricks').click()
   await pin(page, 'Whiteboard')
@@ -439,13 +448,13 @@ test('Home follows local pins, opens installed IDs and remembers the selected st
     await button(views, 'Home').click()
     const tabs = await views.boundingBox()
     const inbox = await button(page, 'Inbox').boundingBox()
-    await button(views, 'All tricks').click()
+    await button(views, 'Configuration').click()
     await expect(views).toBeVisible()
     expect(await views.boundingBox()).toMatchObject({ x: tabs.x, y: tabs.y })
     expect(await button(page, 'Inbox').boundingBox()).toEqual(inbox)
   }
   await page.reload()
-  await expect(button(views, 'All tricks')).toHaveAttribute('aria-current', 'true')
+  await expect(button(views, 'Configuration')).toHaveAttribute('aria-current', 'true')
 })
 
 for (const theme of ['light', 'dark'])
@@ -472,10 +481,46 @@ for (const theme of ['light', 'dark'])
     expect(await artwork(favorites(page))).toEqual(symbols)
     await button(page, 'Add favorites').click()
     await expect(button(page, 'Done')).toBeVisible()
-    await button(page, 'Manage desks').click()
-    await button(page, 'Open Favorites').click()
+    await page.goto(new URL('?desk=' + desk + '&theme=' + theme, page.url()).href)
     const board = page.locator('.desk-board')
     await expect(board).toBeVisible()
     expect(await artwork(board)).toEqual(symbols)
     await inspect(page, '01-favorite-desk', [[607, 800], [375, 812]])
   })
+
+test('Configuration separates trick discovery from managing Home pins', async ({ page, desktop }) => {
+  await desktop.sync()
+  await desktop.seedDevice(page, { pins: [apps[0].id, apps[1].id] })
+  await desktop.open()
+  const all = section(page, 'All tricks')
+  const saved = section(page, 'Favorites')
+  const search = page.getByRole('searchbox')
+  await expect(page.getByRole('tab')).toHaveText(['All tricks', 'Favorites'])
+  await expect(all).toHaveAttribute('aria-selected', 'true')
+  await expect(favorites(page)).toHaveCount(0)
+  await button(page, 'Manage Todo Lists').click()
+  await expect(menu(page, 'Add to desk')).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await search.fill('Todo')
+  await all.press('ArrowRight')
+  await expect(saved).toBeFocused()
+  await expect(saved).toHaveAttribute('aria-selected', 'true')
+  await expect(button(page, 'Configuration')).toHaveAttribute('aria-current', 'true')
+  await expect(favorites(page)).toHaveCount(0)
+  await expect(button(page, 'Add favorites')).toHaveCount(0)
+  const rows = pinsPanel(page).locator('.pin')
+  await rows.last().locator('.grip').dragTo(rows.first(), { targetPosition: { x: 15, y: 5 } })
+  await expect(rows.locator('.app-label')).toHaveText(['Notepad', 'Todo Lists'])
+  await page.goBack()
+  await expect(search).toHaveValue('Todo')
+  await expect(all).toHaveAttribute('tabindex', '0')
+  await page.goForward()
+  await expect(saved).toHaveAttribute('tabindex', '0')
+  await saved.press('Home')
+  await expect(all).toBeFocused()
+  await all.press('End')
+  await expect(saved).toBeFocused()
+  await button(page, 'Home').click()
+  await expect(favorites(page).locator('.app-label')).toHaveText(['Notepad', 'Todo Lists'])
+  await expect(page.getByRole('tablist')).toHaveCount(0)
+})

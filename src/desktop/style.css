@@ -24,6 +24,7 @@ body {
   grid-column-end: -2;
 }
 .inbox-action {
+  margin-inline-start: auto;
   padding: var(--pana-space-1);
   border: var(--pana-border-width) solid transparent;
   border-radius: var(--pana-radius-container);
@@ -40,6 +41,12 @@ body {
   grid-template-columns: minmax(0, 1fr);
   gap: var(--pana-space-4);
   align-content: start;
+}
+.configuration:not([hidden]) {
+  display: contents;
+}
+.configuring .workspace {
+  padding-bottom: calc(var(--gutter) + env(safe-area-inset-bottom));
 }
 .bar,
 .actions {
@@ -222,15 +229,15 @@ html {
 .panel-content .pin-list {
   margin-top: 0;
 }
-.panel-content .pin {
+:is(.panel-content, .favorite-settings) .pin {
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
-.panel-content .pin > .bar:first-child {
+:is(.panel-content, .favorite-settings) .pin > .bar:first-child {
   flex: 1;
 }
-.panel-content .pin .reorder {
+:is(.panel-content, .favorite-settings) .pin .reorder {
   flex: none;
 }
 .pana-bottom-sheet__panel {
@@ -341,7 +348,7 @@ dialog.pana-dialog.wide {
     padding-inline: var(--pana-space-0-5);
   }
   .tile .pana-icon-button,
-  .panel-content .pana-icon-button {
+  :is(.panel-content, .favorite-settings) .pana-icon-button {
     width: 44px;
     height: 44px;
     flex: none;
@@ -354,10 +361,13 @@ dialog.pana-dialog.wide {
   }
 }
 @media (max-width: 359px) {
+  .inbox-action {
+    padding-inline: 0;
+  }
   .shell {
     --gutter: var(--pana-space-3);
   }
-  .panel-content .pin {
+  :is(.panel-content, .favorite-settings) .pin {
     display: block;
   }
   .reorder {

@@ -1,3 +1,23 @@
+.favorite-settings .quiet {
+  margin-top: var(--pana-space-2);
+}
+.favorite-settings .pin-list {
+  padding: var(--pana-space-2) var(--pana-space-4);
+  background: var(--pana-color-background-surface);
+  border: var(--pana-border-width) solid var(--pana-color-border);
+  border-radius: var(--pana-radius-container);
+  gap: 0;
+}
+.favorite-settings .pin {
+  padding-block: var(--pana-space-2);
+}
+.favorite-settings .pin + .pin {
+  border-top: var(--pana-border-width) solid var(--pana-color-border);
+}
+.favorite-settings .compact .app-label {
+  font-size: var(--pana-font-size-body);
+}
+.favorite-settings,
 .library {
   container-type: inline-size;
 }
@@ -7,7 +27,7 @@
   align-items: center;
   gap: var(--pana-space-4);
 }
-.library-head h1 {
+.library-title h1 {
   font: var(--pana-font-weight-display)
     clamp(var(--pana-font-size-display), 6cqi, calc(1.6 * var(--pana-font-size-display)))/1.04
     var(--pana-font-family-display);
@@ -204,7 +224,7 @@
     grid-template-columns: 1fr auto;
     gap: var(--pana-space-3);
   }
-  .library-head h1 {
+  .library-title h1 {
     font-size: calc(1.2 * var(--pana-font-size-display));
   }
   .library-title {
@@ -221,6 +241,12 @@
   }
 }
 @container (max-width: 460px) {
+  .favorite-settings .pin-list {
+    padding: var(--pana-space-1) var(--pana-space-2);
+  }
+  .favorite-settings .compact .app-label {
+    white-space: normal;
+  }
   .library .tiles {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--pana-space-2);

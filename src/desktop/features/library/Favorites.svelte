@@ -11,7 +11,7 @@
   const ids = $derived(pins(m))
 </script>
 
-{#if m.view !== 'home'}
+{#if m.view !== 'home' && !m.configuring}
   {#if m.compact}
     {#key ids.join('/')}
       <Dock {m} {ids} />

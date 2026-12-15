@@ -56,14 +56,8 @@ export function openAlert(m: Session, item: Alert) {
     }
     const { app, action } = describe(m, item)
     if (!action) return
-    m.update({
-      view: 'library',
-      unplaced: false,
-      side: null,
-      modal: null,
-      query: app?.name || '',
-      editing: false,
-    })
+    m.visit({ view: 'library', query: app?.name || '', keepFocus: true })
+    m.update({ side: null })
     await tick()
     if (!active()) return
     const target = app

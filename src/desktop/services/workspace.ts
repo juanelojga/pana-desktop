@@ -33,7 +33,6 @@ function pageState(m: Session) {
     deskId: m.deskId,
     draftId: m.draftId,
     query: m.query,
-    unplaced: m.unplaced,
     editing: m.editing,
     top: window.scrollY,
     focus: focus?.dataset?.placement,
@@ -43,12 +42,16 @@ function pageState(m: Session) {
 }
 
 async function restore(view: Partial<Page>) {
+  const page = history.state?.desktopPage
   const previous = document.activeElement
   // Let outgoing dialogs finish teardown before restoring the destination.
   await tick()
   requestAnimationFrame(() => {
-    // The user may already be editing the new page before this frame.
+    // A later navigation owns focus, even if its tab is already mounted.
+    if (history.state?.desktopPage !== page) return
+    // Keep an active tab or field available for the next keystroke.
     const active = document.activeElement
+    if (active?.matches('[role="tab"][aria-selected="true"]')) return
     if (active !== previous && active?.matches('input, textarea, select, [contenteditable]')) return
     const find = (attr: string, key?: string | null) =>
       key &&
@@ -76,7 +79,6 @@ function applyView(m: Session, view: Page) {
     reviewed: null,
     comparison: null,
     query: view.query || '',
-    unplaced: !!view.unplaced,
     editing: !!view.editing,
     modal: null,
     side: m.wide ? m.side : null,
@@ -124,7 +126,7 @@ export function visit(m: Session, next: Navigation) {
     if (m.device.last !== desk.id || !m.device.layouts?.[desk.id])
       m.store({ last: desk.id, layouts })
   }
-  if (card) window.scrollTo(0, 0)
+  if (card || ('keepFocus' in next && next.keepFocus)) window.scrollTo(0, 0)
   else restore(next)
 }
 

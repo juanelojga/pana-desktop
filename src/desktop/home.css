@@ -3,10 +3,12 @@
   --glint: light-dark(var(--pana-color-on-info), var(--pana-color-text-primary));
   --shade: light-dark(var(--pana-color-text-primary), var(--pana-color-background-body));
 }
-.shell.home {
+.shell.home,
+.shell.configuring {
   grid-template-columns: minmax(0, 1fr);
 }
-.shell.home.with-panel {
+.shell.home.with-panel,
+.shell.configuring.with-panel {
   grid-template-columns: minmax(0, 1fr) 356px;
 }
 .shell::before {

@@ -3,6 +3,7 @@
   import type { Session } from '../../state/session.svelte'
 
   let { m }: { m: Session } = $props()
+  const current = $derived(m.view === 'home' ? 'home' : 'library')
   let root: HTMLElement
   onMount(() => {
     const el = root
@@ -25,12 +26,12 @@
   bind:this={root}
 >
   <div class="pana-tabs__strip">
-    {#each [['home', 'Home'], ['library', 'All tricks']] as [id, label] (id)}
+    {#each [['home', 'Home'], ['library', 'Configuration']] as [id, label] (id)}
       <button
         type="button"
         class="pana-tab"
         data-value={id}
-        aria-current={id === m.view ? 'true' : undefined}
+        aria-current={id === current ? 'true' : undefined}
       >
         <span class="pana-tab__label" data-label={label}>
           {label}

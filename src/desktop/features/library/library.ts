@@ -49,7 +49,7 @@ export function appActions(m: Session, id: string) {
       result.push({ label: 'Move down', run: () => move(m, id, index + 1) })
   }
   if (app) result.push({ label: 'Notification settings', run: () => m.openSide('source', id) })
-  if (app)
+  if (app && !m.configuring && m.view !== 'home')
     result.push({ label: 'Add to desk', run: () => m.show({ type: 'place', ref: 't:' + id }) })
   return result
 }
