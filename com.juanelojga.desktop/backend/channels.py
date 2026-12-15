@@ -6,6 +6,9 @@ from pana_trick import Fail
 from store import identifier, label, library, parse
 
 CHANNELS = "com.adolfo.channels"
+REQUEST_TTL = 10 * 60
+# Cover a quarter-hour routine plus a little scheduling delay.
+PREVIEW_TTL = 20 * 60
 
 
 def installed(apps):
@@ -16,8 +19,8 @@ def request(db, key):
     target = CHANNELS if installed(library(db)) else ""
     db.execute(
         """INSERT OR REPLACE INTO channel_preview VALUES
-           (1, ?, 'pending', ?, '[]', unixepoch() + 600)""",
-        (identifier(key), target),
+           (1, ?, 'pending', ?, '[]', unixepoch() + ?)""",
+        (identifier(key), target, REQUEST_TTL),
     )
     return {"status": "pending"}
 
@@ -66,9 +69,15 @@ def supply(db, key, status, share, items):
         raise Fail("Supply distinct previews only when ready.")
     rows.sort(key=lambda row: row["sent"], reverse=True)
     updated = db.execute(
-        """UPDATE channel_preview SET status = ?, target = ?, items = ?, expires = unixepoch() + 600
+        """UPDATE channel_preview SET status = ?, target = ?, items = ?, expires = unixepoch() + ?
            WHERE request = ? AND status = 'pending' AND expires > unixepoch()""",
-        (status, target, json.dumps(rows), key),
+        (
+            status,
+            target,
+            json.dumps(rows),
+            PREVIEW_TTL if status == "ready" else REQUEST_TTL,
+            key,
+        ),
     )
     if not updated.rowcount:
         raise Fail("Request fresh previews from Home.")

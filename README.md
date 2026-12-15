@@ -14,9 +14,11 @@ Choose **Home** to see your favorites and the local time and date. The Contour L
 
 If Channels is shared with you, choose **Home → Add Channels widget → Ask Pana to refresh**. A local installation of `com.adolfo.channels` appears automatically after library sync. The × removes the widget from this device. Adding it again restores the preview if it is still current.
 
-Each refresh asks Pana in chat for a read-only snapshot. **All** shows the three latest direct messages, mentions and replies Pana can identify as addressed to you. **Unread** shows up to three verified unread previews. Its count describes those previews only. Message-level unread status and direct messages depend on what Channels makes available. No background chat requests or read receipts are sent.
+**Ask Pana to refresh** requests a single read-only snapshot in chat. **All** shows the three latest direct messages, mentions and replies Pana can identify as addressed to you. **Unread** shows up to three verified unread previews. Its count describes those previews only. Message-level unread status and direct messages depend on what Channels makes available. No background chat requests or read receipts are sent.
 
-Desktop expires previews after ten minutes and removes expired rows from its private database on the next workspace read. It does not put messages in browser storage.
+For automatic updates, ask Pana separately to set up a silent **Refresh Desktop Channels** routine every 15 minutes. Its script checks access and updates Desktop without starting an AI session. Manage or pause it in **Routines**. Removing the widget only hides it on this device.
+
+Reloading the browser reads the latest snapshot from Desktop’s private SQLite database. It does not ask Channels for messages or start a chat. Desktop keeps up to six previews in one row for 20 minutes, allowing five minutes for a delayed refresh. The next workspace read removes expired previews. Messages stay out of browser storage.
 
 On staging, **View all messages** opens local or shared Channels through the [sidebar extension](experiments/sidebar-launch/) v0.3.0 or later. Keep the Pana sidebar visible and exit **Edit apps**. For shared Channels, the extension needs exactly one matching share in the sidebar. Without the extension, Desktop uses the host launcher for local installations and offers **Ask Pana in chat** for a card to a verified share.
 

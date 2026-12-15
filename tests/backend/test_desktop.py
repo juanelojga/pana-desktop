@@ -104,6 +104,10 @@ class DesktopTest(unittest.TestCase):
         supply(row, fails=True)
         self.call("request_channels", request="old")
         self.call("request_channels", request="current")
+        pending = self.call("workspace")
+        self.assertLessEqual(
+            pending["channels"]["expires"] - pending["serverTime"], 600
+        )
         supply(row, request="old", fails=True)
         supply(row, share="", fails=True)
         supply(row, row, fails=True)
@@ -117,6 +121,10 @@ class DesktopTest(unittest.TestCase):
         supply(row, fails=True)
         data = self.call("workspace")
         self.assertEqual(data["channels"]["items"][0]["id"], "two")
+        lifetime = data["channels"]["expires"] - data["serverTime"]
+        self.assertGreater(lifetime, 15 * 60)
+        self.assertLessEqual(lifetime, 20 * 60)
+        self.assertEqual(self.call("workspace")["channels"], data["channels"])
         self.assertEqual(data["inbox"], [])
         self.call("request_open", request="wrong", id="s:other", fails=True)
         self.call("request_open", request="card", id="s:shared")

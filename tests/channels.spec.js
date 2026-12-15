@@ -63,6 +63,29 @@ for (const theme of ['light', 'dark']) {
   )
 }
 
+test('a scheduled Channels snapshot survives reload and updates without chat', async ({
+  desktop,
+  page,
+}) => {
+  await desktop.sync()
+  await desktop.seedDevice(page, { startOnHome: true, channels: true })
+  await desktop.open()
+  await expect(button(page, 'Ask Pana to refresh')).toBeVisible()
+
+  await desktop.call('request_channels', { request: 'first' })
+  await supply(desktop, [samples[0]], 'verified-share', 'first')
+  const rows = page.getByRole('list', { name: 'Messages sent to me' }).getByRole('listitem')
+  await expect(rows).toHaveText([/Diego Sol/])
+  await page.reload()
+  await expect(rows).toHaveText([/Diego Sol/])
+
+  await desktop.call('request_channels', { request: 'next' })
+  await supply(desktop, [samples[1]], 'verified-share', 'next')
+  await expect(rows).toHaveText([/Sofía Paz/])
+  expect(desktop.calls.every((name) => name === 'workspace')).toBe(true)
+  expect(desktop.messages).toEqual([])
+})
+
 test('shared Channels is opt-in, refreshes through Pana and uses only the verified share for cards', async ({
   desktop,
   page,
