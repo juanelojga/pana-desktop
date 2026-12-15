@@ -2,6 +2,8 @@
 
 The standalone Vite app uses the Pana Design System. Read the [run and build instructions](README.md) before changing the app. [CLAUDE.md](CLAUDE.md) imports this file.
 
+For Pana Desks implementation or review, start with the [implementation guide](docs/implementation/README.md). Run only the explicitly approved specification and stop for human review.
+
 ## Rules
 
 - Follow [DESIGN.md](public/design/DESIGN.md) for UI work. Use the component's README in `public/design/components/<id>/` and register it in `vite.config.js`. Preserve ARIA attributes, keyboard behavior, and both themes.
