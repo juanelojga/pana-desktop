@@ -2,7 +2,7 @@
 
 **Current release** — Pana Desktop 0.2.0 · Development · [`cd0363d` verified on staging](#installed-revision).
 
-**Local follow-up** — [Direct launch](#direct-launch) is tested against a simulated SDK. Live one-click opening remains blocked on Pana platform support.
+**Local follow-up** — [Native launch verification](#native-launch-verification) covers the Desktop side of [#12](https://github.com/juanelojga/pana-desktop/issues/12). Live one-click opening awaits the [platform integration](NATIVE-LAUNCH.md).
 
 **Verification** — [Specifications 00–08 in the installed trick](#installed-trick) · [Build and browser results](#development-checks) · [Follow-up verification](#follow-up-verification). Host-only criteria remain open.
 
@@ -11,7 +11,7 @@ Update this summary and the relevant row at each transition. Follow the [decisio
 | ID | Assignment | Status | Approval reference | Latest checkpoint or review | Acceptance reference |
 | --- | --- | --- | --- | --- | --- |
 | 00 | [Host discovery](specs/00-host-discovery.md) | Trick boundary verified | [Dec 14](#decision-log) | [Discovery](#discovery) · [Trick](#installed-trick) | — |
-| 01 | [Launcher](specs/01-launcher.md) | Desktop verified locally · host blocked | [Dec 14–15](#decision-log) | [Review 01](#review-01) · [Follow-up](#follow-up-verification) · [Direct launch](#direct-launch) | — |
+| 01 | [Launcher](specs/01-launcher.md) | Desktop verified locally · host blocked | [Dec 14–15](#decision-log) | [Review 01](#review-01) · [Follow-up](#follow-up-verification) · [Direct launch](#direct-launch) · [#12](#native-launch-verification) | — |
 | 02 | [Responsive launcher](specs/02-responsive-launcher.md) | Verified in trick | [Dec 14](#decision-log) | [Review 02](#review-02) · [Follow-up](#follow-up-verification) | — |
 | 03 | [Notification inbox](specs/03-notification-inbox.md) | Verified in trick · native gaps | [Dec 14](#decision-log) | [Review 03](#review-03) · [Follow-up](#follow-up-verification) | — |
 | 04 | [Priority banners](specs/04-priority-banners.md) | Verified in trick · native gaps | [Dec 14](#decision-log) | [Review 04](#review-04) | — |
@@ -29,6 +29,7 @@ Append one entry per human decision with date, spec ID, decision, scope or reque
 - 2026-12-14 · 00–08 · The user identified the existing installed trick and confirmed the Desktop repository as the implementation target. Continue on the Development channel. The prior native discovery record remains below for reference.
 
 - 2026-12-15 · 01 · The user approved the direct launch plan with “Please implement the plan.” This includes the shared launch action in search, favorites and desk shortcuts, with an explicit chat fallback.
+- 2026-12-15 · 01 · The user approved the Desktop-only plan for #12, including the reconnect fix, simulated SDK tests and an unsent platform handoff. Keep staging verification open.
 
 ## Run history
 
@@ -298,3 +299,24 @@ Backstage reported **Up to date** for Pana Desktop on Development at `cd0363d`. 
 **Checks.** Node 24.14.0 and Python 3.14.4. `npm ci` and `npm test` passed both builds, 15 backend tests and 71 Chromium tests. Eight focused launch scenarios passed on Chromium, Firefox and WebKit. WebKit needed the existing temporary Ubuntu runtime libraries. Synthetic Chromium captures are in `~/.local/share/pana-desktop/reviews/2026-12-15/direct-launch/01/` at 1440×900, 1024×768, 768×1024 and 375×812 in both themes, including `01-launch-options` for the dialog and sheet.
 
 **Blocked on platform integration.** Pana’s 09:15 staging reply found no supported cross-trick route. The platform SDK and launcher source were unavailable. Verify the agreed SDK contract, access checks, session, toolbar, split and expanded views, and return focus on staging once the platform exposes the capability. The local package has not been deployed.
+
+### Native launch verification
+
+2026-12-15 · America/Guayaquil · 01 follow-up · [#12](https://github.com/juanelojga/pana-desktop/issues/12) · Desktop-only work from clean Development `e47b5bc`. Changed [session handling](../../src/desktop/session.js), rebuilt the package (`main-Dpgw7hcU.js`), extended the Playwright fixture and launcher tests, and prepared the [platform handoff](NATIVE-LAUNCH.md). The backend, database, design snapshot and Explorer are unchanged.
+
+**Desktop with a simulated SDK**
+
+| Criterion | Result | Observation |
+| --- | --- | --- |
+| 01.1 | Pass locally | Pin order, persistence and device isolation still pass. |
+| 01.2 | Pass locally | Claude Connector and Design Showcase each supplied one exact installed ID on tile click, favorite Space, desk Enter and dock tap. No URL, view parameters, dialog, card request or chat notification. |
+| 01.3 | Pass locally | Filtering, ArrowDown and Enter launched each selected result once. The global shortcut remains host-owned. |
+| 01.4 | Pass locally | Denial and removal refresh the library. A stale pin becomes unavailable. Repeat activation is ignored while pending. Connection failure offers explicit retry. Unsupported SDKs require an explicit card request. |
+
+**Reconnect regression.** Before the fix, an old `unsupported` reply opened Claude Connector’s fallback while Design Showcase was pending after reconnecting to the same account. The new test failed on that dialog. With a separate session ID, the old reply leaves the second launch busy until its own result arrives. Pressing Enter again sends no extra request.
+
+**Checks.** Node 24.14.0, Python 3.14.4 and Playwright 1.65.2. After `npm ci`, the first full run exposed a test pressing Enter before the desk heading received focus. The test now waits for that navigation step and checks the complete launch sequence. The final `npm test` passed both builds, 15 backend tests and 75 Chromium tests. The [focused checks](NATIVE-LAUNCH.md#reproduce-the-desktop-checks) passed 13 each on Chromium 159, Firefox 159 and WebKit 27.2. The default WebKit installation lacked `libevent-2.1.so.7`, so the final run used the existing temporary Ubuntu runtime libraries.
+
+**Synthetic evidence.** [Keyboard search, light, 1440×900](evidence/01-sdk-search-1440x900-light.png) · [Desk and touch dock, dark, 375×812](evidence/01-sdk-dock-375x812-dark.png). These show Desktop controls and focus. The SDK assertions establish call counts. Touch was emulated. Local logs, diff and both themes are under `~/.local/share/pana-desktop/reviews/2026-12-15/native-launch-208c/`.
+
+**Live staging · Blocked.** The signed-in staging launcher listed Desktop, Design Showcase and Claude Connector. No live launch, message, deployment or extension trial was performed in this run. The current host, SDK and installed Desktop revisions remain unverified. The handoff has not been sent. Keep #12 open until a compatible platform build passes the [staging checklist](NATIVE-LAUNCH.md#staging-verification), including native permissions, no-link home, usable sessions, toolbar, split and expanded views, Back and return focus.

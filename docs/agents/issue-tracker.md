@@ -30,4 +30,4 @@ Read it as in **Read an issue** above.
 
 ## Desktop tickets
 
-Use labels already available in the desktop repository. Link a finished ticket with `Closes #<n>` in the PR targeting `main`.
+Use labels already available in the desktop repository. Link a finished ticket with `Closes #<n>` in the PR targeting `release/next`.

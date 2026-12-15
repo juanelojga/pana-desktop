@@ -14,9 +14,9 @@ Implement the work described by the ticket, the spec, or this conversation.
 
 For the standalone app, use this procedure and stop before the trick steps.
 
-1. Work on a feature branch from `main`. Read [AGENTS.md](../../../AGENTS.md).
+1. Work on a feature branch from `release/next`. Read [AGENTS.md](../../../AGENTS.md).
 2. Follow [tdd](../tdd/SKILL.md) for each user-visible change. Keep desktop code in `src/`.
-3. Run `npm test` and review the diff against the spec and `main`. Report results and any unmet criteria.
+3. Run `npm test` and review the diff against the spec and `release/next`. Report results and any unmet criteria.
 
 ## Pana trick project
 

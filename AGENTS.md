@@ -7,7 +7,7 @@ The standalone Vite app uses the Pana Design System. Read the [run and build ins
 - Follow [DESIGN.md](public/design/DESIGN.md) for UI work. Use the component's README in `public/design/components/<id>/` and register it in `vite.config.js`. Preserve ARIA attributes, keyboard behavior, and both themes.
 - Keep the upstream snapshot in `public/design/`, `public/catalog.json`, and `public/RELEASE.json` together. Put desktop changes in `src/`.
 - Run `npm test` for the production build and Playwright suite. For skill changes also run `npm run check:skills`.
-- Target `main` for desktop PRs. Use [the issue tracker guide](docs/agents/issue-tracker.md) for tickets and [the domain guide](docs/agents/domain.md) for terminology and decisions.
+- Base Desktop feature branches on `release/next` and target `release/next` for all Desktop PRs. Use [the issue tracker guide](docs/agents/issue-tracker.md) for tickets and [the domain guide](docs/agents/domain.md) for terminology and decisions.
 
 ## Skills
 
