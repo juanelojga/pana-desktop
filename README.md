@@ -16,7 +16,9 @@ If Channels is shared with you, choose **Home → Add Channels widget → Ask Pa
 
 Each refresh asks Pana in chat for a read-only snapshot. **All** shows the three latest direct messages, mentions and replies Pana can identify as addressed to you. **Unread** shows up to three verified unread previews. Its count describes those previews only. Message-level unread status and direct messages depend on what Channels makes available. No background chat requests or read receipts are sent.
 
-Desktop expires previews after ten minutes and removes expired rows from its private database on the next workspace read. It does not put messages in browser storage. **View all messages** uses the existing launcher for local installations. For shared Channels, use Pana’s launcher or select **Ask Pana in chat** for a card to the verified share.
+Desktop expires previews after ten minutes and removes expired rows from its private database on the next workspace read. It does not put messages in browser storage.
+
+On staging, **View all messages** opens local or shared Channels through the [sidebar extension](experiments/sidebar-launch/) v0.3.0 or later. Keep the Pana sidebar visible and exit **Edit apps**. For shared Channels, the extension needs exactly one matching share in the sidebar. Without the extension, Desktop uses the host launcher for local installations and offers **Ask Pana in chat** for a card to a verified share.
 
 Selecting a trick in All tricks, search, favorites or a desk sends no chat message. Direct opening depends on [Pana launcher support](docs/implementation/ARCHITECTURE.md#opening-an-installed-trick). On current staging, use Pana’s own launcher to open the trick directly, or choose **Ask Pana in chat** in the Desktop prompt to request a card.
 

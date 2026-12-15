@@ -23,15 +23,17 @@ if (isDesktop(location) && window.parent === window.top && window !== window.top
   // The target capture listener runs after Desktop's own long-press suppression.
   window.addEventListener('click', event => {
     if (!event.isTrusted || event.button !== 0 || event.defaultPrevented) return
-    const tile = event.target.closest?.('#desktop button.launch[data-app]')
+    const tile = event.target.closest?.('#desktop button:is(.launch[data-app], [data-launch-channels])')
     if (!tile || tile.disabled || tile.getAttribute('aria-disabled') === 'true') return
-    const id = tile.dataset.app
+    const { app, launchChannels } = tile.dataset
+    const id = launchChannels ? 'com.adolfo.channels' : app
     if (!id) return
     // The host can leave Edit apps between pointerdown and click. Keyboard
     // activation has no pointerdown. Use a common clock across both frames.
     const started = performance.timeOrigin + (event.detail && pressedAt || event.timeStamp)
     const intercept = async click => {
-      if (click !== event || click.defaultPrevented || tile.dataset.app !== id) return
+      if (click !== event || click.defaultPrevented || tile.dataset.app !== app ||
+          tile.dataset.launchChannels !== launchChannels) return
       click.preventDefault()
       click.stopImmediatePropagation()
       if (busy) return
@@ -39,7 +41,9 @@ if (isDesktop(location) && window.parent === window.top && window !== window.top
       if (!region.isConnected) document.body.append(region)
       region.replaceChildren()
       try {
-        const result = await chrome.runtime.sendMessage({ action: 'launch', id, started })
+        const result = await chrome.runtime.sendMessage({
+          action: 'launch', id, started, shared: launchChannels === 'shared',
+        })
         if (result === 'edit') explain('Finish editing apps in Pana, then try again.')
         else if (result !== 'activated') explain('No matching app is available in the Pana sidebar.')
       } catch {
