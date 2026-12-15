@@ -8,6 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "npm run build:trick && npm run test:backend && playwright test",
+    "test:sidebar": "playwright test --config experiments/sidebar-launch/playwright.config.js",
     "check:skills": "node scripts/check-skills.mjs",
     "build:trick": "vite build --mode trick",
     "test:backend": "python3 -B -m unittest discover -s tests/backend"

@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "Pana Desktop • Open via sidebar",
+  "description": "Route a click on an installed Pana Desktop trick to its matching native sidebar button on staging.",
+  "version": "0.2.0",
+  "minimum_chrome_version": "106",
+  "background": { "service_worker": "relay.js" },
+  "content_scripts": [
+    {
+      "matches": ["https://stage.dontfuckwithsancho.com/*"],
+      "js": ["sidebar.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://*.stage.dontfuckwithsancho.com/tricks/com.juanelojga.desktop/*",
+        "https://*.stage.dontfuckwithsancho.com/tricks/com.juanelojga.desktop.beta/*"
+      ],
+      "js": ["scope.js", "desktop.js"],
+      "all_frames": true,
+      "run_at": "document_start"
+    }
+  ]
+}

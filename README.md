@@ -8,6 +8,8 @@ The [Pana Desktop trick](com.juanelojga.desktop/) uses Pana’s theme and the ow
 
 Selecting a trick in All tricks, search, favorites or a desk sends no chat message. Direct opening depends on [Pana launcher support](docs/implementation/ARCHITECTURE.md#opening-an-installed-trick). On current staging, use Pana’s own launcher to open the trick directly, or choose **Ask Pana in chat** in the Desktop prompt to request a card.
 
+For an optional staging test in Chrome or Edge, see the [sidebar extension experiment](experiments/sidebar-launch/). It ships separately from Desktop. Run `npm run test:sidebar` for its offline Chromium checks.
+
 - Choose **Desks** to create a workspace. Add shortcuts, confirmed notes and original upload references. Use **Arrange** to change positions, group items or leave gaps. Finish archives the desk and leaves source items intact. **Start with Desks** applies only to this installation on the current device.
 - Open **Inbox** to opt into library, listing or card updates. Priority banners appear inside Desktop. Device controls govern counts, quiet hours, sound and details. Host push, reminders and events inside other tricks stay with Pana.
 - Choose **Save from chat** or ask Pana to propose a desk. Review the name, selections, access and any existing desk before saving. **Get desk card** asks Pana for a link that opens the same desk on another authorized device.
