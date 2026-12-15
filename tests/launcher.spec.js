@@ -1,4 +1,15 @@
-import { test, expect, button, menu, apps, probes, inspect, capture, pin } from './trick.js'
+import {
+  test,
+  expect,
+  button,
+  menu,
+  apps,
+  probes,
+  inspect,
+  capture,
+  pin,
+  expectMenuAt,
+} from './trick.js'
 const favorites = (page) => page.getByRole('navigation', { name: 'Favorites' })
 
 test('01.1 pins are independent of the library, persistent and local', async ({
@@ -101,8 +112,10 @@ for (const theme of ['light', 'dark'])
     await page.getByRole('searchbox').fill('White')
     for (const [width, height] of probes) {
       await page.setViewportSize({ width, height })
-      await button(page, 'Manage Whiteboard').press('Enter')
+      const trigger = button(page, 'Manage Whiteboard')
+      await trigger.press('Enter')
       await expect(menu(page, 'Pin to favorites')).toBeVisible()
+      await expectMenuAt(trigger)
       await capture(page, '01-search')
       await page.keyboard.press('Escape')
     }
@@ -114,3 +127,24 @@ for (const theme of ['light', 'dark'])
     await button(page, 'Try again').click()
     await expect(button(page, 'Manage Whiteboard')).toBeVisible()
   })
+
+test('01 a completed refresh keeps the open search menu attached to its result', async ({
+  desktop,
+  page,
+}) => {
+  await desktop.sync()
+  await desktop.open()
+  await page.getByRole('searchbox').fill('White')
+  await button(page, 'Refresh tricks with Pana').click()
+  await expect(page.getByText('Waiting for Pana')).toBeVisible()
+  const trigger = button(page, 'Manage Whiteboard')
+  await trigger.press('Enter')
+  await expectMenuAt(trigger)
+  await desktop.sync()
+  await desktop.refresh()
+  await expect(page.getByText('Waiting for Pana')).toHaveCount(0)
+  await expectMenuAt(trigger)
+  await expect(menu(page, 'Ask Pana to open')).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(trigger).toBeFocused()
+})

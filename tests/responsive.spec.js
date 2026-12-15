@@ -1,4 +1,15 @@
-import { test, expect, button, menu, apps, probes, capture, inspect, pin } from './trick.js'
+import {
+  test,
+  expect,
+  button,
+  menu,
+  apps,
+  probes,
+  capture,
+  inspect,
+  pin,
+  expectMenuAt,
+} from './trick.js'
 
 test.use({ hasTouch: true, viewport: { width: 375, height: 812 } })
 
@@ -165,36 +176,11 @@ test('02.3 an open menu stays attached to its trigger across rotation and scroll
   await expect(menu(page, 'Ask Pana to open')).toBeFocused()
   for (const [width, height] of [...probes, [320, 390]]) {
     await page.setViewportSize({ width, height })
-    await expect
-      .poll(async () =>
-        trigger.evaluate((el) => {
-          const rect = el.getBoundingClientRect()
-          const popup = document.querySelector('.pana-menu-layer[data-open]')?.getBoundingClientRect()
-          return (
-            popup &&
-            popup.right <= innerWidth &&
-            popup.left >= 0 &&
-            popup.bottom <= innerHeight &&
-            popup.top >= 0 &&
-            popup.left < rect.right &&
-            popup.right > rect.left &&
-            Math.min(Math.abs(popup.top - rect.bottom), Math.abs(popup.bottom - rect.top)) < 10
-          )
-        }),
-      )
-      .toBe(true)
+    await expectMenuAt(trigger)
     await expect(menu(page, 'Ask Pana to open')).toBeFocused()
   }
   await page.evaluate(() => window.scrollBy(0, 45))
-  await expect
-    .poll(async () =>
-      trigger.evaluate((el) => {
-        const popup = document.querySelector('.pana-menu-layer[data-open]')?.getBoundingClientRect()
-        const t = el.getBoundingClientRect()
-        return popup && Math.min(Math.abs(popup.top - t.bottom), Math.abs(popup.bottom - t.top)) < 10
-      }),
-    )
-    .toBe(true)
+  await expectMenuAt(trigger)
   await page.keyboard.press('Escape')
   await expect(trigger).toBeFocused()
 })
