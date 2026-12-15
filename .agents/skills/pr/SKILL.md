@@ -13,7 +13,7 @@ metadata:
 
 ## Pana Desktop
 
-- Target `main`. Link completed issues with `Closes #<n>`.
+- Target `release/next` for all Desktop PRs. Link completed issues with `Closes #<n>`.
 - Include the checks run and their results. For UI changes include visual evidence when available.
 - Describe rollback and which users or workflows the change affects.
 

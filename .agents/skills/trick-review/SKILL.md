@@ -18,7 +18,7 @@ See [the issue tracker guide](../../../docs/agents/issue-tracker.md) for GitHub 
 
 ### 1. Pin the fixed point
 
-Whatever the user said is the fixed point (a commit SHA, branch name, tag, `main`, `HEAD~5`, etc.). If they didn't specify one, use `main` for Pana Desktop and `release/next` in the upstream trick repository.
+Use the commit, branch or tag the user specified as the fixed point. If they didn't specify one, use `release/next` for both Pana Desktop and the upstream trick repository.
 
 The diff is `git diff --merge-base <fixed-point>` plus the untracked files (`git ls-files --others --exclude-standard`). List the commits with `git log <fixed-point>..HEAD --oneline`.
 
