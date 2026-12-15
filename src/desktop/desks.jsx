@@ -17,7 +17,6 @@ const choices = [
 ]
 
 export function Views({ m }) {
-  const active = ['desk', 'review'].includes(m.view) ? 'list' : m.view
   const root = useRef()
   useLayoutEffect(() => {
     const el = root.current
@@ -25,7 +24,7 @@ export function Views({ m }) {
     const change = (e) => {
       const view = e.detail.value
       m.visit(view)
-      if (view !== 'list' && !!m.device.startOnHome !== (view === 'home'))
+      if (!!m.device.startOnHome !== (view === 'home'))
         m.store({ startOnHome: view === 'home' })
     }
     el.addEventListener('pana-change', change)
@@ -41,14 +40,13 @@ export function Views({ m }) {
         {[
           ['home', 'Home'],
           ['library', 'All tricks'],
-          ['list', 'Desks'],
         ].map(([id, label]) => (
           <button
             type="button"
             class="pana-tab"
             key={id}
             data-value={id}
-            aria-current={id === active ? 'true' : undefined}
+            aria-current={id === m.view ? 'true' : undefined}
           >
             <span class="pana-tab__label" data-label={label}>
               {label}

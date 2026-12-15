@@ -1,4 +1,5 @@
 import { defineConfig } from 'vite'
+import { devTrick } from './scripts/dev-trick.mjs'
 import { readFileSync } from 'node:fs'
 
 const design = JSON.parse(readFileSync(new URL('./public/design/index.json', import.meta.url)))
@@ -74,13 +75,14 @@ function desktopTrick() {
       rolldownOptions: { input: 'src/desktop/main.jsx', preserveEntrySignatures: 'strict' },
     },
     plugins: [
+      devTrick(),
       {
         name: 'desktop-package',
         resolveId(id) {
-          if (id === 'pana:components') return '\\0pana:components'
+          if (id === 'pana:components') return '\0pana:components'
         },
         load(id) {
-          if (id === '\\0pana:components')
+          if (id === '\0pana:components')
             return [...css, ...js].map((path) => `import "/public/design/${path}"`).join('\n')
         },
         generateBundle: {

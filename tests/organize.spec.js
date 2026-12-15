@@ -1,4 +1,4 @@
-import { test, expect, apps, button, menu, inspect, capture } from './trick.js'
+import { test, expect, apps, button, manageDesks, menu, inspect, capture } from './trick.js'
 
 const board = (page) => page.locator('.desk-board')
 const modal = (page) => page.getByRole('dialog')
@@ -96,7 +96,7 @@ test('07.2 mixed grouping, expansion, preview, cancel and ungroup', async ({
   await desktop.open()
   const other = await browser.newPage()
   await desktop.open(other)
-  await button(other.getByRole('navigation', { name: 'Desktop views' }), 'Desks').click()
+  await manageDesks(other)
   await button(other, 'Open Studio').click()
   await button(page, 'Arrange').click()
   for (const name of ['Launch ideas', 'Whiteboard', 'Design brief.pdf']) await select(page, name)

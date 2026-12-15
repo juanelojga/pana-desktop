@@ -259,8 +259,6 @@
 @media (max-width: 540px) {
   .workspace:has(.library-head) {
     gap: var(--pana-space-3);
-  }
-  .workspace:has(.library-head) .desktop-tools {
-    margin-bottom: 0;
+    padding-top: var(--pana-space-3);
   }
 }

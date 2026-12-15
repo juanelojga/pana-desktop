@@ -3,6 +3,7 @@ import {
   expect,
   button,
   menu,
+  manageDesks,
   apps,
   launchTargets,
   probes,
@@ -54,7 +55,7 @@ test.describe('01.2 native launch contract', () => {
       })
       await capture(page, '01-sdk-search')
       await checkLaunches(favorites(page), (tile) => tile.press('Space'))
-      await button(page, 'Desks').click()
+      await manageDesks(page)
       await button(page, 'Open Studio').click()
       await expect(main.getByRole('heading', { name: 'Studio' })).toBeFocused()
       await checkLaunches(main, (tile) => tile.press('Enter'))
@@ -413,6 +414,7 @@ test('Home follows local pins, opens installed IDs and remembers the selected st
   await desktop.sync()
   await desktop.open()
   const views = page.getByRole('navigation', { name: 'Desktop views' })
+  await expect(views.getByRole('button')).toHaveText(['Home', 'All tricks'])
   await button(views, 'Home').click()
   await button(page, 'Choose tricks').click()
   await pin(page, 'Whiteboard')
@@ -432,7 +434,16 @@ test('Home follows local pins, opens installed IDs and remembers the selected st
   await desktop.sync(apps.slice(2))
   await desktop.refresh()
   await expect(button(favorites(page), 'Unavailable')).toBeDisabled()
-  await button(views, 'All tricks').click()
+  for (const [width, height] of [[1282, 1277], [1440, 900], [375, 812]]) {
+    await page.setViewportSize({ width, height })
+    await button(views, 'Home').click()
+    const tabs = await views.boundingBox()
+    const inbox = await button(page, 'Inbox').boundingBox()
+    await button(views, 'All tricks').click()
+    await expect(views).toBeVisible()
+    expect(await views.boundingBox()).toMatchObject({ x: tabs.x, y: tabs.y })
+    expect(await button(page, 'Inbox').boundingBox()).toEqual(inbox)
+  }
   await page.reload()
   await expect(button(views, 'All tricks')).toHaveAttribute('aria-current', 'true')
 })
@@ -461,7 +472,7 @@ for (const theme of ['light', 'dark'])
     expect(await artwork(favorites(page))).toEqual(symbols)
     await button(page, 'Add favorites').click()
     await expect(button(page, 'Done')).toBeVisible()
-    await button(page, 'Desks').click()
+    await button(page, 'Manage desks').click()
     await button(page, 'Open Favorites').click()
     const board = page.locator('.desk-board')
     await expect(board).toBeVisible()

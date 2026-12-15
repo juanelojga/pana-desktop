@@ -1,4 +1,4 @@
-import { test, expect, apps, button, menu, inspect } from './trick.js'
+import { test, expect, apps, button, manageDesks, menu, inspect } from './trick.js'
 
 const note = {
   kind: 'note',
@@ -49,7 +49,7 @@ test('06.1 picker, exact path, fresh media per download and two devices', async 
   }
   const second = await browser.newPage()
   await desktop.open(second)
-  await button(second.getByRole('navigation', { name: 'Desktop views' }), 'Desks').click()
+  await manageDesks(second)
   await button(second, 'Open Cuenca').click()
   await expect(board(second)).toContainText(note.path)
   await expect(board(second)).toContainText(file.name)

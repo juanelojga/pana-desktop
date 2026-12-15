@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:trick": "vite --mode trick",
     "build": "vite build",
     "preview": "vite preview",
     "test": "npm run build:trick && npm run test:backend && playwright test",

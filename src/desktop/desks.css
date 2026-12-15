@@ -1,8 +1,3 @@
-.workspace .desktop-tools {
-  justify-content: space-between;
-  gap: var(--pana-space-1);
-  margin-bottom: var(--pana-space-2);
-}
 .desktop-tools .pana-tabs {
   min-width: 0;
   max-width: 100%;

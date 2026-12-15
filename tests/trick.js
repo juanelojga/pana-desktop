@@ -1,82 +1,21 @@
 // Isolated transport. All reads and mutations go to the built package's real handlers.
 import { test as base, expect } from '@playwright/test'
-import { promisify } from 'node:util'
-import { execFile } from 'node:child_process'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { join, basename } from 'node:path'
 import { createServer } from 'node:http'
-import { tmpdir } from 'node:os'
+import { apps, createHost, dir, manifest, sdk } from '../scripts/trick-host.mjs'
 
-const exec = promisify(execFile)
-export const dir = 'com.juanelojga.desktop'
-export const manifest = JSON.parse(readFileSync(dir + '/manifest.json'))
+export { apps, dir, manifest }
 // Synthetic installations. Desktop receives no URL or declared destination.
 export const launchTargets = [
   { id: 'example.claude-connector', name: 'Claude Connector', icon: 'grid-view' },
   { id: 'example.design-showcase', name: 'Design Showcase', icon: 'shapes-01' },
 ]
-export const apps = [
-  ['Todo Lists', 'checkmark-circle-02'],
-  ['Notepad', 'file-01'],
-  ['Whiteboard', 'paint-board'],
-  ['Routines', 'clock-01'],
-  ['Design Showcase', 'shapes-01'],
-  ['Backstage', 'wrench-01'],
-  ['Calendar', 'calendar-03'],
-  ['Mail', 'mail-01'],
-  ['Bookmarks', 'bookmark-02'],
-  ['Files', 'archive-02'],
-  ['Contacts', 'user'],
-  ['Settings', 'settings-01'],
-].map(([name, icon], i) => ({ id: 'example.' + i, name, icon }))
-
-const sdk = `// Simulate the SDK stamping only dynamically inserted, same-origin media links.
-new MutationObserver(()=>{
-  for(const a of document.querySelectorAll('a[href^="/api/media/"]')){
-    if(!a.search) a.search="?ticket="+crypto.randomUUID()
-  }
-}).observe(document.documentElement,{childList:true,subtree:true})
-export function Trick({ id }) {
-  async function send(path, data) {
-    const response = await fetch('/tricks/'+id+'/_api/'+path, {
-      method:'POST', body: JSON.stringify(data)
-    })
-    if(!response.ok) throw Error('Request failed')
-    return response.json()
-  }
-  return {id, openTrick: window.testOpenTrick, query:(n,d={})=>send('queries/'+n,d),
-    sendEvent:(n,d)=>send('events/'+n,d), notify:(msg,opts)=>send('notify',{msg,opts})}
-}`
 
 export const test = base.extend({
   desktop: async ({ page }, use) => {
-    const home = mkdtempSync(join(tmpdir(), 'pana-desks-'))
+    const { env, run, call, close } = createHost()
     const errors = []
-    const env = {
-      HOME: home,
-      PATH: process.env.PATH,
-      TRICK_APP_SUPPORT: home + '/owner',
-      TRICK_ID: dir,
-      TRICK_CALLER_ROLE: 'owner',
-    }
-    const run = (hook, extra = {}) => exec('./' + hook, [], { cwd: dir, env: { ...env, ...extra } })
-    async function call(name, data = {}, group = manifest.queries?.[name] ? 'queries' : 'events') {
-      const query = group === 'queries'
-      const spec = manifest[group]?.[name]
-      if (!spec) throw Error('Undeclared handler ' + name)
-      const fields = query ? spec.params : spec.schema
-      expect(Object.keys(data).sort()).toEqual(Object.keys(fields).sort())
-      const input = { [query ? 'TRICK_QUERY' : 'TRICK_EVENT']: name }
-      for (const [key, value] of Object.entries(data)) {
-        expect(typeof value).toBe(fields[key])
-        input[(query ? 'TRICK_PARAM_' : 'TRICK_PAYLOAD_') + key.toUpperCase()] = query
-          ? value
-          : JSON.stringify(value)
-      }
-      const { stdout, stderr } = await run(spec.handler, input)
-      expect(stderr).toBe('')
-      return JSON.parse(stdout)
-    }
     let origin = 'https://desktop.test'
     let server
     const desktop = {
@@ -177,13 +116,18 @@ export const test = base.extend({
       expect(errors).toEqual([])
     } finally {
       server?.close()
-      rmSync(home, { recursive: true, force: true })
+      close()
     }
   },
 })
 export { expect }
 export const button = (page, name) => page.getByRole('button', { name, exact: true })
 export const menu = (page, name) => page.getByRole('menuitem', { name, exact: true })
+export async function manageDesks(page) {
+  await button(page.getByRole('navigation', { name: 'Desktop views' }), 'All tricks').click()
+  await button(page, 'Edit').click()
+  await button(page, 'Manage desks').click()
+}
 export const pin = async (page, name) => {
   await button(page, 'Manage ' + name).click()
   await menu(page, 'Pin to favorites').click()
