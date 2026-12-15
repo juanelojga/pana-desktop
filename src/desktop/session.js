@@ -156,6 +156,32 @@ export function session(sdk, paint) {
     return result
   }
 
+  // Only the host can switch tricks and establish the target's session.
+  // Older SDKs have no openTrick. Never turn a launch into an implicit chat request.
+  function launch(id) {
+    if (state.busy || !state.data || !state.app(id)) return
+    dismissToast()
+    const offerCard = () => state.show({ type: 'launch', id })
+    if (typeof sdk.openTrick !== 'function') return offerCard()
+    perform(
+      async (active) => {
+        try {
+          await sdk.openTrick(id)
+        } catch (error) {
+          if (!active()) return
+          if (error?.code === 'unsupported') return offerCard()
+          if (error?.code === 'unavailable' || error?.code === 'denied') {
+            await refresh()
+            if (active()) displayError('This trick is unavailable.')
+            return
+          }
+          throw error
+        }
+      },
+      () => launch(id),
+    )
+  }
+
   function ask(options) {
     dismissToast()
     const { sync, id, references } = options
@@ -247,6 +273,7 @@ export function session(sdk, paint) {
     perform,
     send,
     displayError,
+    launch,
     ask,
     update(change) {
       Object.assign(state, change)

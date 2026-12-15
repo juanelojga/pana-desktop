@@ -34,9 +34,11 @@ async function gesture(target, action) {
 }
 
 test('02.1 hold, scroll, cancel and tap are distinct', async ({ page, desktop }) => {
+  const launches = []
+  await page.exposeFunction('testOpenTrick', (id) => launches.push(id))
   await desktop.sync()
   await desktop.open()
-  const target = button(page, 'Ask Pana to open Routines')
+  const target = button(page, 'Open Routines')
   await gesture(target, 'scroll')
   await gesture(target, 'cancel')
   await expect(page.getByRole('menu')).toHaveCount(0)
@@ -44,9 +46,10 @@ test('02.1 hold, scroll, cancel and tap are distinct', async ({ page, desktop })
   await menu(page, 'Pin to favorites').tap()
   await expect(dock(page).getByText('Routines')).toBeVisible()
   expect(desktop.calls).not.toContain('request_open')
-  await button(dock(page), 'Ask Pana to open Routines').tap()
-  await expect.poll(() => desktop.messages.length).toBe(1)
-  expect(desktop.calls.filter((x) => x === 'request_open')).toHaveLength(1)
+  await button(dock(page), 'Open Routines').tap()
+  await expect.poll(() => launches).toEqual(['example.3'])
+  expect(desktop.calls).not.toContain('request_open')
+  expect(desktop.messages).toEqual([])
 })
 
 for (const theme of ['light', 'dark'])
@@ -173,11 +176,11 @@ test('02.3 an open menu stays attached to its trigger across rotation and scroll
   await desktop.open(page, '?theme=dark')
   const trigger = button(page.locator('.library'), 'Manage Notepad')
   await trigger.press('Enter')
-  await expect(menu(page, 'Ask Pana to open')).toBeFocused()
+  await expect(menu(page, 'Open')).toBeFocused()
   for (const [width, height] of [...probes, [320, 390]]) {
     await page.setViewportSize({ width, height })
     await expectMenuAt(trigger)
-    await expect(menu(page, 'Ask Pana to open')).toBeFocused()
+    await expect(menu(page, 'Open')).toBeFocused()
   }
   await page.evaluate(() => window.scrollBy(0, 45))
   await expectMenuAt(trigger)

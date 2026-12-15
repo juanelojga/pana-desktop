@@ -2,6 +2,8 @@
 
 **Current release** — Pana Desktop 0.2.0 · Development · [`cd0363d` verified on staging](#installed-revision).
 
+**Local follow-up** — [Direct launch](#direct-launch) is tested against a simulated SDK. Live one-click opening remains blocked on Pana platform support.
+
 **Verification** — [Specifications 00–08 in the installed trick](#installed-trick) · [Build and browser results](#development-checks) · [Follow-up verification](#follow-up-verification). Host-only criteria remain open.
 
 Update this summary and the relevant row at each transition. Follow the [decision rules](EXECUTION.md#human-decisions). Keep completed checkpoints and evidence references available across sessions. A dash means no record yet.
@@ -9,7 +11,7 @@ Update this summary and the relevant row at each transition. Follow the [decisio
 | ID | Assignment | Status | Approval reference | Latest checkpoint or review | Acceptance reference |
 | --- | --- | --- | --- | --- | --- |
 | 00 | [Host discovery](specs/00-host-discovery.md) | Trick boundary verified | [Dec 14](#decision-log) | [Discovery](#discovery) · [Trick](#installed-trick) | — |
-| 01 | [Launcher](specs/01-launcher.md) | Verified in trick · native gaps | [Dec 14](#decision-log) | [Review 01](#review-01) · [Follow-up](#follow-up-verification) | — |
+| 01 | [Launcher](specs/01-launcher.md) | Desktop verified locally · host blocked | [Dec 14–15](#decision-log) | [Review 01](#review-01) · [Follow-up](#follow-up-verification) · [Direct launch](#direct-launch) | — |
 | 02 | [Responsive launcher](specs/02-responsive-launcher.md) | Verified in trick | [Dec 14](#decision-log) | [Review 02](#review-02) · [Follow-up](#follow-up-verification) | — |
 | 03 | [Notification inbox](specs/03-notification-inbox.md) | Verified in trick · native gaps | [Dec 14](#decision-log) | [Review 03](#review-03) · [Follow-up](#follow-up-verification) | — |
 | 04 | [Priority banners](specs/04-priority-banners.md) | Verified in trick · native gaps | [Dec 14](#decision-log) | [Review 04](#review-04) | — |
@@ -25,6 +27,8 @@ Append one entry per human decision with date, spec ID, decision, scope or reque
 - 2026-12-14 (America/Guayaquil) · 00–08 · The user approved all nine specifications in this session. They requested implementation in order, tests, both themes at all viewports, fixes, self-review and progress updates without intermediate approval, followed by automatic merge and deployment to the testing environment. Stop if an external dependency prevents further work. No human acceptance has been recorded.
 - 2026-12-14 · 00 · The user directed the agent to use the Pana browser skill to locate the host. The only chat inputs were a session reset and one discovery inquiry. The remaining checks were UI observations. No request was sent to a team channel.
 - 2026-12-14 · 00–08 · The user identified the existing installed trick and confirmed the Desktop repository as the implementation target. Continue on the Development channel. The prior native discovery record remains below for reference.
+
+- 2026-12-15 · 01 · The user approved the direct launch plan with “Please implement the plan.” This includes the shared launch action in search, favorites and desk shortcuts, with an explicit chat fallback.
 
 ## Run history
 
@@ -279,3 +283,18 @@ The [browser test boundaries](#development-checks) are unchanged. The local revi
 2026-12-14 · 22:20 America/Guayaquil · [PR #8](https://github.com/juanelojga/pana-desktop/pull/8) merged into `release/next` at `252d66c`. The merged trick directory matches the tested package at `cd0363d`. After a fast-forward pull, `npm ci --no-audit --no-fund`, `npm run check:skills` and `npm test` passed again. Both builds, 15 backend tests and 68 Chromium tests completed with a clean working tree.
 
 Backstage reported **Up to date** for Pana Desktop on Development at `cd0363d`. The installed welcome screen and Desks loaded successfully. The checks covered all four [staging sizes](#deployment). Two runs started at 375×812 with notification preferences open. Each run activated Close and immediately widened the screen, once to 768×1024 and once to the default browser size. The sheet stayed closed both times and focus returned to the collapsed Inbox button. The checks left the desk list and preferences unchanged and sent no library or card requests to live chat.
+
+### Direct launch
+
+2026-12-15 · America/Guayaquil · 01 follow-up · Local branch `codex/direct-trick-launch` from clean Development `3f4c864`. Updated the Desktop session, launcher, dialog and spacing, packaged GUI, SDK fixture, launcher, responsive and desk tests, and integration notes. No changes to storage, handlers or the design snapshot.
+
+| Criterion | Result | Evidence |
+| --- | --- | --- |
+| 01.1 | Pass locally | Pin order and device isolation still pass. |
+| 01.2 | Host blocked | The [proposed call](ARCHITECTURE.md#opening-an-installed-trick) receives the exact ID once for a tile, menu, favorite, dock tap or desk shortcut. No chat or card request is made. On older hosts, cancel returns focus and only an explicit request sends a card. Native navigation and return need a live host build. |
+| 01.3 | Pass in Desktop | A selected search result opens by keyboard. Global shortcuts remain host-owned. |
+| 01.4 | Pass with simulated host | Denial, removal while the prompt is visible, retry, repeated activation and account switching are covered. Live grant checks remain with the platform. |
+
+**Checks.** Node 24.14.0 and Python 3.14.4. `npm ci` and `npm test` passed both builds, 15 backend tests and 71 Chromium tests. Eight focused launch scenarios passed on Chromium, Firefox and WebKit. WebKit needed the existing temporary Ubuntu runtime libraries. Synthetic Chromium captures are in `~/.local/share/pana-desktop/reviews/2026-12-15/direct-launch/01/` at 1440×900, 1024×768, 768×1024 and 375×812 in both themes, including `01-launch-options` for the dialog and sheet.
+
+**Blocked on platform integration.** Pana’s 09:15 staging reply found no supported cross-trick route. The platform SDK and launcher source were unavailable. Verify the agreed SDK contract, access checks, session, toolbar, split and expanded views, and return focus on staging once the platform exposes the capability. The local package has not been deployed.

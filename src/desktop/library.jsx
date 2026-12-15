@@ -28,7 +28,7 @@ export function appActions(m, id) {
     index = ids.indexOf(id)
   const app = m.app(id)
   const result = []
-  if (app) result.push({ label: 'Ask Pana to open', run: () => m.ask({ id }) })
+  if (app) result.push({ label: 'Open', run: () => m.launch(id) })
   if (index < 0 && app)
     result.push({
       label: 'Pin to favorites',
@@ -72,20 +72,45 @@ export function Launch({ m, id, compact = false, placement, actions }) {
       class={compact ? 'launch compact' : 'launch'}
       data-app={id}
       data-placement={placement}
-      aria-label={app ? 'Ask Pana to open ' + name : name}
+      aria-label={app ? 'Open ' + name : name}
       disabled={!app}
       aria-disabled={app ? m.busy : undefined}
       aria-current={app && m.pending?.id === id ? 'true' : undefined}
       {...contextProps(actions || appActions(m, id))}
-      onClick={() => {
-        if (!m.busy) m.ask({ id })
-      }}
+      onClick={() => m.launch(id)}
     >
       <Emblem app={app} />
       <span class="app-label" title={name}>
         {name}
       </span>
     </button>
+  )
+}
+
+export function LaunchOptions({ m }) {
+  const { id } = m.modal
+  const app = m.app(id)
+  if (!app)
+    return (
+      <Panel m={m} title="Trick unavailable">
+        This trick is no longer listed.
+      </Panel>
+    )
+  return (
+    <Panel m={m} title={'Open ' + app.name}>
+      <p>
+        This version of Pana can’t open tricks directly from Desktop. Choose {app.name} in
+        Pana’s app launcher or ask Pana for a card in chat.
+      </p>
+      <div class="actions wrap">
+        <Button variant="primary" disabled={m.busy} onClick={() => m.ask({ id, origin: m.opener })}>
+          Ask Pana in chat
+        </Button>
+        <Button variant="ghost" onClick={() => m.show(null)}>
+          Cancel
+        </Button>
+      </div>
+    </Panel>
   )
 }
 
@@ -313,7 +338,6 @@ export function Library({ m }) {
         </div>
       ) : (
         <>
-          <p class="quiet">Choose a trick to ask Pana for an opening card in chat.</p>
           <div class="filter library-filter">
             <Field
               type="search"

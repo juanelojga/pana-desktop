@@ -39,7 +39,7 @@ export function Trick({ id }) {
     if(!response.ok) throw Error('Request failed')
     return response.json()
   }
-  return {id, query:(n,d={})=>send('queries/'+n,d),
+  return {id, openTrick: window.testOpenTrick, query:(n,d={})=>send('queries/'+n,d),
     sendEvent:(n,d)=>send('events/'+n,d), notify:(msg,opts)=>send('notify',{msg,opts})}
 }`
 

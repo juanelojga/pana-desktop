@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { Menu, Button, Empty, Panel, Field, Selector, Group, Switch, Tool, Banner, Icon } from './ui'
-import { appActions, Launch, Emblem } from './library'
+import { appActions, Launch, LaunchOptions, Emblem } from './library'
 import { undo, placement } from './workspace'
 import valley from './valley.svg'
 import studio from './studio.svg'
@@ -371,6 +371,7 @@ function Conflict({ m, modal }) {
 export function DeskDialogs({ m }) {
   const modal = m.modal
   if (!modal) return null
+  if (modal.type === 'launch') return <LaunchOptions m={m} />
   if (modal.type === 'name') return <NameForm m={m} modal={modal} />
   if (modal.type === 'picker' && m.desk()) return <Picker m={m} desk={m.desk()} />
   if (modal.type === 'references' && m.desk())

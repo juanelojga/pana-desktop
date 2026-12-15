@@ -55,8 +55,8 @@ body {
 .favorites {
   min-width: 0;
 }
-.library > .quiet {
-  margin: var(--pana-space-1) 0 var(--pana-space-5);
+.library-filter {
+  margin-top: var(--pana-space-5);
 }
 .filter {
   max-width: 480px;
