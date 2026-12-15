@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 200" fill="none">
+  <defs>
+    <linearGradient id="case" x2=".25" y2="1">
+      <stop stop-color="#ffe5b2"/><stop offset="1" stop-color="#eeb878"/>
+    </linearGradient>
+    <linearGradient id="clay" x2="1" y2=".3">
+      <stop stop-color="#ffb078"/><stop offset=".65" stop-color="#ee7344"/><stop offset="1" stop-color="#bc492c"/>
+    </linearGradient>
+    <linearGradient id="glass" x2=".8" y2="1">
+      <stop stop-color="#374c61"/><stop offset="1" stop-color="#172636"/>
+    </linearGradient>
+    <linearGradient id="pot">
+      <stop stop-color="#c9dff6"/><stop offset="1" stop-color="#537ca6"/>
+    </linearGradient>
+    <pattern id="keys" width="10" height="6" patternUnits="userSpaceOnUse">
+      <rect width="8" height="4" rx="1" fill="#9a633e"/>
+    </pattern>
+    <path id="ray" d="M0-10V-23" stroke="#ff9157" stroke-width="7" stroke-linecap="round"/>
+    <path id="spark" d="M0-9Q1-1 7 0Q1 1 0 9Q-1 1-7 0Q-1-1 0-9" fill="#e9a43e"/>
+  </defs>
+  <ellipse cx="180" cy="170" rx="167" ry="15" fill="#966d4f" opacity=".14"/>
+  <use href="#spark" x="87" y="39"/>
+  <use href="#spark" x="277" y="68"/>
+  <use href="#spark" transform="translate(293 55) scale(.6)"/>
+
+  <!-- A plant on a stack of books -->
+  <path d="M61 119Q57 93 44 86M61 113Q59 94 75 82M60 112L56 77" stroke="#436849" stroke-width="3"/>
+  <path d="M54 99Q31 102 26 81Q49 80 54 99M58 89Q40 76 51 59Q65 71 58 89" fill="#649369"/>
+  <path d="M62 101Q62 76 84 75Q82 96 62 101" fill="#91b377"/>
+  <path d="M40 109H80L76 138H44Z" fill="url(#pot)"/>
+  <rect x="37" y="105" width="46" height="8" rx="3" fill="#88aad0"/>
+  <rect x="27" y="150" width="73" height="17" rx="5" fill="#355985"/>
+  <rect x="39" y="152" width="61" height="12" rx="3" fill="#fff0ce"/>
+  <path d="M45 158H99" stroke="#d3b78f"/>
+  <rect x="32" y="136" width="62" height="14" rx="4" fill="url(#clay)"/>
+  <path d="M41 143H65M79 143H85" stroke="#ffdaa4" stroke-width="3"/>
+
+  <!-- Desktop computer -->
+  <rect x="122" y="145" width="116" height="20" rx="4" fill="#916040"/>
+  <rect x="122" y="151" width="105" height="14" rx="3" fill="#ce935d"/>
+  <rect x="108" y="19" width="144" height="135" rx="15" fill="#b47143"/>
+  <rect x="108" y="19" width="131" height="135" rx="15" fill="url(#case)"/>
+  <rect x="119" y="30" width="109" height="95" rx="13" fill="#ab714a"/>
+  <rect x="120" y="33" width="108" height="93" rx="13" fill="url(#glass)"/>
+  <path d="M123 75V47Q123 36 135 36H190Z" fill="white" opacity=".06"/>
+  <g transform="translate(174 80)">
+    <use href="#ray"/><use href="#ray" transform="rotate(30)"/><use href="#ray" transform="rotate(60)"/>
+    <use href="#ray" transform="rotate(90)"/><use href="#ray" transform="rotate(120)"/><use href="#ray" transform="rotate(150)"/>
+    <use href="#ray" transform="rotate(180)"/><use href="#ray" transform="rotate(210)"/><use href="#ray" transform="rotate(240)"/>
+    <use href="#ray" transform="rotate(270)"/><use href="#ray" transform="rotate(300)"/><use href="#ray" transform="rotate(330)"/>
+  </g>
+  <circle cx="126" cy="139" r="3.5" fill="#64815b"/>
+  <path d="M189 139H222" stroke="#563d35" stroke-width="5" stroke-linecap="round"/>
+  <path d="M244 108V136M248 108V136" stroke="#81462f" stroke-width="2"/>
+  <path d="M116 163H230L242 178V184H104V178Z" fill="#b4794e"/>
+  <path d="M116 163H230L242 178H104Z" fill="#ffdb9d"/>
+  <path d="M120 166H226L234 176H112Z" fill="url(#keys)"/>
+
+  <!-- A cup of coffee -->
+  <path d="M302 133H312C332 133 329 159 303 156" stroke="#da6039" stroke-width="7"/>
+  <path d="M266 126H308V153Q308 167 294 167H280Q266 167 266 153Z" fill="url(#clay)"/>
+  <ellipse cx="287" cy="126" rx="21" ry="5" fill="#ffba80"/>
+  <ellipse cx="287" cy="127" rx="17" ry="3" fill="#673b2c"/>
+  <path d="M281 115C273 105 290 104 281 94M293 113C286 103 301 101 293 89" stroke="#ae9783" stroke-width="3" stroke-linecap="round"/>
+</svg>
