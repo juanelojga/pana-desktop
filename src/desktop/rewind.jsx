@@ -124,7 +124,10 @@ export function Review({ m, draft }) {
   const changed = !!m.comparison || observed !== revision(draft, desk)
   const duplicate = (i) => desk && i.app && placement(desk, i.ref)
   const duplicates = items.filter((i) => selected.includes(i.id) && duplicate(i)).length
-  const valid = name.trim() && selected.length > 0 && !desk?.archived
+  // A quick rejection may arrive before the second click of a double-click.
+  // Leave an unchanged save to Try again, which keeps the original operation.
+  const retrying = m.error && m.device.outbox?.draft === draft.id
+  const valid = name.trim() && selected.length > 0 && !desk?.archived && !retrying
   const saveLabel = changed ? 'Confirm changes' : desk ? 'Save changes' : 'Save desk'
   useLayoutEffect(() => {
     if (selected.length !== checked.length && !document.hidden) setChecked(selected)

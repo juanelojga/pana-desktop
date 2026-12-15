@@ -1,4 +1,4 @@
-import { test, expect, apps, button, menu, inspect, pin, capture } from './trick.js'
+import { test, expect, apps, button, menu, inspect, pin, capture, probes } from './trick.js'
 
 const title = (page, name) => page.getByRole('heading', { name, exact: true })
 const tab = (page, name) => button(page.getByRole('navigation', { name: 'Desktop views' }), name)
@@ -175,8 +175,13 @@ for (const theme of ['light', 'dark'])
     await button(page, 'Open Cuenca').click()
     await expect(title(page, 'Cuenca')).toBeVisible()
     await inspect(page, '05-home')
-    await button(page, 'Switch desk').click()
-    await capture(page, '05-switch')
+    for (const [width, height] of probes) {
+      await page.setViewportSize({ width, height })
+      await button(page, 'Switch desk').click()
+      await expect(menu(page, 'Studio')).toBeVisible()
+      await capture(page, '05-switch')
+      if (width !== 375) await page.keyboard.press('Escape')
+    }
     await menu(page, 'Studio').click()
     await inspect(page, '05-studio')
     await button(page, 'Switch desk').click()

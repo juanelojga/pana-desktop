@@ -149,6 +149,50 @@ export function Loading() {
   )
 }
 
+// PanaMenu places a fixed popover on open. The rail can become a dock
+// while it is already open, or move its trigger during a scroll.
+function followMenu(trigger, api) {
+  const layer = api.el
+  const list = layer.querySelector('[role="menu"]')
+  let cleanup = () => {}
+  function position() {
+    if (!api.isOpen()) return
+    const rect = trigger.getBoundingClientRect()
+    const edge = 8,
+      gap = 4
+    if (!rect.width || rect.bottom <= 0 || rect.top >= innerHeight) return api.close(false)
+    const below = innerHeight - rect.bottom - gap - edge
+    const above = rect.top - gap - edge
+    const flip = below < list.scrollHeight && above > below
+    list.style.maxHeight = Math.max(0, flip ? above : below) + 'px'
+    const x = Math.max(edge, Math.min(rect.left, innerWidth - layer.offsetWidth - edge))
+    layer.dataset.side = flip ? 'above' : 'below'
+    layer.style.left = x + 'px'
+    layer.style.top = (flip ? rect.top - gap - layer.offsetHeight : rect.bottom + gap) + 'px'
+  }
+  function toggle() {
+    cleanup()
+    if (!api.isOpen()) return
+    const observer = new ResizeObserver(position)
+    observer.observe(trigger)
+    observer.observe(document.body)
+    window.addEventListener('resize', position)
+    window.addEventListener('scroll', position, true)
+    position()
+    cleanup = () => {
+      observer.disconnect()
+      window.removeEventListener('resize', position)
+      window.removeEventListener('scroll', position, true)
+      list.style.maxHeight = ''
+    }
+  }
+  layer.addEventListener('toggle', toggle)
+  return () => {
+    layer.removeEventListener('toggle', toggle)
+    cleanup()
+  }
+}
+
 export function Menu({ label, items, icon = 'more-horizontal', children, ...attrs }) {
   const ref = useRef()
   const current = useRef()
@@ -165,7 +209,9 @@ export function Menu({ label, items, icon = 'more-horizontal', children, ...attr
       if (el.getAttribute('aria-expanded') === 'true') event.stopImmediatePropagation()
     })
     const tip = !children && PanaTooltip.attach(el, label)
+    const stopFollowing = followMenu(el, api)
     return () => {
+      stopFollowing()
       api.close(false)
       api.el.remove()
       if (tip) {

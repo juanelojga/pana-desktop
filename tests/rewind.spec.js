@@ -112,6 +112,7 @@ test('08.4 one save after double activation, network failure and lost acknowledg
   desktop.fail = 'edit_desks'
   await button(page, 'Save desk').dblclick()
   await expect(page.getByRole('alert')).toBeVisible()
+  await expect(button(page, 'Save desk')).toBeDisabled()
   expect(await desks(desktop)).toHaveLength(0)
   expect(desktop.calls.filter((c) => c === 'edit_desks')).toHaveLength(1)
   desktop.fail = null

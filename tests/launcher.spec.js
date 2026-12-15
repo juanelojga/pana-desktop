@@ -1,4 +1,4 @@
-import { test, expect, button, menu, apps, inspect, capture, pin } from './trick.js'
+import { test, expect, button, menu, apps, probes, inspect, capture, pin } from './trick.js'
 const favorites = (page) => page.getByRole('navigation', { name: 'Favorites' })
 
 test('01.1 pins are independent of the library, persistent and local', async ({
@@ -97,15 +97,19 @@ for (const theme of ['light', 'dark'])
     await page.setViewportSize({ width: 1440, height: 900 })
     await button(page, 'Edit').press('Enter')
     await button(page, 'Move Notepad up').focus()
-    await capture(page, '01-edit')
+    await inspect(page, '01-edit')
     await page.getByRole('searchbox').fill('White')
-    await button(page, 'Manage Whiteboard').press('Enter')
-    await capture(page, '01-search')
-    await page.keyboard.press('Escape')
+    for (const [width, height] of probes) {
+      await page.setViewportSize({ width, height })
+      await button(page, 'Manage Whiteboard').press('Enter')
+      await expect(menu(page, 'Pin to favorites')).toBeVisible()
+      await capture(page, '01-search')
+      await page.keyboard.press('Escape')
+    }
     desktop.fail = 'workspace'
     await desktop.refresh()
     await expect(button(page, 'Try again')).toBeVisible()
-    await capture(page, '01-offline')
+    await inspect(page, '01-offline')
     desktop.fail = null
     await button(page, 'Try again').click()
     await expect(button(page, 'Manage Whiteboard')).toBeVisible()

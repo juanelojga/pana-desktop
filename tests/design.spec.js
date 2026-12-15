@@ -24,8 +24,23 @@ test('the starter uses interactive Pana controls and keyboard search', async ({ 
 test('filtering, live previews, theme persistence, copy and documentation', async ({
   page,
   context,
+  browserName,
 }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  if (browserName === 'chromium') {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  } else {
+    // These engines cannot grant clipboard-read in Playwright. Observe what
+    // Copy writes without accessing the machine's clipboard.
+    await page.addInitScript(() => {
+      let value = ''
+      Object.defineProperty(navigator, 'clipboard', {
+        value: {
+          writeText: async (text) => { value = text },
+          readText: async () => value,
+        },
+      })
+    })
+  }
   await page.goto('/#components')
   const list = page.locator('main [data-filter]:visible')
   await expect(list).toHaveCount(56)

@@ -353,3 +353,17 @@ dialog.pana-dialog.wide {
     overflow-wrap: anywhere;
   }
 }
+.pana-menu-layer > .pana-menu {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+@media (max-width: 1099px) {
+  .shell > .favorites {
+    display: none;
+  }
+}
+@media (min-width: 1100px) {
+  .shell > .dock {
+    display: none;
+  }
+}
