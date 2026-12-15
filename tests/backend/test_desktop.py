@@ -79,6 +79,56 @@ class DesktopTest(unittest.TestCase):
             self.assertNotIn("library", self.call("workspace", fails=True))
             self.sync([], fails=True)
 
+    def test_shared_previews_require_fresh_owner_request_and_exact_share(self):
+        import sqlite3
+
+        row = {
+            "id": "one",
+            "sender": "Ana Vega",
+            "kind": "mention",
+            "channel": "design",
+            "text": "Private preview",
+            "sent": 100,
+            "unread": None,
+        }
+        args = dict(request="current", share="shared", status="ready")
+
+        def supply(*rows, fails=False, **change):
+            return self.call(
+                "supply_channels",
+                **(args | change),
+                items=json.dumps(rows),
+                fails=fails,
+            )
+
+        supply(row, fails=True)
+        self.call("request_channels", request="old")
+        self.call("request_channels", request="current")
+        supply(row, request="old", fails=True)
+        supply(row, share="", fails=True)
+        supply(row, row, fails=True)
+        for invalid in (dict(kind="general"), dict(unread=1), dict(text="a" * 141)):
+            supply(row | invalid, fails=True)
+        self.env["TRICK_CALLER_ROLE"] = "guest"
+        supply(row, fails=True)
+        self.call("request_channels", request="other", fails=True)
+        self.env["TRICK_CALLER_ROLE"] = "owner"
+        supply(row, dict(row, id="two", sent=200))
+        supply(row, fails=True)
+        data = self.call("workspace")
+        self.assertEqual(data["channels"]["items"][0]["id"], "two")
+        self.assertEqual(data["inbox"], [])
+        self.call("request_open", request="wrong", id="s:other", fails=True)
+        self.call("request_open", request="card", id="s:shared")
+        with sqlite3.connect(Path(self.env["TRICK_APP_SUPPORT"]) / "data.db") as db:
+            db.execute("UPDATE channel_preview SET expires = 0")
+        self.call("resolve_request", request="card", fails=True)
+        self.assertIsNone(self.call("workspace")["channels"])
+        self.call("request_channels", request="late")
+        self.sync([{"id": "com.adolfo.channels", "name": "Channels"}])
+        supply(row, request="late", share="", fails=True)
+        self.assertEqual(self.call("workspace")["channels"]["status"], "idle")
+
     def test_open_request_rechecks_the_library_and_deduplicates(self):
         self.sync()
         ask = {"request": "one", "id": "test.todo"}

@@ -53,6 +53,7 @@ declare const PanaTextInput: { attach(el: HTMLElement): void }
 declare const PanaTimeInput: { setup(el: HTMLElement): void }
 declare const PanaOverflowList: { attach(el: HTMLElement): void }
 declare const PanaTabs: { attach(el: HTMLElement): void }
+declare const PanaSegmented: { bind(el: HTMLElement): void }
 declare const PanaDrag: {
   attach<T extends string | number>(options: {
     root: HTMLElement

@@ -53,6 +53,7 @@ export class Session {
   private generation = 0
   private sessionId = 0
   private signedOut = false
+  private channelsBlocked = false
   private readonly lifetime = new AbortController()
   key = ''
   pages = new Map<string, Page>()
@@ -60,6 +61,7 @@ export class Session {
   toast: ReturnType<typeof PanaToast.show> | null = null
   media: AbortController | null = null
   expiry?: number
+  channelExpiry?: number
   due?: number
   audio?: AudioContext
 
@@ -85,6 +87,10 @@ export class Session {
       (event) => {
         if (event.source !== parent) return
         const { type, trick_id } = event.data || {}
+        if (type === 'mano-access-ended' && trick_id === 'com.adolfo.channels') {
+          void this.clearChannels()
+          return
+        }
         if (
           type === 'mano-logout' ||
           type === 'mano-auth-changed' ||
@@ -165,6 +171,7 @@ export class Session {
 
   clearAccess() {
     clearTimeout(this.expiry)
+    clearTimeout(this.channelExpiry)
     this.media?.abort()
     this.media = null
   }
@@ -179,6 +186,7 @@ export class Session {
 
   private reset() {
     this.generation++
+    this.channelsBlocked = false
     this.sessionId++
     this.clearAccess()
     this.pages.clear()
@@ -257,6 +265,16 @@ export class Session {
       this.device = this.readDevice()
     }
     const snapshot = syncReferences(this, data)
+    clearTimeout(this.channelExpiry)
+    const preview = snapshot.channels
+    if (document.hidden || this.channelsBlocked) snapshot.channels = null
+    else if (preview?.expires) {
+      this.channelExpiry = setTimeout(() => {
+        if (!this.data || this.data.channels !== preview) return
+        this.data = { ...this.data, channels: null }
+        void this.refresh()
+      }, Math.max(0, preview.expires - data.serverTime) * 1000)
+    }
     this.data = snapshot
     if (this.pending?.sync && data.synced !== this.pending.before) this.pending = null
     if (this.pending?.request) {
@@ -302,9 +320,12 @@ export class Session {
   // Only the host can switch tricks and establish the target's session.
   // Older SDKs have no openTrick. Never turn a launch into an implicit chat request.
   launch = (id: string) => {
-    if (this.busy || !this.data || !this.app(id)) return
+    if (this.busy || !this.data) return
     this.dismissToast()
     const offerCard = () => this.show({ type: 'launch', id })
+    // The installed-trick SDK cannot address a shared trick by share ID.
+    if (this.sharedChannels(id)) return offerCard()
+    if (!this.app(id)) return
     if (typeof this.sdk.openTrick !== 'function') return offerCard()
     this.perform(
       async (active) => {
@@ -315,7 +336,8 @@ export class Session {
           if (!error || typeof error !== 'object' || !('code' in error)) throw error
           if (error.code === 'unsupported') return offerCard()
           if (error.code === 'unavailable' || error.code === 'denied') {
-            await this.refresh()
+            if (id === 'com.adolfo.channels') await this.clearChannels()
+            else await this.refresh()
             if (active()) this.displayError('This trick is unavailable.')
             return
           }
@@ -440,5 +462,27 @@ export class Session {
 
   app(id: string | null) {
     return this.data?.library.find((item) => item.id === id)
+  }
+
+  sharedChannels(id: string) {
+    return id.startsWith('s:') && this.data?.channels?.target === id
+  }
+
+  private async clearChannels() {
+    if (!this.data) return
+    const session = this.sessionId
+    this.channelsBlocked = true
+    clearTimeout(this.channelExpiry)
+    this.data = { ...this.data, channels: null }
+    try {
+      await this.send('clear_channels', {})
+      if (session === this.sessionId) {
+        // Discard pre-clear reads, then restore the local launch target if still installed.
+        this.channelsBlocked = false
+        await this.refresh()
+      }
+    } catch {
+      // Keep previews hidden if the owner store could not be reached.
+    }
   }
 }

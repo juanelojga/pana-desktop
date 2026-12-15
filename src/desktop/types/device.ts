@@ -14,6 +14,7 @@ export interface Outbox {
   intent: Intent
 }
 export interface Device {
+  channels?: boolean
   pins?: string[]
   home?: boolean
   startOnHome?: boolean

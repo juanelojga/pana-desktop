@@ -4,6 +4,7 @@ import json
 import sys
 
 import alerts
+import channels
 import desks
 import references
 import rewind
@@ -72,9 +73,29 @@ def workspace(db):
         "drafts": rewind.snapshot(db, apps, refs["refs"]),
         "scope": account(db),
         "library": apps,
+        "channels": channels.snapshot(db, apps),
         "requests": requests(db),
         "synced": db.execute("SELECT synced FROM account").fetchone()[0],
     }
+
+
+@trick.handler("request_channels")
+@register("events", "request")
+def request_channels(db, request):
+    return channels.request(db, request)
+
+
+@trick.handler("supply_channels")
+@register("events", "request", "status", "share", "items")
+def supply_channels(db, request, status, share, items):
+    return channels.supply(db, request, status, share, items)
+
+
+@trick.handler("clear_channels")
+@register("events")
+def clear_channels(db):
+    db.execute("DELETE FROM channel_preview")
+    return {}
 
 
 @trick.handler("request_rewind")
@@ -141,6 +162,7 @@ def update_library(db, items):
     before = library(db)
     result = replace_library(db, items)
     alerts.library_changes(db, before)
+    channels.prune(db, library(db))
     references.prune(db)
     return result
 
@@ -164,6 +186,8 @@ def mark_read(db, ids):
 
 
 def card_target(db, key):
+    if key.startswith("s:"):
+        return channels.card_target(db, key)
     if key.startswith("d:"):
         desk = desks.get(db, key[2:])
         if desk["archived"]:
@@ -216,7 +240,12 @@ def card_result(db, request, status):
                         AND created >= unixepoch() - 600 RETURNING target""",
         (status, request),
     ).fetchone()
-    if row and row["target"].startswith("d:"):
+    if row and row["target"].startswith("s:"):
+        if status == "unavailable":
+            db.execute("DELETE FROM channel_preview WHERE target = ?", (row["target"],))
+        elif status == "ready":
+            channels.card_target(db, row["target"])
+    elif row and row["target"].startswith("d:"):
         if status == "ready":
             card_target(db, row["target"])
     elif row and row["target"].startswith("n:"):

@@ -10,6 +10,14 @@ Choose **Home** to see your favorites and the local time and date. The Contour L
 
 **Configuration** opens **All tricks**, where you can search, refresh and pin installed tricks. Switch to **Favorites** to reorder or remove shortcuts on Home.
 
+### Channels on Home
+
+If Channels is shared with you, choose **Home → Add Channels widget → Ask Pana to refresh**. A local installation of `com.adolfo.channels` appears automatically after library sync. The × removes the widget from this device. Adding it again restores the preview if it is still current.
+
+Each refresh asks Pana in chat for a read-only snapshot. **All** shows the three latest direct messages, mentions and replies Pana can identify as addressed to you. **Unread** shows up to three verified unread previews. Its count describes those previews only. Message-level unread status and direct messages depend on what Channels makes available. No background chat requests or read receipts are sent.
+
+Desktop expires previews after ten minutes and removes expired rows from its private database on the next workspace read. It does not put messages in browser storage. **View all messages** uses the existing launcher for local installations. For shared Channels, use Pana’s launcher or select **Ask Pana in chat** for a card to the verified share.
+
 Selecting a trick in All tricks, search, favorites or a desk sends no chat message. Direct opening depends on [Pana launcher support](docs/implementation/ARCHITECTURE.md#opening-an-installed-trick). On current staging, use Pana’s own launcher to open the trick directly, or choose **Ask Pana in chat** in the Desktop prompt to request a card.
 
 For an optional staging test in Chrome or Edge, see the [sidebar extension experiment](experiments/sidebar-launch/). It ships separately from Desktop. Run `npm run test:sidebar` for its offline Chromium checks.
@@ -41,7 +49,7 @@ With Python 3.12 or later, run `npm run dev:trick` and open the local URL printe
 
 Run `npm run check` to check Desktop types and Svelte templates. Both `npm run build:trick` and `npm test` run this check before packaging. Vite compiles the Svelte and TypeScript sources into JavaScript automatically. Backstage serves the resulting HTML, CSS, JavaScript and assets directly.
 
-Each server session starts with 12 sample tricks and a temporary SQLite database. The real Python handlers save changes across page reloads. Restarting the server resets the workspace. The mock SDK cannot launch installed tricks or send messages to Pana.
+Each server session starts with 13 sample tricks and a temporary SQLite database. Open Home to try Channels with fictional messages. The real Python handlers save changes across page reloads. Restarting the server resets the workspace. The mock SDK cannot launch installed tricks or send messages to Pana.
 
 ### Explore components
 
