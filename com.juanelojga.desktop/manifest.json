@@ -5,6 +5,25 @@
   "icon": "hugeicons:grid-view",
   "entrypoint": "gui/index.html",
   "events": {
+    "request_channels": {
+      "schema": {
+        "request": "string"
+      },
+      "handler": "scripts/run.sh"
+    },
+    "supply_channels": {
+      "schema": {
+        "request": "string",
+        "status": "string",
+        "share": "string",
+        "items": "string"
+      },
+      "handler": "scripts/run.sh"
+    },
+    "clear_channels": {
+      "schema": {},
+      "handler": "scripts/run.sh"
+    },
     "request_rewind": {
       "schema": {
         "request": "string"

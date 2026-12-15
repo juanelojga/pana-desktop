@@ -11,6 +11,8 @@ type Queries = {
   alert_target: [{ id: string }, { source?: string }]
 }
 export interface Events {
+  request_channels: [{ request: string }, { status: 'pending' }]
+  clear_channels: [Record<string, never>, unknown]
   request_open: [{ request: string; id: string }, { status: CardStatus }]
   request_rewind: [{ request: string }, { status: string }]
   discard_draft: [{ draft: string }, unknown]

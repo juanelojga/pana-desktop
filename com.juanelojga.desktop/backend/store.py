@@ -59,6 +59,13 @@ trick = Trick(
         created INTEGER NOT NULL DEFAULT (unixepoch())
     );
     """,
+        """
+    CREATE TABLE channel_preview (
+        singleton INTEGER PRIMARY KEY CHECK (singleton = 1),
+        request TEXT NOT NULL, status TEXT NOT NULL, target TEXT NOT NULL,
+        items TEXT NOT NULL, expires INTEGER NOT NULL
+    );
+    """,
     ]
 )
 

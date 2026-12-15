@@ -8,7 +8,7 @@ export function installReferences(m: Session, signal: AbortSignal) {
     'visibilitychange',
     () => {
       if (!document.hidden || !m.data) return
-      m.data = { ...m.data, refs: [] }
+      m.data = { ...m.data, refs: [], channels: null }
       m.clearAccess()
     },
     { signal },

@@ -27,9 +27,25 @@ export interface Alert {
   resolved?: boolean
 }
 export type CardStatus = 'ready' | 'pending' | 'unavailable' | 'failed'
+export interface ChannelMessage {
+  id: string
+  sender: string
+  kind: 'dm' | 'mention' | 'reply'
+  channel: string
+  text: string
+  sent: number
+  unread: boolean | null
+}
+export interface ChannelPreview {
+  target: string
+  status: CardStatus | 'idle'
+  items: ChannelMessage[]
+  expires?: number
+}
 export interface Workspace {
   scope: string
   library: Trick[]
+  channels: ChannelPreview | null
   desks: Desk[]
   drafts: Draft[]
   inbox: Alert[]

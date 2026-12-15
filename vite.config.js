@@ -40,6 +40,10 @@ function panaDesign(ids) {
 
 function desktopTrick() {
   const { css, js } = assets([
+    'avatar',
+    'list',
+    'segmentedcontrol',
+    'statusdot',
     'iconbutton',
     'tooltip',
     'skeleton',
