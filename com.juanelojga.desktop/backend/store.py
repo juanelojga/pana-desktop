@@ -16,6 +16,19 @@ trick = Trick([
         created INTEGER NOT NULL DEFAULT (unixepoch())
     );
     """,
+    """
+    ALTER TABLE account ADD COLUMN edition INTEGER NOT NULL DEFAULT 0;
+    CREATE TABLE rules (
+        source TEXT NOT NULL, category TEXT NOT NULL, mode TEXT NOT NULL,
+        PRIMARY KEY (source, category)
+    );
+    CREATE TABLE activity (
+        id INTEGER PRIMARY KEY, source TEXT NOT NULL, event TEXT NOT NULL, category TEXT NOT NULL,
+        mode TEXT NOT NULL, target TEXT, reply INTEGER NOT NULL DEFAULT 0,
+        revoked INTEGER NOT NULL DEFAULT 0, read INTEGER NOT NULL DEFAULT 0,
+        created INTEGER NOT NULL DEFAULT (unixepoch()), UNIQUE(source, event)
+    );
+    """,
 ])
 
 
@@ -67,7 +80,7 @@ def replace_library(db, items):
         icon = str(item.get("icon", "")).removeprefix("hugeicons:")
         entries.append({"id": key, "name": label(item.get("name")),
                         "icon": icon if re.fullmatch(r"[a-z0-9-]{1,64}", icon) else "grid-view"})
-    db.execute("UPDATE account SET library = ?, synced = unixepoch()", (json.dumps(entries),))
+    db.execute("UPDATE account SET library = ?, synced = max(unixepoch(), coalesce(synced, 0) + 1)", (json.dumps(entries),))
     db.execute("""UPDATE requests SET status = 'unavailable'
                   WHERE target NOT IN (SELECT json_extract(value, '$.id') FROM json_each(?))
                   AND status = 'pending'""", (json.dumps(entries),))

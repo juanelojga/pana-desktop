@@ -77,3 +77,60 @@ class DesktopTest(unittest.TestCase):
         self.call("resolve_request", request="two", fails=True)
         self.call("request_open", request="three", id="test.todo", fails=True)
         self.assertEqual(self.call("workspace")["requests"]["two"], "unavailable")
+
+    def rule(self, source="desktop", category="library", mode="priority", **kw):
+        return self.call("set_rule", source=source, category=category, mode=mode, **kw)
+
+    def test_real_library_events_are_opt_in_and_scoped_by_source(self):
+        self.sync()
+        self.assertEqual(self.call("workspace")["inbox"], [])
+        self.rule()
+        self.rule("app:test.todo", "listing", "inbox")
+        self.rule("app:test.notes", "listing", "priority")
+        self.rule("app:test.uninstalled", "listing", fails=True)
+        self.rule("app:test.todo", "completed", fails=True)
+        self.rule(mode="push", fails=True)
+        changed = [dict(a, name=a["name"] + " Updated") for a in APPS]
+        self.sync(changed)
+        self.sync(changed)
+        inbox = self.call("workspace")["inbox"]
+        self.assertEqual(len(inbox), 3)
+        self.assertEqual([i["priority"] for i in inbox], [True, True, False])
+        self.assertEqual(len({i["id"] for i in inbox}), 3)
+        self.assertFalse(any(i["read"] for i in inbox))
+        self.rule(mode="off")
+        self.sync(changed[::-1])
+        self.rule()
+        self.sync(changed[::-1])
+        self.assertEqual(self.call("workspace")["inbox"], inbox)
+        self.sync(APPS)
+        self.call("mark_read", ids=json.dumps([i["id"] for i in inbox]))
+        self.call("mark_read", ids=json.dumps([i["id"] for i in inbox]))
+        arrived = self.call("workspace")["inbox"]
+        self.assertEqual(sum(not i["read"] for i in arrived), 3)
+        self.assertEqual(len(arrived), 6)
+        self.assertTrue(all(i["read"] for i in arrived if i["id"] in {j["id"] for j in inbox}))
+
+    def test_card_status_deduplication_and_revocation(self):
+        self.sync()
+        self.rule("app:test.todo", "cards")
+        self.call("card_result", request="absent", status="ready")
+        self.assertEqual(self.call("workspace")["inbox"], [])
+        self.call("request_open", request="abc", id="test.todo")
+        for _ in range(2):
+            self.call("card_result", request="abc", status="ready")
+        item, = self.call("workspace")["inbox"]
+        self.assertTrue(item["reply"])
+        self.assertEqual(self.call("alert_target", id=str(item["id"]))["source"], "app:test.todo")
+        self.assertFalse(self.call("workspace")["inbox"][0]["read"])
+        self.sync([])
+        self.call("alert_target", id=str(item["id"]), fails=True)
+        stale, = self.call("workspace")["inbox"]
+        self.assertEqual(stale["source"], None)
+        self.assertFalse(stale["read"])
+        self.sync()
+        self.assertEqual(self.call("workspace")["rules"], [])
+        self.assertIsNone(self.call("workspace")["inbox"][0]["source"])
+        self.env["TRICK_CALLER_ROLE"] = "guest"
+        self.rule(fails=True)
+        self.call("mark_read", ids="[1]", fails=True)

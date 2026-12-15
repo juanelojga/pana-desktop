@@ -4,7 +4,12 @@ export function session(sdk, paint) {
   let generation = 0
   let signedOut = false
   const narrow = matchMedia('(max-width:1099px)')
+  const wide = matchMedia('(min-width:1240px)')
+  const phone = matchMedia('(max-width:480px)')
   const state = {
+    side: null,
+    wide: wide.matches,
+    phone: phone.matches,
     compact: narrow.matches,
     sdk,
     data: null,
@@ -26,7 +31,7 @@ export function session(sdk, paint) {
     state.data = null
     state.device = {}
     state.busy = false
-    state.pending = state.modal = state.error = null
+    state.pending = state.modal = state.error = state.side = state.sideSource = state.opener = null
     state.query = ''
     state.editing = false
     state.view = 'library'
@@ -98,7 +103,7 @@ export function session(sdk, paint) {
     state.error = null
     paint()
     try {
-      await work()
+      await work(() => scope === state.data?.scope)
     } catch (error) {
       if (scope === state.data?.scope)
         displayError(error.userMessage || 'Could not connect to Pana. Try again.', retry)
@@ -152,6 +157,8 @@ export function session(sdk, paint) {
     )
   }
 
+  wide.addEventListener('change', () => state.update({ wide: wide.matches }))
+  phone.addEventListener('change', () => state.update({ phone: phone.matches }))
   narrow.addEventListener('change', () => {
     state.update({ compact: narrow.matches })
   })
@@ -191,6 +198,27 @@ export function session(sdk, paint) {
     update(change) {
       Object.assign(state, change)
       paint()
+    },
+    openSide(side, sideSource = null) {
+      if (side && !state.side) state.opener = document.activeElement
+      const opener = state.opener
+      state.update({ side, sideSource, modal: null, error: null })
+      if (side)
+        requestAnimationFrame(() => {
+          const el = document.querySelector('.inbox-panel,dialog[open] .panel-content')
+          if (el) {
+            el.parentElement.scrollTop = 0
+            el.scrollTop = 0
+            el.focus?.({ preventScroll: true })
+          }
+        })
+      else if (opener?.isConnected) opener.focus({ preventScroll: true })
+    },
+    saveEvent(name, payload) {
+      return perform(async (active) => {
+        await send(name, payload)
+        if (active()) await refresh()
+      })
     },
     show(modal) {
       if (modal && !state.modal) state.opener = document.activeElement

@@ -52,6 +52,10 @@ function desktopTrick() {
     'bottomsheet',
     'alertdialog',
     'overflowlist',
+    'group',
+    'selector',
+    'switch',
+    'badge',
   ])
   return {
     base: './',

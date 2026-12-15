@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'preact/hooks'
+import { useLayoutEffect, useRef, useId } from 'preact/hooks'
 import extras from '../icons.json'
 
 export function Icon({ name, size = 'sm' }) {
@@ -340,5 +340,81 @@ export function Panel({ m, title, children, form = false, onDismiss, wide = fals
       </div>
       <div class="pana-dialog__content">{content}</div>
     </dialog>
+  )
+}
+
+export function Group({ label, children, helper }) {
+  const id = useId()
+  return (
+    <section class="pana-group" aria-labelledby={id}>
+      <h3 class="pana-group__label" id={id}>
+        {label}
+      </h3>
+      <div class="pana-group__card">{children}</div>
+      {helper && <p class="pana-group__helper">{helper}</p>}
+    </section>
+  )
+}
+
+export function Switch({ label, checked, onChange, disabled = false }) {
+  return (
+    <label class="pana-group__row">
+      <span>{label}</span>
+      <input
+        type="checkbox"
+        role="switch"
+        class="pana-switch"
+        checked={!!checked}
+        disabled={disabled}
+        onChange={(e) => {
+          const next = e.currentTarget.checked
+          e.currentTarget.checked = !!checked
+          onChange(next)
+        }}
+      />
+    </label>
+  )
+}
+
+export function Selector({ label, options, value, onChange, disabled }) {
+  const id = useId()
+  const ref = useRef()
+  const current = useRef()
+  current.current = { onChange, value }
+  const prepared = JSON.stringify(options)
+  useLayoutEffect(() => {
+    const el = ref.current
+    const api = PanaSelector.attach(el, options, value, (next) => {
+      api.setValue(current.current.value)
+      current.current.onChange(next)
+    })
+    el.closest('dialog')?.appendChild(api.el)
+    return () => {
+      api.close(false)
+      api.el.remove()
+    }
+  }, [prepared])
+  useLayoutEffect(() => {
+    ref.current._panaSelector.setValue(value)
+  }, [value, prepared])
+  return (
+    <div class="pana-group__row choice">
+      <label for={id}>{label}</label>
+      <div class="pana-selector">
+        <button
+          key={prepared}
+          ref={ref}
+          id={id}
+          class="pana-selector__value"
+          type="button"
+          role="combobox"
+          aria-label={label}
+          aria-disabled={disabled ? 'true' : 'false'}
+        >
+          <span />
+        </button>
+        <Icon name="arrow-down-01" />
+      </div>
+    </div>
   )
 }

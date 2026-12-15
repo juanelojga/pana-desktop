@@ -1,8 +1,8 @@
 # Desks progress
 
-**Current assignment** — 03 · Notification inbox. [Scope and evidence](#installed-trick).
+**Current assignment** — 04 · Priority banners. [Scope and evidence](#installed-trick).
 
-**Next action** — Implement opt-in inbox rules for real Desktop events.
+**Next action** — Exercise private delivery, permission denial and snooze against controlled time.
 
 Update this summary and the relevant row at each transition. Follow the [decision rules](EXECUTION.md#human-decisions). Keep completed checkpoints and evidence references available across sessions. A dash means no record yet.
 
@@ -11,8 +11,8 @@ Update this summary and the relevant row at each transition. Follow the [decisio
 | 00 | [Host discovery](specs/00-host-discovery.md) | Trick boundary verified | [Dec 14](#decision-log) | [Discovery](#discovery) · [Trick](#installed-trick) | — |
 | 01 | [Launcher](specs/01-launcher.md) | Verified in trick · native gaps | [Dec 14](#decision-log) | [Review 01](#review-01) | — |
 | 02 | [Responsive launcher](specs/02-responsive-launcher.md) | Verified in trick | [Dec 14](#decision-log) | [Review 02](#review-02) | — |
-| 03 | [Notification inbox](specs/03-notification-inbox.md) | In progress | [Dec 14](#decision-log) | — | — |
-| 04 | [Priority banners](specs/04-priority-banners.md) | Approved | [Dec 14](#decision-log) | — | — |
+| 03 | [Notification inbox](specs/03-notification-inbox.md) | Verified in trick · native gaps | [Dec 14](#decision-log) | [Review 03](#review-03) | — |
+| 04 | [Priority banners](specs/04-priority-banners.md) | In progress | [Dec 14](#decision-log) | — | — |
 | 05 | [Desks home](specs/05-desks-home.md) | Approved | [Dec 14](#decision-log) | — | — |
 | 06 | [Notes and documents](specs/06-notes-and-documents.md) | Approved | [Dec 14](#decision-log) | — | — |
 | 07 | [Desk organization](specs/07-desk-organization.md) | Approved | [Dec 14](#decision-log) | — | — |
@@ -116,3 +116,19 @@ The verification boundary is the packaged GUI, manifest, SDK calls, actual handl
 `npm test` passed both builds, 2 Python tests and 17 Playwright tests, including Explorer. See `~/.local/share/pana-desktop/reviews/2026-12-14/02/` for `suite.log`, `changes.patch` and `02-{state}-{width}x{height}-{theme}.png`. Reviewed light and dark in Chromium at 1440×900, 1024×768, 768×1024 and 375×812 using synthetic data and the actual package behind an emulated SDK. No physical-device or native host suite.
 
 **Self-review.** Fixed lost keyboard focus when a reorder replaced the overflow button. The dock reserves bottom clearance within the trick. The composer remains in Pana. Reviewed navigation with mouse, keyboard, emulated touch and pointer cancellation. No host changes.
+
+### Review 03
+
+2026-12-14 · Opt-in rules and inbox · Development from `edac708` in `codex/desktop-desks`. Approved in the [decision log](#decision-log). Changed src/desktop, com.juanelojga.desktop including the activity migration, tests and Vite config.
+
+| ID | Result | Observation and evidence |
+| --- | --- | --- |
+| 03.1 | Pass in trick | Only actual library and listing changes or completed card requests publish. New rules start Off. Preferences, pin and local count work independently. See `03-preferences` and `03-source`. |
+| 03.2 | Pass | The same library revision across two listings is distinct by source. One card request yields one record on replay. Group order, muted replay and count passed in `test_desktop.py` and `inbox.spec.js`. |
+| 03.3 | Pass in trick | Checked links reveal only the confirmed library entry. Server denial invalidates the item. Failed lookups leave unread state intact. No direct task action or unverified reminder option appears. |
+| 03.4 | Pass | Only successful local navigation, explicit read or the observed ID set change state. Delayed arrivals survived a lost write response and retry. See `03-inbox`. |
+| 03.5 | Pass | Two browser contexts converge on account rules and reads while hiding the count independently. Retried a lost rule response. Guests are denied. |
+
+`npm test` passed both builds, 4 Python tests and 22 Playwright tests, including Explorer. See `~/.local/share/pana-desktop/reviews/2026-12-14/03/` for `suite.log`, `changes.patch` and `03-{state}-{width}x{height}-{theme}.png`. Reviewed light and dark in Chromium at 1440×900, 1024×768, 768×1024 and 375×812 using synthetic data and the actual package behind an emulated SDK. No physical-device or native host suite.
+
+**Self-review.** Reviewed both themes for empty, populated, preferences and unavailable third-party categories. Corrected destination selection for duplicate display names. The participating service is Desktop itself. Host reminders, chat and push remain independent. Task deadlines and completion events require a structured producer in the other trick.

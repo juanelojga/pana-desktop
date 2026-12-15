@@ -2,6 +2,8 @@
 import json
 import sys
 
+import alerts
+
 from pana_trick import Fail
 from store import trick, account, require_owner, library, replace_library, identifier, target_for, requests
 
@@ -39,13 +41,31 @@ def overview(db):
 
 @register("queries")
 def workspace(db):
-    return {"scope": account(db), "library": library(db), "requests": requests(db),
+    return {**alerts.snapshot(db), "scope": account(db), "library": library(db), "requests": requests(db),
             "synced": db.execute("SELECT synced FROM account").fetchone()[0]}
 
 
 @register("events", "items")
 def sync_library(db, items):
-    return replace_library(db, items)
+    before = library(db)
+    result = replace_library(db, items)
+    alerts.library_changes(db, before)
+    return result
+
+
+@register("events", "source", "category", "mode")
+def set_rule(db, source, category, mode):
+    return alerts.set_rule(db, source, category, mode)
+
+
+@register("queries", "id")
+def alert_target(db, id):
+    return alerts.destination(db, id)
+
+
+@register("events", "ids")
+def mark_read(db, ids):
+    return alerts.mark_read(db, ids)
 
 
 @register("events", "request", "id")
@@ -73,8 +93,14 @@ def resolve_request(db, request):
 def card_result(db, request, status):
     if status not in ("ready", "failed", "unavailable"):
         raise Fail("Unknown response.")
-    db.execute("UPDATE requests SET status = ? WHERE id = ? AND status = 'pending'",
-               (status, request))
+    row = db.execute("""UPDATE requests SET status = ? WHERE id = ? AND status = 'pending'
+                        AND created >= unixepoch() - 600 RETURNING target""",
+                     (status, request)).fetchone()
+    if row and status == "unavailable":
+        sync_library(db, json.dumps([app for app in library(db) if app["id"] != row["target"]]))
+    elif row:
+        alerts.publish(db, "app:" + row["target"], "cards", "request:" + request,
+                       target=status, reply=status == "ready")
     return {"status": requests(db).get(request, "unavailable")}
 
 

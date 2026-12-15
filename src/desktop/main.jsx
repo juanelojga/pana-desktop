@@ -4,6 +4,7 @@ import { session } from './session'
 import { Loading, Problem, Button, Banner } from './ui'
 import { Library, Favorites } from './library'
 import './style.css'
+import { InboxButton, Side } from './inbox'
 
 function Pending({ m }) {
   const p = m.pending
@@ -62,13 +63,17 @@ function Desktop({ m }) {
       <Loading />
     )
   return (
-    <div class="shell">
+    <div class={m.wide && m.side ? 'shell with-panel' : 'shell'}>
       <Favorites m={m} />
       <main class="workspace">
-        {!m.modal && <Problem m={m} />}
+        <div class="desktop-tools">
+          <InboxButton m={m} />
+        </div>
+        {!m.modal && !m.side && <Problem m={m} />}
         <Pending m={m} />
         <Library m={m} />
       </main>
+      <Side m={m} />
     </div>
   )
 }

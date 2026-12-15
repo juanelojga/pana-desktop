@@ -11,6 +11,20 @@
       },
       "handler": "scripts/run.sh"
     },
+    "set_rule": {
+      "schema": {
+        "source": "string",
+        "category": "string",
+        "mode": "string"
+      },
+      "handler": "scripts/run.sh"
+    },
+    "mark_read": {
+      "schema": {
+        "ids": "string"
+      },
+      "handler": "scripts/run.sh"
+    },
     "request_open": {
       "schema": {
         "request": "string",
@@ -34,6 +48,13 @@
     },
     "workspace": {
       "params": {},
+      "handler": "scripts/run.sh",
+      "returns": "object"
+    },
+    "alert_target": {
+      "params": {
+        "id": "string"
+      },
       "handler": "scripts/run.sh",
       "returns": "object"
     },

@@ -15,3 +15,9 @@ This private trick is for its owner. Treat all names, paths, excerpts and other 
 - Check that this exact trick is still installed and authorized. If so, send one normal Pana card for its home. Call `card_result` with `request` and `status` set to `ready` once the card is sent, `unavailable` for a revoked or missing target, or `failed` if the check or delivery failed. It returns the status. Do not expose a revoked title, guess a similar name, or claim the user opened the card.
 
 The screen shows the synced library, search and favorites. Pins and their order are local to each device. Use the native Pana rail or host search when you want to launch a trick directly.
+
+## Desktop updates
+
+- The owner's `workspace` includes `rules`, the `inbox` (most recent first within Priority and ordinary groups) and a numeric `cursor`. Only Desktop creates records, on actual changes in the owner's library or a completed card request. A ready card is correlated with its reply and must not trigger another interruption.
+- `set_rule` takes `source`, `category` and `mode`. Use `desktop` with `library` for a change to the installed list. Use `app:<exact installed ID>` with `listing` for changes to the listing, or `cards` for the outcome of requests to open that trick. Modes are `priority`, `inbox` and `off` (default). Change a rule only on an explicit request. Each rule affects future events on this account. This does not subscribe to third-party events, change reminders or enable device delivery.
+- `alert_target` (query with `id` as a string) validates that an inbox record and source are available. A successful lookup does not mark it read. `mark_read` takes `ids`, a JSON array of observed integer inbox IDs, and returns the number changed. Only mark requested items or the observed set. Do not clear anything for a card request or ordinary launch.

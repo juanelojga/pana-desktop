@@ -49,6 +49,7 @@ export function appActions(m, id) {
     if (index > 0) result.push({ label: 'Move up', run: () => move(m, id, index - 1) })
     if (index < ids.length - 1) result.push({ label: 'Move down', run: () => move(m, id, index + 1) })
   }
+  if (app) result.push({ label: 'Notification settings', run: () => m.openSide('source', id) })
   return result
 }
 
@@ -67,6 +68,7 @@ export function Launch({ m, id, compact = false }) {
     <button
       type="button"
       class={compact ? 'launch compact' : 'launch'}
+      data-app={id}
       aria-label={app ? 'Ask Pana to open ' + name : name}
       disabled={!app}
       aria-disabled={app ? m.busy : undefined}

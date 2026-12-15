@@ -73,6 +73,7 @@ export const test = base.extend({
       calls: [],
       fail: null,
       drop: null,
+      rule: (source, category, mode) => call('set_rule', { source, category, mode }),
       sync: (items = apps) => call('sync_library', { items: JSON.stringify(items) }),
       async seedDevice(target, preferences) {
         const { scope } = await call('workspace')
