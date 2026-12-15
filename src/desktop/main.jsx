@@ -68,14 +68,14 @@ function Desktop({ m }) {
   const home = m.view === 'home'
   return (
     <div class={'shell' + (m.wide && m.side ? ' with-panel' : '') + (home ? ' home' : '')}>
+      <header class="desktop-tools">
+        <Views m={m} />
+        <div class="inbox-action">
+          <InboxButton m={m} />
+        </div>
+      </header>
       <Favorites m={m} />
       <main class="workspace">
-        <div class="desktop-tools">
-          <Views m={m} />
-          <div class="inbox-action">
-            <InboxButton m={m} />
-          </div>
-        </div>
         {!m.modal && !m.side && <Problem m={m} />}
         <Pending m={m} />
         {m.notice && (

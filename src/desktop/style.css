@@ -7,7 +7,26 @@ body {
   --gutter: var(--pana-space-6);
   display: grid;
   grid-template-columns: 204px minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
   min-height: 100dvh;
+  isolation: isolate;
+}
+.desktop-tools {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--pana-space-1);
+  padding: var(--gutter) var(--gutter) 0;
+}
+.with-panel .desktop-tools {
+  grid-column-end: -2;
+}
+.inbox-action {
+  padding: var(--pana-space-1);
+  border: var(--pana-border-width) solid transparent;
+  border-radius: var(--pana-radius-container);
 }
 .workspace,
 .loading {
@@ -61,8 +80,9 @@ body {
   align-items: center;
 }
 .favorites {
-  padding: var(--gutter) var(--pana-space-3);
-  border-right: var(--pana-border-width) solid var(--pana-color-border);
+  padding: var(--pana-space-3);
+  border-start-end-radius: var(--pana-radius-container);
+  margin-top: var(--gutter);
   background: var(--pana-color-background-card-muted);
 }
 .favorites h2 {

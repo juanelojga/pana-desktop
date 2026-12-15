@@ -123,6 +123,11 @@ export const test = base.extend({
 export { expect }
 export const button = (page, name) => page.getByRole('button', { name, exact: true })
 export const menu = (page, name) => page.getByRole('menuitem', { name, exact: true })
+export async function manageDesks(page) {
+  await button(page.getByRole('navigation', { name: 'Desktop views' }), 'All tricks').click()
+  await button(page, 'Edit').click()
+  await button(page, 'Manage desks').click()
+}
 export const pin = async (page, name) => {
   await button(page, 'Manage ' + name).click()
   await menu(page, 'Pin to favorites').click()

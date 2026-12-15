@@ -1,35 +1,41 @@
-.shell.home {
+.shell {
   --glass: color-mix(in srgb, var(--pana-color-background-surface) 80%, transparent);
   --glint: light-dark(var(--pana-color-on-info), var(--pana-color-text-primary));
   --shade: light-dark(var(--pana-color-text-primary), var(--pana-color-background-body));
+}
+.shell.home {
   grid-template-columns: minmax(0, 1fr);
-  background: var(--shade);
-  isolation: isolate;
 }
 .shell.home.with-panel {
   grid-template-columns: minmax(0, 1fr) 356px;
 }
-.home::before {
+.shell::before {
   content: '';
+  opacity: 0;
+  pointer-events: none;
   position: fixed;
   inset: 0;
   z-index: -1;
-  --dim: light-dark(transparent, color-mix(in srgb, var(--pana-color-backdrop) 72%, transparent));
+  --dim: light-dark(transparent, color-mix(in srgb, var(--pana-color-backdrop) 32%, transparent));
   background:
     linear-gradient(to bottom, color-mix(in srgb, var(--shade) 38%, transparent), transparent 47%),
     linear-gradient(var(--dim), var(--dim)),
-    url('./cotopaxi.webp') 32% center / cover;
+    url('./contour-lines.webp') var(--scene-x, 28%) center / cover var(--shade);
+}
+@media (max-aspect-ratio: 2/3) {
+  .shell {
+    --scene-x: 23%;
+  }
+}
+.shell.home::before {
+  opacity: 1;
 }
 .home .workspace {
   max-width: none;
-  min-height: 100dvh;
+  padding-top: var(--pana-space-4);
   padding-bottom: max(var(--gutter), 6dvh, env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
-}
-.home .desktop-tools {
-  margin: 0;
-  align-items: center;
 }
 .home .inbox-action,
 .home-tray {
@@ -38,9 +44,6 @@
   box-shadow: var(--pana-shadow-low);
   backdrop-filter: blur(var(--pana-space-5)) saturate(1.25);
   border-radius: var(--pana-radius-container);
-}
-.home .inbox-action {
-  padding: var(--pana-space-1);
 }
 .home-scene {
   flex: 1;
@@ -113,6 +116,9 @@
   box-shadow: var(--pana-shadow-low);
 }
 @media (prefers-reduced-motion: no-preference) {
+  .shell::before {
+    transition: opacity var(--pana-motion-duration-fast) var(--pana-motion-ease);
+  }
   .home-pins .trick-mark {
     transition: transform var(--pana-motion-duration-fast) var(--pana-motion-ease);
   }

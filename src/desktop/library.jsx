@@ -373,6 +373,11 @@ export function Library({ m }) {
           </div>
         )}
       </div>
+      {(m.editing || !list.length) && (
+        <Button variant="ghost" onClick={() => m.visit('list')}>
+          Manage desks
+        </Button>
+      )}
       {!list.length ? (
         <div class="onboard">
           <Empty

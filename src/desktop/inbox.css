@@ -1,14 +1,9 @@
-.desktop-tools {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  gap: var(--pana-space-2);
-}
 .shell.with-panel {
   grid-template-columns: 204px minmax(0, 1fr) 356px;
 }
 .inbox-panel {
+  grid-column: -2 / -1;
+  grid-row: 1 / 3;
   position: sticky;
   top: 0;
   height: 100dvh;
