@@ -1,9 +1,9 @@
 import json
 import os
-from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+from pathlib import Path
 
 PACKAGE = Path(__file__).resolve().parents[2] / "com.juanelojga.desktop"
 APPS = [
@@ -16,12 +16,19 @@ class DesktopTest(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.env = {"HOME": tmp.name, "PATH": os.environ["PATH"], "TRICK_ID": PACKAGE.name,
-                    "TRICK_APP_SUPPORT": tmp.name + "/store", "TRICK_CALLER_ROLE": "owner"}
+        self.env = {
+            "HOME": tmp.name,
+            "PATH": os.environ["PATH"],
+            "TRICK_ID": PACKAGE.name,
+            "TRICK_APP_SUPPORT": tmp.name + "/store",
+            "TRICK_CALLER_ROLE": "owner",
+        }
         self.install()
 
     def install(self):
-        subprocess.run(["./install.sh"], cwd=PACKAGE, env=self.env, check=True, timeout=10)
+        subprocess.run(
+            ["./install.sh"], cwd=PACKAGE, env=self.env, check=True, timeout=10
+        )
         self.manifest = json.loads((PACKAGE / "manifest.json").read_text())
 
     def call(self, name, /, *, fails=False, **fields):
@@ -35,11 +42,20 @@ class DesktopTest(unittest.TestCase):
             spec = self.manifest["events"][name]
             self.assertEqual(set(spec["schema"]), set(fields))
             env["TRICK_EVENT"] = name
-            env.update({"TRICK_PAYLOAD_" + k.upper(): json.dumps(v) for k, v in fields.items()})
+            env.update(
+                {"TRICK_PAYLOAD_" + k.upper(): json.dumps(v) for k, v in fields.items()}
+            )
         script = PACKAGE / spec["handler"]
         self.assertTrue(os.access(script, os.X_OK))
-        run = subprocess.run(["bash", str(script)], cwd=PACKAGE, env=env, check=True,
-                             capture_output=True, text=True, timeout=10)
+        run = subprocess.run(
+            ["bash", str(script)],
+            cwd=PACKAGE,
+            env=env,
+            check=True,
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
         self.assertEqual(run.stderr, "")
         result = json.loads(run.stdout)
         self.assertEqual(result["ok"], not fails, result)
@@ -111,7 +127,9 @@ class DesktopTest(unittest.TestCase):
         arrived = self.call("workspace")["inbox"]
         self.assertEqual(sum(not i["read"] for i in arrived), 3)
         self.assertEqual(len(arrived), 6)
-        self.assertTrue(all(i["read"] for i in arrived if i["id"] in {j["id"] for j in inbox}))
+        self.assertTrue(
+            all(i["read"] for i in arrived if i["id"] in {j["id"] for j in inbox})
+        )
 
     def test_card_status_deduplication_and_revocation(self):
         self.sync()
@@ -121,13 +139,15 @@ class DesktopTest(unittest.TestCase):
         self.call("request_open", request="abc", id="test.todo")
         for _ in range(2):
             self.call("card_result", request="abc", status="ready")
-        item, = self.call("workspace")["inbox"]
+        (item,) = self.call("workspace")["inbox"]
         self.assertTrue(item["reply"])
-        self.assertEqual(self.call("alert_target", id=str(item["id"]))["source"], "app:test.todo")
+        self.assertEqual(
+            self.call("alert_target", id=str(item["id"]))["source"], "app:test.todo"
+        )
         self.assertFalse(self.call("workspace")["inbox"][0]["read"])
         self.sync([])
         self.call("alert_target", id=str(item["id"]), fails=True)
-        stale, = self.call("workspace")["inbox"]
+        (stale,) = self.call("workspace")["inbox"]
         self.assertEqual(stale["source"], None)
         self.assertFalse(stale["read"])
         self.sync()
@@ -139,24 +159,36 @@ class DesktopTest(unittest.TestCase):
 
     def edit(self, kind, *, operation=None, fails=False, **data):
         import uuid
-        return self.call("edit_desks", operation=operation or uuid.uuid4().hex,
-                         change=json.dumps({"kind": kind, **data}), fails=fails)
+
+        return self.call(
+            "edit_desks",
+            operation=operation or uuid.uuid4().hex,
+            change=json.dumps({"kind": kind, **data}),
+            fails=fails,
+        )
 
     def test_create_rename_and_recover_without_duplicating(self):
         self.edit("create", name=" ", fails=True)
         result = self.edit("create", operation="create1", name="Cuenca")
-        self.assertEqual(result, self.edit("create", operation="create1", name="Cuenca"))
+        self.assertEqual(
+            result, self.edit("create", operation="create1", name="Cuenca")
+        )
         self.assertEqual(result, self.call("receipt", operation="create1"))
         self.assertFalse(self.call("receipt", operation="missing")["found"])
         self.edit("create", operation="create1", name="Studio", fails=True)
         self.edit("create", name=" cuenca  ", fails=True)
-        desk, = self.call("workspace")["desks"]
+        (desk,) = self.call("workspace")["desks"]
         self.assertEqual(desk["id"], result["desk"])
-        self.edit("rename", desk=desk["id"], rev=desk["rev"], name="Viaje", cover="studio")
+        self.edit(
+            "rename", desk=desk["id"], rev=desk["rev"], name="Viaje", cover="studio"
+        )
         conflict = self.edit("rename", desk=desk["id"], rev=desk["rev"], name="Stale")
         self.assertTrue(conflict["conflict"])
-        final, = self.call("workspace")["desks"]
-        self.assertEqual((final["id"], final["name"], final["cover"]), (desk["id"], "Viaje", "studio"))
+        (final,) = self.call("workspace")["desks"]
+        self.assertEqual(
+            (final["id"], final["name"], final["cover"]),
+            (desk["id"], "Viaje", "studio"),
+        )
         self.assertEqual(final["rev"], desk["rev"] + 1)
         self.env["TRICK_CALLER_ROLE"] = "guest"
         self.edit("create", name="Forbidden", fails=True)
@@ -190,11 +222,22 @@ class DesktopTest(unittest.TestCase):
     def test_exact_references_expiry_and_no_credentials(self):
         self.sync()
         note = {"kind": "note", "owner": "test.notes", "path": "Travel/Itinerary.md"}
-        file = {"kind": "file", "file": "unique-booking.pdf", "name": "Hotel booking.pdf",
-                "date": "2026-12-01"}
-        for invalid in [{"kind": "view"}, dict(note, path="../no"), dict(note, owner="test.todo"),
-                        dict(file, file="https://invalid/abc"), dict(file, file="x?ticket=secret"),
-                        dict(file, file="x%2f.."), dict(file, date="yesterday"), dict(file, token="secret")]:
+        file = {
+            "kind": "file",
+            "file": "unique-booking.pdf",
+            "name": "Hotel booking.pdf",
+            "date": "2026-12-01",
+        }
+        for invalid in [
+            {"kind": "view"},
+            dict(note, path="../no"),
+            dict(note, owner="test.todo"),
+            dict(file, file="https://invalid/abc"),
+            dict(file, file="x?ticket=secret"),
+            dict(file, file="x%2f.."),
+            dict(file, date="yesterday"),
+            dict(file, token="secret"),
+        ]:
             self.supply(note, invalid, fails=True)
         self.assertEqual(self.call("workspace")["refs"], [])
         note_id, file_id = self.supply(note, file)["refs"]
@@ -225,12 +268,18 @@ class DesktopTest(unittest.TestCase):
 
     def test_snapshots_are_explicit_short_lived_and_relink_keeps_placement(self):
         import sqlite3
+
         self.sync()
-        note = {"kind": "note", "owner": "test.notes", "path": "Lists/Plan", "excerpt": "Example snapshot"}
+        note = {
+            "kind": "note",
+            "owner": "test.notes",
+            "path": "Lists/Plan",
+            "excerpt": "Example snapshot",
+        }
         for extra in ({}, {"approved": True}, {"approved": True, "sensitive": True}):
             self.supply({**note, **extra})
             self.assertNotIn("snapshot", json.dumps(self.call("workspace")))
-        ref, = self.supply(dict(note, approved=True, sensitive=False))["refs"]
+        (ref,) = self.supply(dict(note, approved=True, sensitive=False))["refs"]
         self.assertIn("Example snapshot", json.dumps(self.call("workspace")))
         desk = self.edit("create", name="My trip")["desk"]
         placement = self.edit("add", desk=desk, rev=1, ref=ref)["focus"]
@@ -238,13 +287,20 @@ class DesktopTest(unittest.TestCase):
             db.execute("UPDATE refs SET expires = 0")
         self.assertNotIn("Example snapshot", json.dumps(self.call("workspace")))
         self.call("request_open", request="stale", id=ref, fails=True)
-        moved, = self.supply({"kind":"note","owner":"test.notes","path":"New/Plan"})["refs"]
+        (moved,) = self.supply(
+            {"kind": "note", "owner": "test.notes", "path": "New/Plan"}
+        )["refs"]
         self.assertNotEqual(moved, ref)
-        self.edit("relink", desk=desk, rev=2, item=placement, ref="n:missing", fails=True)
+        self.edit(
+            "relink", desk=desk, rev=2, item=placement, ref="n:missing", fails=True
+        )
         before = self.call("workspace")["desks"][0]["items"][0]
         self.assertEqual(before["ref"], ref)
         self.edit("relink", desk=desk, rev=2, item=placement, ref=moved)
-        self.assertEqual(self.call("workspace")["desks"][0]["items"], [{"id": placement, "ref": moved}])
+        self.assertEqual(
+            self.call("workspace")["desks"][0]["items"],
+            [{"id": placement, "ref": moved}],
+        )
         self.sync([APPS[0]])
         self.assertEqual(self.call("workspace")["refs"], [])
 
@@ -255,14 +311,20 @@ class DesktopTest(unittest.TestCase):
         item = self.call("workspace")["desks"][0]["items"][0]["id"]
         args = {"desk": a, "rev": 1, "item": item, "to": b, "toRev": 1}
         self.assertTrue(self.edit("move", **dict(args, toRev=2))["conflict"])
-        self.assertEqual([len(d["items"]) for d in self.call("workspace")["desks"]], [1, 0])
+        self.assertEqual(
+            [len(d["items"]) for d in self.call("workspace")["desks"]], [1, 0]
+        )
         copy = self.edit("copy", **args)
         self.assertNotEqual(copy["focus"], item)
         self.assertTrue(self.edit("move", **dict(args, toRev=2))["duplicate"])
-        self.assertEqual([len(d["items"]) for d in self.call("workspace")["desks"]], [1, 1])
+        self.assertEqual(
+            [len(d["items"]) for d in self.call("workspace")["desks"]], [1, 1]
+        )
         self.edit("undo", original=copy["operation"])
         moved = self.edit("move", **dict(args, toRev=3))
-        self.assertEqual([len(d["items"]) for d in self.call("workspace")["desks"]], [0, 1])
+        self.assertEqual(
+            [len(d["items"]) for d in self.call("workspace")["desks"]], [0, 1]
+        )
         self.edit("add", desk=b, rev=4, ref="t:test.notes")
         self.edit("rename", desk=a, rev=2, name="Renamed")
         self.edit("undo", original=moved["operation"])
@@ -271,35 +333,56 @@ class DesktopTest(unittest.TestCase):
         self.assertEqual(first["items"], [{"id": item, "ref": "t:test.todo"}])
         self.assertEqual([i["ref"] for i in second["items"]], ["t:test.notes"])
         self.edit("undo", original=moved["operation"], fails=True)
-        moved = self.edit("move", desk=a, rev=first["rev"], item=item, to=b, toRev=second["rev"])
-        self.edit("add", desk=a, rev=first["rev"]+1, ref="t:test.todo")
+        moved = self.edit(
+            "move", desk=a, rev=first["rev"], item=item, to=b, toRev=second["rev"]
+        )
+        self.edit("add", desk=a, rev=first["rev"] + 1, ref="t:test.todo")
         self.assertTrue(self.edit("undo", original=moved["operation"])["conflict"])
-        self.assertEqual([len(d["items"]) for d in self.call("workspace")["desks"]], [1, 2])
+        self.assertEqual(
+            [len(d["items"]) for d in self.call("workspace")["desks"]], [1, 2]
+        )
 
     def test_one_level_mixed_stacks_archive_and_guarded_restore(self):
         self.sync()
-        n, f = self.supply({"kind":"note", "owner":"test.notes", "path":"Travel/Plan"},
-                           {"kind":"file","file":"a.pdf","date":"2026-10-30"})["refs"]
+        n, f = self.supply(
+            {"kind": "note", "owner": "test.notes", "path": "Travel/Plan"},
+            {"kind": "file", "file": "a.pdf", "date": "2026-10-30"},
+        )["refs"]
         desk = self.edit("create", name="Travel")["desk"]
-        ids = [self.edit("add", desk=desk, rev=i+1, ref=ref)["focus"]
-               for i, ref in enumerate([n, f, "t:test.todo", "t:test.notes"])]
-        self.edit("group", desk=desk, rev=5, name="Bad", items=[ids[0], ids[0]], fails=True)
-        stack = self.edit("group", desk=desk, rev=5, name="Trip", items=ids[2::-1])["focus"]
-        self.edit("group", desk=desk, rev=6, name="Bad", items=[stack, ids[3]], fails=True)
+        ids = [
+            self.edit("add", desk=desk, rev=i + 1, ref=ref)["focus"]
+            for i, ref in enumerate([n, f, "t:test.todo", "t:test.notes"])
+        ]
+        self.edit(
+            "group", desk=desk, rev=5, name="Bad", items=[ids[0], ids[0]], fails=True
+        )
+        stack = self.edit("group", desk=desk, rev=5, name="Trip", items=ids[2::-1])[
+            "focus"
+        ]
+        self.edit(
+            "group", desk=desk, rev=6, name="Bad", items=[stack, ids[3]], fails=True
+        )
         self.assertTrue(self.edit("add", desk=desk, rev=6, ref=n)["duplicate"])
-        self.assertEqual(self.call("media_target", desk=desk, item=ids[1], ref=f)["file"], "a.pdf")
+        self.assertEqual(
+            self.call("media_target", desk=desk, item=ids[1], ref=f)["file"], "a.pdf"
+        )
         self.edit("finish", desk=desk, rev=6, fails=True)
         self.edit("finish", desk=desk, rev=6, confirmed=True)
         self.call("media_target", desk=desk, item=ids[1], ref=f, fails=True)
-        self.assertTrue(self.edit("add", desk=desk, rev=7, ref="t:test.todo")["conflict"])
-        self.supply({"ref":n,"available":False})
+        self.assertTrue(
+            self.edit("add", desk=desk, rev=7, ref="t:test.todo")["conflict"]
+        )
+        self.supply({"ref": n, "available": False})
         self.edit("restore", desk=desk, rev=7)
         restored = self.call("workspace")
         self.assertNotIn("Travel/Plan", json.dumps(restored))
         self.assertEqual(restored["library"], APPS)
         self.assertEqual(restored["desks"][0]["items"][0]["name"], "Trip")
         self.edit("ungroup", desk=desk, rev=8, item=stack)
-        self.assertEqual([i["id"] for i in self.call("workspace")["desks"][0]["items"]], ids[2::-1]+[ids[3]])
+        self.assertEqual(
+            [i["id"] for i in self.call("workspace")["desks"][0]["items"]],
+            ids[2::-1] + [ids[3]],
+        )
 
     def draft(self, *items, request="source", name="Cuenca"):
         initial = self.call("request_rewind", request=request)
@@ -308,19 +391,30 @@ class DesktopTest(unittest.TestCase):
         ready = self.call("propose_desk", **proposal)
         self.assertEqual(ready, self.call("propose_desk", **proposal))
         self.assertEqual(initial["draft"], ready["draft"])
-        return next(d for d in self.call("workspace")["drafts"] if d["id"] == ready["draft"])
+        return next(
+            d for d in self.call("workspace")["drafts"] if d["id"] == ready["draft"]
+        )
 
     @staticmethod
     def review(draft):
-        return dict(draft=draft["id"], version=draft["version"], name=draft["name"],
-                    selected=[c["id"] for c in draft["choices"] if c.get("ref")])
+        return dict(
+            draft=draft["id"],
+            version=draft["version"],
+            name=draft["name"],
+            selected=[c["id"] for c in draft["choices"] if c.get("ref")],
+        )
 
     def test_rewind_requires_an_owner_request_and_discard_ends_access(self):
         args = dict(request="source", items="[]", name="Cuenca")
         self.call("propose_desk", **args, fails=True)
         self.call("request_rewind", request="other")
-        self.call("propose_desk", request="other", name="Cuenca",
-                  items='["An excerpt from chat"]', fails=True)
+        self.call(
+            "propose_desk",
+            request="other",
+            name="Cuenca",
+            items='["An excerpt from chat"]',
+            fails=True,
+        )
         self.call("fail_rewind", request="other")
         self.assertEqual(self.call("workspace")["drafts"][0]["status"], "failed")
         draft = self.draft()
@@ -342,15 +436,21 @@ class DesktopTest(unittest.TestCase):
         self.sync()
         note, upload = self.supply(
             {"kind": "note", "owner": "test.notes", "path": "My trip/Plan.md"},
-            {"kind": "file", "file": "booking.pdf", "date": "2026-12-11"})["refs"]
+            {"kind": "file", "file": "booking.pdf", "date": "2026-12-11"},
+        )["refs"]
         draft = self.draft("t:test.todo", note, upload, "t:absent", "t:test.todo", None)
         self.assertEqual(len(draft["choices"]), 5)
         self.assertNotIn("absent", json.dumps(draft))
         self.assertNotIn("My trip", json.dumps(draft))
         data = self.review(draft)
         self.assertEqual(len(data["selected"]), 3)
-        for field in [dict(name=" "), dict(draft="other-account"), dict(selected=["injected"]),
-                      dict(selected=[draft["choices"][-1]["id"]]), dict(selected=[])]:
+        for field in [
+            dict(name=" "),
+            dict(draft="other-account"),
+            dict(selected=["injected"]),
+            dict(selected=[draft["choices"][-1]["id"]]),
+            dict(selected=[]),
+        ]:
             self.edit("rewind", fails=True, **{**data, **field})
         self.supply({"ref": note, "available": False})
         self.assertTrue(self.edit("rewind", **data)["conflict"])
@@ -365,7 +465,7 @@ class DesktopTest(unittest.TestCase):
         self.assertEqual(after["drafts"], [])
         for key in ("library", "refs", "rules", "inbox", "requests"):
             self.assertEqual(before[key], after[key])
-        desk, = after["desks"]
+        (desk,) = after["desks"]
         self.assertEqual([x["ref"] for x in desk["items"]], [upload])
         self.edit("undo", original="save")
         self.assertTrue(self.call("workspace")["desks"][0]["archived"])
@@ -381,11 +481,15 @@ class DesktopTest(unittest.TestCase):
         self.assertTrue(self.edit("rewind", **data)["conflict"])
         data["rev"] = 2
         self.edit("rewind", **data, operation="approve")
-        desk, = self.call("workspace")["desks"]
-        self.assertEqual([x["ref"] for x in desk["items"]], ["t:test.todo", "t:test.notes"])
+        (desk,) = self.call("workspace")["desks"]
+        self.assertEqual(
+            [x["ref"] for x in desk["items"]], ["t:test.todo", "t:test.notes"]
+        )
         self.assertEqual(desk["items"][0]["id"], target["focus"])
         self.call("request_open", request="card", id="d:" + desk["id"])
-        self.assertEqual(self.call("resolve_request", request="card")["target"]["desk"], desk["id"])
+        self.assertEqual(
+            self.call("resolve_request", request="card")["target"]["desk"], desk["id"]
+        )
         self.edit("undo", original="approve")
         self.assertEqual(len(self.call("workspace")["desks"][0]["items"]), 1)
         archived = self.edit("finish", desk=desk["id"], rev=4, confirmed=True)
@@ -394,13 +498,16 @@ class DesktopTest(unittest.TestCase):
         self.call("request_open", request="again", id="d:" + desk["id"], fails=True)
 
     def test_rewind_atomic_failure_concurrent_receipt_and_expiration(self):
-        from concurrent.futures import ThreadPoolExecutor
         import sqlite3
+        from concurrent.futures import ThreadPoolExecutor
+
         self.sync()
         draft = self.draft("t:test.todo", "t:test.notes")
         desk_id = self.edit("create", name=draft["name"])["desk"]
         desktop = self.call("workspace")["desks"][0]
-        desktop["items"] = [{"id": str(i), "ref": f"t:previous.{i}"} for i in range(499)]
+        desktop["items"] = [
+            {"id": str(i), "ref": f"t:previous.{i}"} for i in range(499)
+        ]
         database = Path(self.env["TRICK_APP_SUPPORT"]) / "data.db"
         with sqlite3.connect(database) as db:
             db.execute("UPDATE desks SET body = ?", (json.dumps(desktop),))
@@ -410,7 +517,11 @@ class DesktopTest(unittest.TestCase):
         self.assertEqual(self.call("workspace")["desks"], [desktop])
         data["selected"] = data["selected"][:1]
         with ThreadPoolExecutor(max_workers=3) as pool:
-            results = list(pool.map(lambda _: self.edit("rewind", operation="save", **data), range(3)))
+            results = list(
+                pool.map(
+                    lambda _: self.edit("rewind", operation="save", **data), range(3)
+                )
+            )
         self.assertEqual(results, [results[0]] * 3)
         self.assertEqual(len(self.call("workspace")["desks"][0]["items"]), 500)
         newer = self.draft("t:test.todo", request="another", name="Other")
@@ -421,17 +532,30 @@ class DesktopTest(unittest.TestCase):
 
     def test_packaged_manifest_matches_handlers_and_skill(self):
         import re
-        runtime = subprocess.run(["python3", "-B", "backend/app.py", "--manifest"],
-                                 cwd=PACKAGE, env=self.env, check=True, capture_output=True, timeout=10)
+
+        runtime = subprocess.run(
+            ["python3", "-B", "backend/app.py", "--manifest"],
+            cwd=PACKAGE,
+            env=self.env,
+            check=True,
+            capture_output=True,
+            timeout=10,
+        )
         self.assertEqual(self.manifest, json.loads(runtime.stdout))
         self.assertEqual(self.manifest["id"], PACKAGE.name)
         self.assertTrue((PACKAGE / self.manifest["entrypoint"]).is_file())
         skill = (PACKAGE / "SKILL.md").read_text()
         self.assertIn("name: " + PACKAGE.name + "\n", skill)
-        registered = re.findall(r'@trick\.handler\("(\w+)"\)', (PACKAGE / "backend/app.py").read_text())
-        self.assertCountEqual(registered, [*self.manifest["queries"], *self.manifest["events"]])
+        registered = re.findall(
+            r'@trick\.handler\("(\w+)"\)', (PACKAGE / "backend/app.py").read_text()
+        )
+        self.assertCountEqual(
+            registered, [*self.manifest["queries"], *self.manifest["events"]]
+        )
         for section, kind in [("queries", "Query"), ("events", "Event")]:
-            self.assertEqual(set(re.findall(kind + r" `(\w+)`", skill)), set(self.manifest[section]))
+            self.assertEqual(
+                set(re.findall(kind + r" `(\w+)`", skill)), set(self.manifest[section])
+            )
             for definition in self.manifest[section].values():
                 self.assertTrue(os.access(PACKAGE / definition["handler"], os.X_OK))
         for hook in ["install.sh", "uninstall.sh"]:

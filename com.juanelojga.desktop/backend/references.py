@@ -1,8 +1,9 @@
 """Short-lived owner confirmations. No URLs, tickets, file bodies or inferred destinations."""
-from datetime import date
-from hashlib import sha256
+
 import json
 import re
+from datetime import date
+from hashlib import sha256
 from uuid import uuid4
 
 from pana_trick import Fail
@@ -16,19 +17,30 @@ def now(db):
 
 
 def invalidate(db, ref, revision=None):
-    row = db.execute("""UPDATE refs SET title = NULL, locator = NULL, uploaded = NULL, excerpt = NULL,
+    row = db.execute(
+        """UPDATE refs SET title = NULL, locator = NULL, uploaded = NULL, excerpt = NULL,
                         expires = 0, revision = revision + 1
                         WHERE id = ? AND locator IS NOT NULL AND (? IS NULL OR revision = ?)""",
-                     (ref, revision, revision))
+        (ref, revision, revision),
+    )
     if row.rowcount:
-        db.execute("UPDATE requests SET status = 'unavailable' WHERE target = ? AND status = 'pending'", (ref,))
+        db.execute(
+            "UPDATE requests SET status = 'unavailable' WHERE target = ? AND status = 'pending'",
+            (ref,),
+        )
     return {"changed": row.rowcount}
 
 
 def prune(db):
-    owners = {item["id"] for item in library(db) if item["name"].casefold() == "notepad"}
-    for row in db.execute("SELECT id, owner, kind, expires FROM refs WHERE locator IS NOT NULL").fetchall():
-        if row["expires"] <= now(db) or (row["kind"] == "note" and row["owner"] not in owners):
+    owners = {
+        item["id"] for item in library(db) if item["name"].casefold() == "notepad"
+    }
+    for row in db.execute(
+        "SELECT id, owner, kind, expires FROM refs WHERE locator IS NOT NULL"
+    ).fetchall():
+        if row["expires"] <= now(db) or (
+            row["kind"] == "note" and row["owner"] not in owners
+        ):
             invalidate(db, row["id"])
 
 
@@ -41,7 +53,9 @@ def note_owner(db, key):
 
 def clean(value, length=200):
     text = label(value, length)
-    if text != value or any(c in text for c in ("?", "#", "\\", "%", "://", "ticket=", "token=")):
+    if text != value or any(
+        c in text for c in ("?", "#", "\\", "%", "://", "ticket=", "token=")
+    ):
         raise Fail("Use the exact reference, without a link or credentials.")
     return text
 
@@ -56,14 +70,25 @@ def supply_one(db, data):
         return data["ref"]
     kind = data.get("kind")
     uploaded = excerpt = None
-    if kind == "note" and set(data) <= {"kind", "owner", "path", "approved", "sensitive", "excerpt"}:
+    if kind == "note" and set(data) <= {
+        "kind",
+        "owner",
+        "path",
+        "approved",
+        "sensitive",
+        "excerpt",
+    }:
         owner = note_owner(db, data.get("owner"))
         locator = clean(data.get("path"), 512)
         parts = locator.removeprefix("/").split("/")
         if any(part in ("", ".", "..") for part in parts) or ":" in locator:
             raise Fail("Check the exact Notepad path.")
         title = parts[-1].removesuffix(".md") or parts[-1]
-        if data.get("sensitive") is False and data.get("approved") is True and data.get("excerpt"):
+        if (
+            data.get("sensitive") is False
+            and data.get("approved") is True
+            and data.get("excerpt")
+        ):
             excerpt = clean(data["excerpt"], 140)
     elif kind == "file" and set(data) <= {"kind", "file", "name", "date"}:
         owner = "media"
@@ -79,14 +104,28 @@ def supply_one(db, data):
             raise Fail("Supply the original upload date.") from None
     else:
         raise Fail("Check the reference type and fields.")
-    fingerprint = sha256(json.dumps([kind, owner, locator, uploaded]).encode()).hexdigest()
+    fingerprint = sha256(
+        json.dumps([kind, owner, locator, uploaded]).encode()
+    ).hexdigest()
     key = kind[0] + ":" + uuid4().hex
-    row = db.execute("""INSERT INTO refs VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
+    row = db.execute(
+        """INSERT INTO refs VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
                         ON CONFLICT(fingerprint) DO UPDATE SET title = excluded.title,
                             locator = excluded.locator, uploaded = excluded.uploaded,
                             excerpt = excluded.excerpt, expires = excluded.expires,
                             revision = refs.revision + 1 RETURNING id""",
-                     (key, fingerprint, kind, owner, locator, title, uploaded, excerpt, now(db) + MAX_AGE))
+        (
+            key,
+            fingerprint,
+            kind,
+            owner,
+            locator,
+            title,
+            uploaded,
+            excerpt,
+            now(db) + MAX_AGE,
+        ),
+    )
     return row.fetchone()[0]
 
 
@@ -99,7 +138,9 @@ def supply(db, items):
 def snapshot(db):
     prune(db)
     records = []
-    for row in db.execute("SELECT * FROM refs WHERE locator IS NOT NULL ORDER BY rowid DESC"):
+    for row in db.execute(
+        "SELECT * FROM refs WHERE locator IS NOT NULL ORDER BY rowid DESC"
+    ):
         ref = {key: row[key] for key in ("id", "kind", "title", "revision", "expires")}
         if row["kind"] == "note":
             ref.update(path=row["locator"], owner=row["owner"])
@@ -108,13 +149,18 @@ def snapshot(db):
         else:
             ref["date"] = row["uploaded"]
         records.append(ref)
-    return {"refs": records, "serverTime": now(db),
-            "refSync": db.execute("SELECT ref_sync FROM account").fetchone()[0]}
+    return {
+        "refs": records,
+        "serverTime": now(db),
+        "refSync": db.execute("SELECT ref_sync FROM account").fetchone()[0],
+    }
 
 
 def resolve(db, key):
-    row = db.execute("SELECT * FROM refs WHERE id = ? AND expires > unixepoch() AND locator IS NOT NULL",
-                     (key,)).fetchone()
+    row = db.execute(
+        "SELECT * FROM refs WHERE id = ? AND expires > unixepoch() AND locator IS NOT NULL",
+        (key,),
+    ).fetchone()
     if not row:
         raise Fail("This reference needs a new access check.")
     if row["kind"] == "note":
@@ -136,5 +182,9 @@ def media(db, desk, item, ref):
         for entry in slot.get("children", [slot]):
             if entry["id"] == item and entry["ref"] == ref:
                 row = resolve(db, ref)
-                return {"file": row["locator"], "name": row["title"], "revision": row["revision"]}
+                return {
+                    "file": row["locator"],
+                    "name": row["title"],
+                    "revision": row["revision"],
+                }
     raise Fail("File unavailable.")

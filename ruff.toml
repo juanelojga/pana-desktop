@@ -1,0 +1,9 @@
+target-version = "py312"
+include = ["com.juanelojga.desktop/backend/**/*.py", "tests/backend/**/*.py"]
+# This file is synced from the upstream Pana trick template.
+extend-exclude = ["com.juanelojga.desktop/backend/pana_trick.py"]
+force-exclude = true
+
+[lint]
+select = ["E4", "E7", "E9", "F", "I"]
+fixable = ["I"]

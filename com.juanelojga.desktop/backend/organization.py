@@ -1,4 +1,5 @@
 """One-level stacks and guarded inverse edits, expressed in placement IDs."""
+
 from uuid import uuid4
 
 from pana_trick import Fail
@@ -38,24 +39,35 @@ def as_stack(desk, key):
 
 def group(desk, data):
     keys = data.get("items")
-    if (not isinstance(keys, list) or not 2 <= len(keys) <= 500 or
-            not all(isinstance(k, str) for k in keys) or len(set(keys)) != len(keys)):
+    if (
+        not isinstance(keys, list)
+        or not 2 <= len(keys) <= 500
+        or not all(isinstance(k, str) for k in keys)
+        or len(set(keys)) != len(keys)
+    ):
         raise Fail("Select at least two distinct items.")
     members = [locate(desk, key)[0] for key in keys]
     if any("children" in i for i in members):
         raise Fail("A stack cannot contain another stack.")
-    stack = {"name": label(data.get("name"), 64), "id": uuid4().hex, "children": members}
+    stack = {
+        "name": label(data.get("name"), 64),
+        "id": uuid4().hex,
+        "children": members,
+    }
     # Replace the first selection at its original position even if selection
     # order differs from membership order or the other device's visual order.
-    desk["items"] = [stack if i["id"] == keys[0] else i
-                     for i in desk["items"] if i["id"] not in keys[1:]]
+    desk["items"] = [
+        stack if i["id"] == keys[0] else i
+        for i in desk["items"]
+        if i["id"] not in keys[1:]
+    ]
     return stack["id"]
 
 
 def expand(desk, key):
     stack = as_stack(desk, key)
     index = desk["items"].index(stack)
-    desk["items"][index:index + 1] = stack["children"]
+    desk["items"][index : index + 1] = stack["children"]
     return stack["children"][0]["id"] if stack["children"] else None
 
 
@@ -85,7 +97,11 @@ def transfer(source, destination, data, verify):
         verify(entry["ref"])
         existing = find_ref(destination, entry["ref"])
         if existing:
-            return {"desk": destination["id"], "focus": existing["id"], "duplicate": True}
+            return {
+                "desk": destination["id"],
+                "focus": existing["id"],
+                "duplicate": True,
+            }
     if data["kind"] == "copy":
         item = {**item, "id": uuid4().hex}
         if "children" in item:
@@ -111,9 +127,14 @@ def undo_fields(desk, before, after):
             if desk[field] != after[field]:
                 raise Stale
             desk[field] = before[field]
-    prior, expected, actual = [{item["id"]: item for item in d["items"]}
-                               for d in (before, after, desk)]
-    changed = {key for key in prior.keys() | expected.keys() if prior.get(key) != expected.get(key)}
+    prior, expected, actual = [
+        {item["id"]: item for item in d["items"]} for d in (before, after, desk)
+    ]
+    changed = {
+        key
+        for key in prior.keys() | expected.keys()
+        if prior.get(key) != expected.get(key)
+    }
     if any(actual.get(key) != expected.get(key) for key in changed):
         raise Stale
     remaining = [i for i in desk["items"] if i["id"] not in changed]

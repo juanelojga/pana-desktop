@@ -1,14 +1,24 @@
 """Atomic operations on shared membership. Slots never leave the device."""
-from copy import deepcopy
+
 import hashlib
 import json
 import unicodedata
+from copy import deepcopy
 from uuid import uuid4
 
 import references
 import rewind
-from organization import (Stale, group, expand, stack_change, locate, find_ref,
-                          transfer, undo_fields, validate_items)
+from organization import (
+    Stale,
+    expand,
+    find_ref,
+    group,
+    locate,
+    stack_change,
+    transfer,
+    undo_fields,
+    validate_items,
+)
 from pana_trick import Fail
 from store import identifier, label, parse, target_for
 
@@ -18,18 +28,25 @@ def folded(name):
 
 
 def snapshot(db):
-    return [json.loads(row[0]) for row in db.execute("SELECT body FROM desks ORDER BY rowid")]
+    return [
+        json.loads(row[0])
+        for row in db.execute("SELECT body FROM desks ORDER BY rowid")
+    ]
 
 
 def get(db, key):
-    row = db.execute("SELECT body FROM desks WHERE id = ?", (identifier(key),)).fetchone()
+    row = db.execute(
+        "SELECT body FROM desks WHERE id = ?", (identifier(key),)
+    ).fetchone()
     if not row:
         raise Fail("This desk is unavailable.")
     return json.loads(row[0])
 
 
 def named(db, name):
-    row = db.execute("SELECT body FROM desks WHERE folded = ?", (folded(name),)).fetchone()
+    row = db.execute(
+        "SELECT body FROM desks WHERE folded = ?", (folded(name),)
+    ).fetchone()
     return json.loads(row[0]) if row else None
 
 
@@ -43,8 +60,11 @@ def settings(db, data, current=None):
     if cover not in ("valley", "studio", "plain"):
         raise Fail("Select a cover from the list.")
     subtitle = data.get("subtitle", previous.get("subtitle", ""))
-    return {"name": name, "cover": cover,
-            "subtitle": label(subtitle, 90) if subtitle != "" else ""}
+    return {
+        "name": name,
+        "cover": cover,
+        "subtitle": label(subtitle, 90) if subtitle != "" else "",
+    }
 
 
 def verify_ref(db, ref):
@@ -73,7 +93,9 @@ class Edit:
         self.desks = {}
 
     def create(self, data):
-        desk = dict(settings(self.db, data), id=uuid4().hex, rev=0, archived=False, items=[])
+        desk = dict(
+            settings(self.db, data), id=uuid4().hex, rev=0, archived=False, items=[]
+        )
         self.before[desk["id"]] = None
         self.desks[desk["id"]] = desk
         return desk
@@ -94,7 +116,11 @@ class Edit:
         match = named(self.db, name)
         if data.get("desk") != (match and match["id"]):
             raise Stale
-        desk = self.load(match["id"], data.get("rev")) if match else self.create({"name": name})
+        desk = (
+            self.load(match["id"], data.get("rev"))
+            if match
+            else self.create({"name": name})
+        )
         result = {"desk": desk["id"], "added": 0}
         for ref in refs:
             placed = add(self.db, desk, ref)
@@ -128,7 +154,11 @@ class Edit:
             entry, _ = locate(desk, data.get("item"), nested=True)
             ref = data.get("ref")
             verify_ref(self.db, ref)
-            if "ref" not in entry or ref[:2] != entry["ref"][:2] or ref[:2] not in ("n:", "f:"):
+            if (
+                "ref" not in entry
+                or ref[:2] != entry["ref"][:2]
+                or ref[:2] not in ("n:", "f:")
+            ):
                 raise Fail("Choose a reference of the same type.")
             if find_ref(desk, ref):
                 raise Fail("This desk already contains that reference.")
@@ -141,7 +171,9 @@ class Edit:
             parent.remove(item)
         elif kind in ("move", "copy"):
             destination = self.load(data.get("to"), data.get("toRev"))
-            return transfer(desk, destination, data, lambda ref: verify_ref(self.db, ref))
+            return transfer(
+                desk, destination, data, lambda ref: verify_ref(self.db, ref)
+            )
         elif kind == "group":
             result["focus"] = group(desk, data)
         elif kind == "ungroup":
@@ -162,8 +194,11 @@ class Edit:
         return result
 
     def undo(self, original):
-        row = self.db.execute("""SELECT history FROM receipts WHERE operation = ?
-                                 AND created >= unixepoch() - 86400""", (identifier(original),)).fetchone()
+        row = self.db.execute(
+            """SELECT history FROM receipts WHERE operation = ?
+                                 AND created >= unixepoch() - 86400""",
+            (identifier(original),),
+        ).fetchone()
         if not row or not row["history"]:
             raise Fail("This edit can no longer be undone.")
         changes = json.loads(row["history"])
@@ -185,15 +220,19 @@ class Edit:
             if self.before[key] == desk:
                 continue
             desk["rev"] += 1
-            self.db.execute("""INSERT INTO desks VALUES (?, ?, ?)
+            self.db.execute(
+                """INSERT INTO desks VALUES (?, ?, ?)
                                ON CONFLICT(id) DO UPDATE SET folded = excluded.folded, body = excluded.body""",
-                            (key, folded(desk["name"]), json.dumps(desk)))
+                (key, folded(desk["name"]), json.dumps(desk)),
+            )
             changes[key] = {"before": self.before[key], "after": desk}
         return changes
 
 
 def receipt(db, operation, signature=None):
-    row = db.execute("SELECT * FROM receipts WHERE operation = ?", (identifier(operation),)).fetchone()
+    row = db.execute(
+        "SELECT * FROM receipts WHERE operation = ?", (identifier(operation),)
+    ).fetchone()
     if not row:
         return {"found": False}
     if signature and row["signature"] != signature:
@@ -222,10 +261,22 @@ def edit(db, operation, change):
     if data.get("kind") == "rewind":
         rewind.discard(db, data["draft"])
     if data.get("kind") == "undo":
-        db.execute("UPDATE receipts SET history = NULL WHERE operation = ?", (data["original"],))
+        db.execute(
+            "UPDATE receipts SET history = NULL WHERE operation = ?",
+            (data["original"],),
+        )
         changes = {}
     result.update(found=True, operation=operation, undoable=bool(changes))
-    db.execute("UPDATE receipts SET history = NULL WHERE history IS NOT NULL AND created < unixepoch() - 86400")
-    db.execute("INSERT INTO receipts(operation, signature, result, history) VALUES (?, ?, ?, ?)",
-               (operation, signature, json.dumps(result), json.dumps(changes) if changes else None))
+    db.execute(
+        "UPDATE receipts SET history = NULL WHERE history IS NOT NULL AND created < unixepoch() - 86400"
+    )
+    db.execute(
+        "INSERT INTO receipts(operation, signature, result, history) VALUES (?, ?, ?, ?)",
+        (
+            operation,
+            signature,
+            json.dumps(result),
+            json.dumps(changes) if changes else None,
+        ),
+    )
     return result

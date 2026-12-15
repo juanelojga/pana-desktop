@@ -58,6 +58,10 @@ Use Ctrl+K or Cmd+K to search. Choose a component to try its live preview, copy 
 
 ## Check
 
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) for the Python checks. `npm ci` installs a pre-commit hook that runs Ruff via `uvx`. It sorts imports, checks lint rules and formats staged Python files in the backend and its tests. The upstream copy of `pana_trick.py` is excluded.
+
+Run `npm run format:backend` to format all backend files and tests. `npm run check:backend` checks them without editing files and runs automatically during `npm test`.
+
 ```sh
 npx playwright install chromium
 npm test
