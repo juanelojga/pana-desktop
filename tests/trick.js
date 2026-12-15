@@ -10,6 +10,11 @@ import { tmpdir } from 'node:os'
 const exec = promisify(execFile)
 export const dir = 'com.juanelojga.desktop'
 export const manifest = JSON.parse(readFileSync(dir + '/manifest.json'))
+// Synthetic installations. Desktop receives no URL or declared destination.
+export const launchTargets = [
+  { id: 'example.claude-connector', name: 'Claude Connector', icon: 'grid-view' },
+  { id: 'example.design-showcase', name: 'Design Showcase', icon: 'shapes-01' },
+]
 export const apps = [
   ['Todo Lists', 'checkmark-circle-02'],
   ['Notepad', 'file-01'],

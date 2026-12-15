@@ -5,6 +5,8 @@ import { installDelivery, reconcileDelivery } from './delivery'
 // Only preferences and opaque IDs belong here, never display names or files.
 export function session(sdk, paint) {
   let generation = 0
+  // Refreshes can overlap an action. A reset ends it even if the same account reconnects.
+  let sessionId = 0
   let signedOut = false
   const narrow = matchMedia('(max-width:1099px)')
   const wide = matchMedia('(min-width:1240px)')
@@ -37,6 +39,7 @@ export function session(sdk, paint) {
 
   function reset() {
     generation++
+    sessionId++
     state.clearAccess()
     state.pages?.clear()
     state.draftId = state.comparison = state.reviewed = null
@@ -129,17 +132,17 @@ export function session(sdk, paint) {
 
   async function perform(work, retry = () => perform(work)) {
     if (state.busy || !state.data) return
-    const scope = state.data.scope
+    const startedIn = sessionId
+    const active = () => startedIn === sessionId
     state.busy = true
     state.error = null
     paint()
     try {
-      await work(() => scope === state.data?.scope)
+      await work(active)
     } catch (error) {
-      if (scope === state.data?.scope)
-        displayError(error.userMessage || 'Could not connect to Pana. Try again.', retry)
+      if (active()) displayError(error.userMessage || 'Could not connect to Pana. Try again.', retry)
     } finally {
-      if (scope === state.data?.scope) {
+      if (active()) {
         state.busy = false
         paint()
       }
@@ -185,12 +188,11 @@ export function session(sdk, paint) {
   function ask(options) {
     dismissToast()
     const { sync, id, references } = options
-    const scope = state.data.scope
     const origin = options.origin || document.activeElement
     if (state.modal) state.show(null)
     const request = crypto.randomUUID()
     perform(
-      async () => {
+      async (active) => {
         let text
         if (references) {
           text = `In Pana Desktop (${sdk.id}), help me choose existing Notepad paths and uploads for my desk. Ask which ones if unclear. Verify current owner access, then send only those references with supply_references. No links, copied files or excerpts.`
@@ -201,10 +203,10 @@ export function session(sdk, paint) {
           try {
             result = await send('request_open', { request, id })
           } catch (error) {
-            if (error.userMessage && scope === state.data?.scope) await refresh()
+            if (error.userMessage && active()) await refresh()
             throw error
           }
-          if (scope !== state.data?.scope) return
+          if (!active()) return
           if (result.status !== 'pending') return refresh()
           text = `In Pana Desktop (${sdk.id}), resolve_request ${request}. Verify current access. Reply with one card to open that exact target, then call card_result for ${request} with status ready, unavailable or failed. Never guess a destination or install anything.`
         }
@@ -220,7 +222,7 @@ export function session(sdk, paint) {
         try {
           await sdk.notify(text, { showChat: true })
         } catch (error) {
-          if (scope === state.data?.scope) state.pending = null
+          if (active()) state.pending = null
           throw error
         }
       },

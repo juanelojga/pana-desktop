@@ -4,6 +4,7 @@ import {
   button,
   menu,
   apps,
+  launchTargets,
   probes,
   inspect,
   capture,
@@ -11,6 +12,58 @@ import {
   expectMenuAt,
 } from './trick.js'
 const favorites = (page) => page.getByRole('navigation', { name: 'Favorites' })
+
+test.describe('01.2 native launch contract', () => {
+  test.use({ hasTouch: true, viewport: { width: 1440, height: 900 } })
+
+  for (const theme of ['light', 'dark'])
+    test('each entry point sends only the installed ID once in ' + theme, async ({ page, desktop }) => {
+      const launches = []
+      const expected = []
+      await page.exposeFunction('testOpenTrick', (...args) => {
+        launches.push(args)
+      })
+      await desktop.sync(launchTargets)
+      const { desk } = await desktop.edit({ kind: 'create', name: 'Studio' })
+      for (const [i, app] of launchTargets.entries())
+        await desktop.edit({ kind: 'add', desk, rev: i + 1, ref: 't:' + app.id })
+      await desktop.seedDevice(page, { pins: launchTargets.map((app) => app.id) })
+      await desktop.open(page, '?theme=' + theme)
+
+      async function checkLaunches(container, activate) {
+        for (const { name, id } of launchTargets) {
+          const tile = button(container, 'Open ' + name)
+          await activate(tile, name)
+          expected.push([id])
+          await expect.poll(() => launches).toEqual(expected)
+          await expect(tile).toBeEnabled()
+          await expect(page.getByRole('dialog')).toHaveCount(0)
+          expect(desktop.calls).not.toContain('request_open')
+          expect(desktop.messages).toEqual([])
+        }
+      }
+
+      const main = page.getByRole('main')
+      await checkLaunches(main, (tile) => tile.click())
+      const search = page.getByRole('searchbox')
+      await checkLaunches(main, async (tile, name) => {
+        await search.fill(name.slice(0, 4))
+        await search.press('ArrowDown')
+        await expect(tile).toBeFocused()
+        await page.keyboard.press('Enter')
+      })
+      await capture(page, '01-sdk-search')
+      await checkLaunches(favorites(page), (tile) => tile.press('Space'))
+      await button(page, 'Desks').click()
+      await button(page, 'Open Studio').click()
+      await expect(main.getByRole('heading', { name: 'Studio' })).toBeFocused()
+      await checkLaunches(main, (tile) => tile.press('Enter'))
+      await page.setViewportSize({ width: 375, height: 812 })
+      await expect(favorites(page).getByRole('heading')).toHaveCount(0)
+      await checkLaunches(favorites(page), (tile) => tile.tap())
+      await capture(page, '01-sdk-dock')
+    })
+})
 
 test('01.1 pins are independent of the library, persistent and local', async ({
   page,
@@ -126,6 +179,64 @@ test('01.2 pending launches ignore repeat activation and retry only on request',
   await expect(tile).toBeEnabled()
   expect(desktop.messages).toEqual([])
   expect(desktop.calls).not.toContain('request_open')
+})
+
+test('01.2 reconnect discards an old launch while a new one is pending for the same account', async ({
+  desktop,
+  page,
+}) => {
+  await page.addInitScript(() => {
+    window.launches = []
+    window.testOpenTrick = (id) =>
+      new Promise((resolve, reject) => window.launches.push({ id, resolve, reject }))
+  })
+  await desktop.sync(launchTargets)
+  await desktop.open()
+  await button(page, 'Open Claude Connector').click()
+  await page.evaluate(() => window.dispatchEvent(new Event('offline')))
+  await expect(page.getByText(/Your desktop is offline/)).toBeVisible()
+  await page.evaluate(() => window.dispatchEvent(new Event('online')))
+  const tile = button(page, 'Open Design Showcase')
+  await tile.click()
+  await page.evaluate(() => window.launches[0].reject({ code: 'unsupported' }))
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(tile).toHaveAttribute('aria-disabled', 'true')
+  await tile.press('Enter')
+  await page.evaluate(() => window.launches[1].resolve())
+  await expect(tile).toBeEnabled()
+  expect(await page.evaluate(() => window.launches.map(({ id }) => id))).toEqual([
+    'example.claude-connector',
+    'example.design-showcase',
+  ])
+  expect(desktop.calls).not.toContain('request_open')
+  expect(desktop.messages).toEqual([])
+})
+
+test('01.4 an unavailable launch refreshes the stale pin without opening another trick', async ({
+  desktop,
+  page,
+}) => {
+  await page.addInitScript(() => {
+    window.launches = []
+    window.testOpenTrick = async (id) => {
+      window.launches.push(id)
+      throw Object.assign(new Error(), { code: 'unavailable' })
+    }
+  })
+  await desktop.sync(launchTargets)
+  await desktop.seedDevice(page, { pins: ['example.claude-connector'] })
+  await desktop.open()
+  const pin = button(favorites(page), 'Open Claude Connector')
+  await expect(pin).toBeVisible()
+  await desktop.sync([launchTargets[1]])
+  await pin.click()
+  await expect(page.getByText('This trick is unavailable.')).toBeVisible()
+  await expect(button(favorites(page), 'Unavailable')).toBeDisabled()
+  await expect(page.getByText('Claude Connector')).toHaveCount(0)
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  expect(await page.evaluate(() => window.launches)).toEqual(['example.claude-connector'])
+  expect(desktop.calls).not.toContain('request_open')
+  expect(desktop.messages).toEqual([])
 })
 
 test('01.4 host denial cannot request a card, and a stale fallback loses its action', async ({

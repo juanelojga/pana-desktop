@@ -60,7 +60,11 @@ The approved Development target is `com.juanelojga.desktop` in `juanelojga/pana-
 
 ### Opening an installed trick
 
+See the [platform handoff and staging checklist](NATIVE-LAUNCH.md) for [#12](https://github.com/juanelojga/pana-desktop/issues/12) and the [Desktop verification record](PROGRESS.md#native-launch-verification).
+
 **Proposed platform contract, tested with a simulated SDK only.** Desktop calls `trick.openTrick(id)` once with the installed ID. The SDK should expose it only on capable hosts, resolve on native launch and reject on failure. An absent method or an error with `code: 'unsupported'` offers **Ask Pana in chat**. A rejection with `denied` or `unavailable` refreshes the listing and reports unavailability. Other failures offer retry. No direct attempt invokes `request_open` or `notify`.
+
+**Session lifetime.** [Desktop](../../src/desktop/session.js) allows one pending action. A workspace refresh preserves that action in the same session. Offline, sign-out and account resets invalidate outstanding actions even if the next connection reuses the same storage scope. A late launch result cannot offer a card, display an error or clear a newer action’s busy state. A stale card response cannot start a chat notification after reconnect. The host remains responsible for navigation already in progress.
 
 The host must validate the requesting frame and origin, resolve the exact target against the current account’s launchable installations and reuse its native launcher. It owns the target’s session, toolbar, split or expanded view, Back and return to the originating Desktop control. A stored ID grants no access. Desktop sends no URL, credential or view parameters. Notes, files and explicit desk cards keep their existing paths.
 
