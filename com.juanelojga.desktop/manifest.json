@@ -1,7 +1,135 @@
 {
   "id": "com.juanelojga.desktop",
   "name": "Pana Desktop",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "icon": "hugeicons:grid-view",
-  "entrypoint": "gui/index.html"
+  "entrypoint": "gui/index.html",
+  "events": {
+    "request_rewind": {
+      "schema": {
+        "request": "string"
+      },
+      "handler": "scripts/run.sh"
+    },
+    "propose_desk": {
+      "schema": {
+        "request": "string",
+        "name": "string",
+        "items": "string"
+      },
+      "handler": "scripts/run.sh"
+    },
+    "fail_rewind": {
+      "schema": {
+        "request": "string"
+      },
+      "handler": "scripts/run.sh"
+    },
+    "discard_draft": {
+      "schema": {
+        "draft": "string"
+      },
+      "handler": "scripts/run.sh"
+    },
+    "supply_references": {
+      "schema": {
+        "items": "string"
+      },
+      "handler": "scripts/run.sh"
+    },
+    "invalidate_reference": {
+      "schema": {
+        "ref": "string",
+        "revision": "string"
+      },
+      "handler": "scripts/run.sh"
+    },
+    "edit_desks": {
+      "schema": {
+        "operation": "string",
+        "change": "string"
+      },
+      "handler": "scripts/run.sh"
+    },
+    "sync_library": {
+      "schema": {
+        "items": "string"
+      },
+      "handler": "scripts/run.sh"
+    },
+    "set_rule": {
+      "schema": {
+        "source": "string",
+        "category": "string",
+        "mode": "string"
+      },
+      "handler": "scripts/run.sh"
+    },
+    "mark_read": {
+      "schema": {
+        "ids": "string"
+      },
+      "handler": "scripts/run.sh"
+    },
+    "request_open": {
+      "schema": {
+        "request": "string",
+        "id": "string"
+      },
+      "handler": "scripts/run.sh"
+    },
+    "card_result": {
+      "schema": {
+        "request": "string",
+        "status": "string"
+      },
+      "handler": "scripts/run.sh"
+    }
+  },
+  "queries": {
+    "overview": {
+      "params": {},
+      "handler": "scripts/run.sh",
+      "returns": "object"
+    },
+    "workspace": {
+      "params": {},
+      "handler": "scripts/run.sh",
+      "returns": "object"
+    },
+    "media_target": {
+      "params": {
+        "desk": "string",
+        "item": "string",
+        "ref": "string"
+      },
+      "handler": "scripts/run.sh",
+      "returns": "object"
+    },
+    "receipt": {
+      "params": {
+        "operation": "string"
+      },
+      "handler": "scripts/run.sh",
+      "returns": "object"
+    },
+    "alert_target": {
+      "params": {
+        "id": "string"
+      },
+      "handler": "scripts/run.sh",
+      "returns": "object"
+    },
+    "resolve_request": {
+      "params": {
+        "request": "string"
+      },
+      "handler": "scripts/run.sh",
+      "returns": "object"
+    }
+  },
+  "links": {
+    "draft": "a ready draft id, from workspace",
+    "desk": "an active desk id, from workspace"
+  }
 }

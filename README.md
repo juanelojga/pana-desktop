@@ -1,18 +1,29 @@
 # Pana Desktop
 
-A standalone Vite frontend built with the [Pana Design System](https://github.com/juanelojga/pana-system-design). The initial screen is a component explorer. It runs locally without a Pana host, SDK, or backend.
+This repository builds the installed **Pana Desktop** trick and a separate component Explorer. Both use the [Pana Design System](https://github.com/juanelojga/pana-system-design). The Explorer runs locally without the Pana host, SDK or backend.
 
 For the proposed native Pana home, see the [Desks proposal and mockups](docs/desks.md) and the [Persistent mode implementation guide](docs/implementation/README.md). The guide starts with discovery in a separate Pana host checkout.
 
-## Install the welcome screen in Pana
+## Pana Desktop in Backstage
 
-The [Pana Desktop trick](com.juanelojga.desktop/) opens a read-only introduction. It follows Pana’s theme and stores no data. The Explorer still runs separately.
+The [Pana Desktop trick](com.juanelojga.desktop/) uses Pana’s theme and the owner’s private trick storage. Open Desktop, choose **Get my tricks** and wait for Pana to check the library. Pin with **Edit** or a trick’s menu. Pins are local to each device. The Explorer runs separately.
 
-![Pana Desktop welcome screen](docs/desktop-intro.png)
+Selecting a trick in All tricks, search, favorites or a desk sends no chat message. Direct opening depends on [Pana launcher support](docs/implementation/ARCHITECTURE.md#opening-an-installed-trick). On current staging, use Pana’s own launcher to open the trick directly, or choose **Ask Pana in chat** in the Desktop prompt to request a card.
 
-When Backstage watches `juanelojga/pana-desktop`, choose **Preview** and the PR branch, then install **Pana Desktop** side by side as `com.juanelojga.desktop.beta`. If Backstage watches a different repository, you can copy the entire `com.juanelojga.desktop/` folder to that repository’s root to keep its existing update source. See the [Backstage installation guide](https://github.com/juanelojga/pana-system-design/blob/c7f4e4ad675303904c252173b8c78768625aefd6/docs/getting-started.md#6-install-it-on-your-pana).
+- Choose **Desks** to create a workspace. Add shortcuts, confirmed notes and original upload references. Use **Arrange** to change positions, group items or leave gaps. Finish archives the desk and leaves source items intact. **Start with Desks** applies only to this installation on the current device.
+- Open **Inbox** to opt into library, listing or card updates. Priority banners appear inside Desktop. Device controls govern counts, quiet hours, sound and details. Host push, reminders and events inside other tricks stay with Pana.
+- Choose **Save from chat** or ask Pana to propose a desk. Review the name, selections, access and any existing desk before saving. **Get desk card** asks Pana for a link that opens the same desk on another authorized device.
+- The owner’s private SQLite database holds shared membership, temporary proposals, confirmations and edit receipts. The browser holds opaque IDs, layout and local preferences. Guests cannot use this package. Pana must recheck notes and uploads after ten minutes or when access changes. No file or chat transcript is imported.
 
-To change the welcome screen, edit [src/intro/](src/intro/), run `npm run build:trick` after `npm ci`, and commit the resulting `com.juanelojga.desktop/gui/` with the source. Backstage serves these files directly. Run `npm test` to check the packaged screen and the Explorer.
+[Review selected screenshots](docs/implementation/PROGRESS.md#development-checks) and [the integration boundary](docs/implementation/PROGRESS.md#installed-trick).
+
+When Backstage watches `juanelojga/pana-desktop`, select **Development** (`release/next`) and install **Pana Desktop** (`com.juanelojga.desktop`). The repository includes the built screen, so installation needs no local build.
+
+To test a change before it reaches `release/next`, choose **Preview** and select the PR branch. Backstage installs the preview side by side as `com.juanelojga.desktop.beta`.
+
+If Backstage watches a different repository, you can copy the entire `com.juanelojga.desktop/` folder to that repository’s root to keep its existing update source. See the [Backstage installation guide](https://github.com/juanelojga/pana-system-design/blob/c7f4e4ad675303904c252173b8c78768625aefd6/docs/getting-started.md#6-install-it-on-your-pana).
+
+To change the installed screen, edit [src/desktop/](src/desktop/), run `npm run build:trick` after `npm ci`, and commit the resulting `com.juanelojga.desktop/gui/` with the source. Backstage serves these files directly. For handler changes, regenerate the manifest with `python3 com.juanelojga.desktop/backend/app.py --manifest > com.juanelojga.desktop/manifest.json`. Run `npm test` with Python 3.12+ and Playwright Chromium to check the handlers, packaged GUI and Explorer. See the [implementation guide](docs/implementation/README.md) and [verification log](docs/implementation/PROGRESS.md) for integration limits.
 
 ## Run
 
@@ -39,7 +50,7 @@ npx playwright install chromium
 npm test
 ```
 
-The Playwright suite builds the app and checks the production preview. Run `npm run build` to write the static site to `dist/` and `npm run preview` to serve it at the origin root.
+The suite builds the packaged GUI, tests the actual handlers with temporary owner data, then runs Playwright against the compiled package and the Explorer production preview. The test SDK handles transport, chat, theme and media fixtures. Set `DESK_EVIDENCE` to a writable directory for labeled screenshots. A two-digit directory name restricts captures to that specification. Run `npm run build` to write the static site to `dist/` and `npm run preview` to serve it at the origin root.
 
 ## Agent skills
 

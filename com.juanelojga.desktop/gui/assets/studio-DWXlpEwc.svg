@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 240" fill="none">
+  <title>Artist's studio</title>
+  <style>
+    svg{--sky:#eadff1;--end:#ffc9a9;--paper:#fff8ee;--ink:#855595;--tile:#bd89b5}
+    @media(prefers-color-scheme:dark){svg{--sky:#322d43;--end:#9a5c78;--paper:#f9decb;--ink:#e5ceef;--tile:#a577ac}}
+  </style>
+  <defs>
+   <linearGradient id="studio" x2=".92" y2=".6"><stop stop-color="var(--sky)"/><stop offset=".48" stop-color="var(--sky)"/><stop offset="1" stop-color="var(--end)"/></linearGradient>
+   <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r="1.5" fill="var(--ink)"/></pattern>
+  </defs>
+  <path fill="url(#studio)" d="M0 0h1000v240H0z"/>
+  <circle cx="678" cy="190" r="139" fill="url(#dots)" opacity=".37"/>
+  <path d="M410 259C546 110 544 288 700 111S962 136 1020 9" stroke="var(--paper)" stroke-width="3" opacity=".55"/>
+  <g stroke-width="13">
+    <rect width="84" height="84" rx="22" transform="rotate(20 0 0) translate(682 -158)" stroke="var(--paper)"/>
+    <path d="M802 31q10-10 22 0l58 57q12 13-2 18l-90 5q-16-1-10-19z" stroke="var(--ink)" stroke-linejoin="round"/>
+    <circle cx="867" cy="188" r="48" stroke="var(--paper)"/>
+  </g>
+  <g fill="var(--tile)"><circle cx="606" cy="38" r="12"/><circle cx="958" cy="140" r="20"/></g>
+</svg>

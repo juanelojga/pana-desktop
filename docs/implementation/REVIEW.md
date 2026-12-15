@@ -22,7 +22,7 @@ Include every numbered criterion separately. Show changed content for new files 
 
 ## Regression checks
 
-- [ ] Run the actual host build, automated tests and relevant integration checks identified by 00. Report failures, skipped tests and untested environments separately. For desktop repository changes run `npm test` from the [desktop root](../../README.md#check). It covers the Explorer production build and Playwright suite only.
+- [ ] Run the actual host build, automated tests and relevant integration checks identified by 00. Report failures, skipped tests and untested environments separately. For desktop repository changes run `npm test` from the [desktop root](../../README.md#check). It builds both UIs, runs isolated trick handlers and exercises the Explorer and packaged GUI with Playwright. The local SDK transport cannot verify live host chat or platform grants.
 - [ ] Confirm existing launcher order, search from within tricks, split and expanded views, chat, reminders and return focus remain functional wherever affected.
 - [ ] For navigation changes, compare an installed trick without links, Notepad by declared path, an expired destination, a revoked share and a missing upload as applicable. Verify hidden content stays hidden.
 - [ ] For notifications, test duplicate and muted events, independent read state, private previews, denied device permission and quiet hours. Verify the original task, chat and routine remain untouched.
