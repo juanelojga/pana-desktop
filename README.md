@@ -4,7 +4,9 @@ This repository builds the installed **Pana Desktop** trick and a separate compo
 
 ## Pana Desktop in Backstage
 
-The [Pana Desktop trick](com.juanelojga.desktop/) uses Pana’s theme and the owner’s private trick storage. Open Desktop, choose **Get my tricks** and wait for Pana to check the library. Pin with **Edit** or a trick’s menu. Pins are local to each device. Selecting a trick asks Pana for a card in chat. Pana verifies the destination and handles the actual launch. The Explorer runs separately.
+The [Pana Desktop trick](com.juanelojga.desktop/) uses Pana’s theme and the owner’s private trick storage. Open Desktop, choose **Get my tricks** and wait for Pana to check the library. Pin with **Edit** or a trick’s menu. Pins are local to each device. The Explorer runs separately.
+
+Selecting a trick in All tricks, search, favorites or a desk sends no chat message. Direct opening depends on [Pana launcher support](docs/implementation/ARCHITECTURE.md#opening-an-installed-trick). On current staging, use Pana’s own launcher to open the trick directly, or choose **Ask Pana in chat** in the Desktop prompt to request a card.
 
 - Choose **Desks** to create a workspace. Add shortcuts, confirmed notes and original upload references. Use **Arrange** to change positions, group items or leave gaps. Finish archives the desk and leaves source items intact. **Start with Desks** applies only to this installation on the current device.
 - Open **Inbox** to opt into library, listing or card updates. Priority banners appear inside Desktop. Device controls govern counts, quiet hours, sound and details. Host push, reminders and events inside other tricks stay with Pana.

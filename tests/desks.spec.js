@@ -15,7 +15,7 @@ async function create(page, name) {
 async function add(page, app) {
   await button(page, 'Add').click()
   await button(dialog(page), 'Add ' + app).click()
-  await expect(button(desk(page), 'Ask Pana to open ' + app)).toBeVisible()
+  await expect(button(desk(page), 'Open ' + app)).toBeVisible()
 }
 async function manage(page, app, action) {
   await button(desk(page), 'Manage ' + app).click()
@@ -49,7 +49,7 @@ test('05.1–2 initial home, explicit preference and stable rename', async ({ pa
   await button(page, 'Switch desk').click()
   await menu(page, 'Cuenca').click()
   await expect(title(page, 'Cuenca')).toBeVisible()
-  await expect(button(page, 'Ask Pana to open Todo Lists')).toBeVisible()
+  await expect(button(page, 'Open Todo Lists')).toBeVisible()
   await tab(page, 'Desks').click()
   await page.getByRole('switch', { name: 'Start with Desks' }).uncheck()
   await page.reload()
@@ -57,10 +57,12 @@ test('05.1–2 initial home, explicit preference and stable rename', async ({ pa
   expect((await desktop.call('workspace')).library).toEqual(apps)
 })
 
-test('05.3–4 duplicate reveals a placement, and a request returns to its desk', async ({
+test('05.3–4 duplicate reveals a placement, and direct launch preserves its desk', async ({
   desktop,
   page,
 }) => {
+  const launches = []
+  await page.exposeFunction('testOpenTrick', (id) => launches.push(id))
   await desktop.sync()
   await desktop.open()
   await create(page, 'Cuenca')
@@ -71,11 +73,12 @@ test('05.3–4 duplicate reveals a placement, and a request returns to its desk'
   await button(page, 'Manage Todo Lists').click()
   await menu(page, 'Add to desk').click()
   await button(dialog(page), 'Show in Studio').click()
-  const tile = button(desk(page), 'Ask Pana to open Todo Lists')
+  const tile = button(desk(page), 'Open Todo Lists')
   await expect(tile).toBeFocused()
   await tile.press('Enter')
-  await expect.poll(() => desktop.messages.length).toBe(1)
-  await button(page.locator('main'), 'Dismiss').click()
+  await expect.poll(() => launches).toEqual(['example.0'])
+  expect(desktop.messages).toEqual([])
+  expect(desktop.calls).not.toContain('request_open')
   await expect(tile).toBeFocused()
   await manage(page, 'Todo Lists', 'Remove from desk')
   await expect(desk(page).getByText('Your desk is empty')).toBeVisible()
@@ -202,7 +205,7 @@ test('05 host Back restores the previous selection and a new desk includes the i
   await button(dialog(page), 'New desk').click()
   await page.getByLabel('Desk name').fill('Travel')
   await button(page, 'Create desk').click()
-  await expect(button(desk(page), 'Ask Pana to open Todo Lists')).toBeVisible()
+  await expect(button(desk(page), 'Open Todo Lists')).toBeVisible()
   await page.goBack()
   await expect(query).toHaveValue('Todo')
   await tab(page, 'Desks').click()
