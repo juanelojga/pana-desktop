@@ -1,0 +1,86 @@
+.reference .paper {
+  width: 72px;
+  height: 72px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--pana-radius-inner);
+  overflow: hidden;
+  box-shadow: var(--pana-shadow-xs);
+}
+.memo {
+  background: var(--pana-tint-yellow);
+  color: var(--pana-tint-on-yellow);
+  rotate: -4deg;
+  padding: var(--pana-space-2);
+  font-size: var(--pana-font-size-caption);
+  line-height: var(--pana-font-line-height-caption);
+  text-align: start;
+}
+.reference .document {
+  flex-direction: column;
+  gap: var(--pana-space-2);
+  width: 54px;
+  border: var(--pana-border-width) solid var(--pana-color-border);
+  background: var(--pana-color-background-surface);
+}
+.document b {
+  font-size: var(--pana-font-size-caption);
+  line-height: var(--pana-font-line-height-caption);
+  padding: var(--pana-space-0-5) var(--pana-space-1);
+  border-radius: var(--pana-radius-inner);
+  background: var(--pana-tint-red);
+  color: var(--pana-tint-on-red);
+}
+.ref-description {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: var(--pana-space-1);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.ref-description .quiet {
+  font-size: var(--pana-font-size-caption);
+  line-height: var(--pana-font-line-height-caption);
+}
+.memo-lines {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.mobile-summary {
+  display: none;
+}
+.snapshot-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.reference .app-label {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 540px) {
+  .memo-lines {
+    -webkit-line-clamp: 2;
+  }
+  .mobile-summary {
+    display: inline;
+  }
+  .reference .paper {
+    width: 44px;
+    height: 44px;
+    padding: var(--pana-space-1);
+  }
+  .reference .document {
+    gap: 0;
+  }
+  .reference .ref-description .quiet {
+    font-size: var(--pana-font-size-secondary);
+    line-height: var(--pana-font-line-height-secondary);
+  }
+}

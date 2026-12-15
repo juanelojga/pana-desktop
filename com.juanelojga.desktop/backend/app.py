@@ -4,9 +4,10 @@ import sys
 
 import alerts
 import desks
+import references
 
 from pana_trick import Fail
-from store import trick, account, require_owner, library, replace_library, identifier, target_for, requests
+from store import trick, account, require_owner, library, replace_library, identifier, requests
 
 TRICK_ID = "com.juanelojga.desktop"
 MANIFEST = {
@@ -42,8 +43,23 @@ def overview(db):
 
 @register("queries")
 def workspace(db):
-    return {**alerts.snapshot(db), "desks": desks.snapshot(db), "scope": account(db), "library": library(db), "requests": requests(db),
+    return {**references.snapshot(db), **alerts.snapshot(db), "desks": desks.snapshot(db), "scope": account(db), "library": library(db), "requests": requests(db),
             "synced": db.execute("SELECT synced FROM account").fetchone()[0]}
+
+
+@register("events", "items")
+def supply_references(db, items):
+    return references.supply(db, items)
+
+
+@register("events", "ref", "revision")
+def invalidate_reference(db, ref, revision):
+    return references.invalidate(db, ref, revision)
+
+
+@register("queries", "desk", "item", "ref")
+def media_target(db, desk, item, ref):
+    return references.media(db, desks.get(db, desk), item, ref)
 
 
 @register("events", "operation", "change")
@@ -61,6 +77,7 @@ def sync_library(db, items):
     before = library(db)
     result = replace_library(db, items)
     alerts.library_changes(db, before)
+    references.prune(db)
     return result
 
 
@@ -81,7 +98,7 @@ def mark_read(db, ids):
 
 @register("events", "request", "id")
 def request_open(db, request, id):
-    target_for(db, id)
+    references.card_target(db, id)
     db.execute("DELETE FROM requests WHERE created < unixepoch() - 3600")
     db.execute("INSERT OR IGNORE INTO requests(id, target, status) VALUES (?, ?, 'pending')",
                (identifier(request), id))
@@ -97,7 +114,7 @@ def resolve_request(db, request):
                         AND created >= unixepoch() - 600""", (request,)).fetchone()
     if not row:
         raise Fail("This request has expired or already finished.")
-    return {"target": target_for(db, row["target"])}
+    return {"target": references.card_target(db, row["target"])}
 
 
 @register("events", "request", "status")
@@ -107,7 +124,12 @@ def card_result(db, request, status):
     row = db.execute("""UPDATE requests SET status = ? WHERE id = ? AND status = 'pending'
                         AND created >= unixepoch() - 600 RETURNING target""",
                      (status, request)).fetchone()
-    if row and status == "unavailable":
+    if row and row["target"].startswith("n:"):
+        if status == "unavailable":
+            references.invalidate(db, row["target"])
+        elif status == "ready":
+            references.card_target(db, row["target"])
+    elif row and status == "unavailable":
         sync_library(db, json.dumps([app for app in library(db) if app["id"] != row["target"]]))
     elif row:
         alerts.publish(db, "app:" + row["target"], "cards", "request:" + request,

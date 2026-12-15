@@ -5,6 +5,19 @@
   "icon": "hugeicons:grid-view",
   "entrypoint": "gui/index.html",
   "events": {
+    "supply_references": {
+      "schema": {
+        "items": "string"
+      },
+      "handler": "scripts/run.sh"
+    },
+    "invalidate_reference": {
+      "schema": {
+        "ref": "string",
+        "revision": "string"
+      },
+      "handler": "scripts/run.sh"
+    },
     "edit_desks": {
       "schema": {
         "operation": "string",
@@ -55,6 +68,15 @@
     },
     "workspace": {
       "params": {},
+      "handler": "scripts/run.sh",
+      "returns": "object"
+    },
+    "media_target": {
+      "params": {
+        "desk": "string",
+        "item": "string",
+        "ref": "string"
+      },
       "handler": "scripts/run.sh",
       "returns": "object"
     },

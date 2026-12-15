@@ -5,6 +5,7 @@ import json
 import unicodedata
 from uuid import uuid4
 
+import references
 from pana_trick import Fail
 from store import identifier, label, parse, target_for
 
@@ -64,6 +65,9 @@ def find_ref(desk, ref):
 
 
 def verify_ref(db, ref):
+    if isinstance(ref, str) and ref.startswith(("n:", "f:")):
+        references.resolve(db, ref)
+        return
     if not isinstance(ref, str) or not ref.startswith("t:"):
         raise Fail("This shortcut is unavailable.")
     target_for(db, ref[2:])
@@ -115,6 +119,16 @@ class Edit:
             desk.update(settings(self.db, data, desk))
         elif kind == "add":
             result.update(add(self.db, desk, data.get("ref")))
+        elif kind == "relink":
+            entry = locate(desk, data.get("item"))
+            ref = data.get("ref")
+            verify_ref(self.db, ref)
+            if "ref" not in entry or ref[:2] != entry["ref"][:2] or ref[:2] not in ("n:", "f:"):
+                raise Fail("Choose a reference of the same type.")
+            if find_ref(desk, ref):
+                raise Fail("This desk already contains that reference.")
+            entry["ref"] = ref
+            result["focus"] = entry["id"]
         elif kind == "remove":
             desk["items"].remove(locate(desk, data.get("item")))
         else:

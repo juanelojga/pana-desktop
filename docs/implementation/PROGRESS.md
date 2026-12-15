@@ -1,8 +1,8 @@
 # Desks progress
 
-**Current assignment** — 06 · Notes and documents. [Scope and evidence](#installed-trick).
+**Current assignment** — 07 · Desk organization. [Scope and evidence](#installed-trick).
 
-**Next action** — Verify access-controlled references and recovery for moved notes and missing uploads.
+**Next action** — Add explicit local arrangement, one-level stacks, atomic moves, Undo and archiving.
 
 Update this summary and the relevant row at each transition. Follow the [decision rules](EXECUTION.md#human-decisions). Keep completed checkpoints and evidence references available across sessions. A dash means no record yet.
 
@@ -14,8 +14,8 @@ Update this summary and the relevant row at each transition. Follow the [decisio
 | 03 | [Notification inbox](specs/03-notification-inbox.md) | Verified in trick · native gaps | [Dec 14](#decision-log) | [Review 03](#review-03) | — |
 | 04 | [Priority banners](specs/04-priority-banners.md) | Verified in trick · native gaps | [Dec 14](#decision-log) | [Review 04](#review-04) | — |
 | 05 | [Desks home](specs/05-desks-home.md) | Verified in trick · native gaps | [Dec 14](#decision-log) | [Review 05](#review-05) | — |
-| 06 | [Notes and documents](specs/06-notes-and-documents.md) | In progress | [Dec 14](#decision-log) | — | — |
-| 07 | [Desk organization](specs/07-desk-organization.md) | Approved | [Dec 14](#decision-log) | — | — |
+| 06 | [Notes and documents](specs/06-notes-and-documents.md) | Verified in trick · native gaps | [Dec 14](#decision-log) | [Review 06](#review-06) | — |
+| 07 | [Desk organization](specs/07-desk-organization.md) | In progress | [Dec 14](#decision-log) | — | — |
 | 08 | [Rewind](specs/08-rewind.md) | Approved | [Dec 14](#decision-log) | — | — |
 
 ## Decision log
@@ -163,3 +163,19 @@ The verification boundary is the packaged GUI, manifest, SDK calls, actual handl
 `npm test` passed both builds, 6 Python tests and 41 Playwright tests, including Explorer. See `~/.local/share/pana-desktop/reviews/2026-12-14/05/` for `suite.log`, `changes.patch` and `05-{state}-{width}x{height}-{theme}.png`. Reviewed light and dark in Chromium at 1440×900, 1024×768, 768×1024 and 375×812 using synthetic data and the actual package behind an emulated SDK. No physical-device or native host suite.
 
 **Self-review.** Compared the two original theme-aware illustrations with the Cuenca and Studio references, including the unillustrated fallback. The home switch applies inside this installed trick. Operation receipts contain IDs only in the response. Browser storage contains local choices and opaque references. An unacknowledged operation is checked on restart. The host start surface remains unchanged.
+
+### Review 06
+
+2026-12-14 · References, access checks and recovery · Development from `1b42d98` in `codex/desktop-desks`. Approved in the [decision log](#decision-log). Changed src/desktop, com.juanelojga.desktop including reference storage, tests.
+
+| ID | Result | Observation and evidence |
+| --- | --- | --- |
+| 06.1 | Pass in trick | The authorized picker shared a Notepad path and a dated upload across two contexts. Two downloads completed using separate authorizations through an emulated SDK and local HTTP attachment server. No ticket was saved. |
+| 06.2 | Pass in trick | Only an approved, non-sensitive excerpt can be shown after local opt-in. Expiry, guest, removal and offline checks withhold content. See `06-hidden` and `06-references`. |
+| 06.3 | Pass | HTTP 404 and 403 hid protected names. A missing or moved item kept its slot. Relink cancel, failure, retry and success passed. See `06-missing` and `06-relink`. |
+| 06.4 | Pass in trick | An unknown view is rejected. Legacy home uses the same verified request. No external owner has supplied a resumable view so Continue stays hidden. Focus returns after the note request. |
+| 06.5 | Blocked in host | Pending, failed, retried, ready and withdrawn requests passed in `references.spec.js`. A download requires no chat. Opening a note by declared path still needs a Pana card. See `06-pending`. |
+
+`npm test` passed both builds, 8 Python tests and 47 Playwright tests, including Explorer. See `~/.local/share/pana-desktop/reviews/2026-12-14/06/` for `suite.log`, `changes.patch` and `06-{state}-{width}x{height}-{theme}.png`. Reviewed light and dark in Chromium at 1440×900, 1024×768, 768×1024 and 375×812 using synthetic data and the actual package behind an emulated SDK. No physical-device or native host suite.
+
+**Self-review.** Confirmed fresh check before download and redaction after invalidation. No credentials, source bodies or inferred paths enter device state. A ten-minute maximum on owner confirmation bounds the time without a live grant API. The UI removes reference details when hidden and rechecks on return. Physical downloads and a live third-party note were not exercised. Fixed focus recovery on the native overflow reparent, then passed 12 forced-measurement rotation runs.

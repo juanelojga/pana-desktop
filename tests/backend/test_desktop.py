@@ -183,3 +183,67 @@ class DesktopTest(unittest.TestCase):
         self.assertEqual(self.call("workspace")["desks"][1]["items"], second["items"])
         self.edit("add", desk=a, rev=3, ref="t:test.todo", fails=True)
         self.edit("add", desk="unknown", rev=1, ref="t:test.notes", fails=True)
+
+    def supply(self, *items, fails=False):
+        return self.call("supply_references", items=json.dumps(items), fails=fails)
+
+    def test_exact_references_expiry_and_no_credentials(self):
+        self.sync()
+        note = {"kind": "note", "owner": "test.notes", "path": "Travel/Itinerary.md"}
+        file = {"kind": "file", "file": "unique-booking.pdf", "name": "Hotel booking.pdf",
+                "date": "2026-12-01"}
+        for invalid in [{"kind": "view"}, dict(note, path="../no"), dict(note, owner="test.todo"),
+                        dict(file, file="https://invalid/abc"), dict(file, file="x?ticket=secret"),
+                        dict(file, file="x%2f.."), dict(file, date="yesterday"), dict(file, token="secret")]:
+            self.supply(note, invalid, fails=True)
+        self.assertEqual(self.call("workspace")["refs"], [])
+        note_id, file_id = self.supply(note, file)["refs"]
+        self.assertEqual(self.supply(note, file)["refs"], [note_id, file_id])
+        desk = self.edit("create", name="Travel", include=file_id)["desk"]
+        item = self.edit("add", desk=desk, rev=1, ref=note_id)["focus"]
+        self.call("request_open", request="n", id=note_id)
+        self.sync()
+        target = self.call("resolve_request", request="n")["target"]
+        self.assertEqual(target["path"], note["path"])
+        self.assertEqual(target["id"], "test.notes")
+        args = {"desk": desk, "item": item, "ref": file_id}
+        self.call("media_target", **args, fails=True)
+        args["item"] = self.call("workspace")["desks"][0]["items"][0]["id"]
+        target = self.call("media_target", **args)
+        self.assertEqual(target["file"], file["file"])
+        self.assertNotIn("ticket", json.dumps(target))
+        self.call("invalidate_reference", ref=file_id, revision=str(target["revision"]))
+        self.call("media_target", **args, fails=True)
+        self.assertNotIn("Hotel booking", json.dumps(self.call("workspace")))
+        self.supply({"ref": note_id, "available": False})
+        self.call("resolve_request", request="n", fails=True)
+        self.assertNotIn("Itinerary", json.dumps(self.call("workspace")))
+        self.assertEqual(self.call("workspace")["requests"]["n"], "unavailable")
+        self.env["TRICK_CALLER_ROLE"] = "guest"
+        self.supply(note, fails=True)
+        self.call("media_target", **args, fails=True)
+
+    def test_snapshots_are_explicit_short_lived_and_relink_keeps_placement(self):
+        import sqlite3
+        self.sync()
+        note = {"kind": "note", "owner": "test.notes", "path": "Lists/Plan", "excerpt": "Example snapshot"}
+        for extra in ({}, {"approved": True}, {"approved": True, "sensitive": True}):
+            self.supply({**note, **extra})
+            self.assertNotIn("snapshot", json.dumps(self.call("workspace")))
+        ref, = self.supply(dict(note, approved=True, sensitive=False))["refs"]
+        self.assertIn("Example snapshot", json.dumps(self.call("workspace")))
+        desk = self.edit("create", name="My trip")["desk"]
+        placement = self.edit("add", desk=desk, rev=1, ref=ref)["focus"]
+        with sqlite3.connect(Path(self.env["TRICK_APP_SUPPORT"]) / "data.db") as db:
+            db.execute("UPDATE refs SET expires = 0")
+        self.assertNotIn("Example snapshot", json.dumps(self.call("workspace")))
+        self.call("request_open", request="stale", id=ref, fails=True)
+        moved, = self.supply({"kind":"note","owner":"test.notes","path":"New/Plan"})["refs"]
+        self.assertNotEqual(moved, ref)
+        self.edit("relink", desk=desk, rev=2, item=placement, ref="n:missing", fails=True)
+        before = self.call("workspace")["desks"][0]["items"][0]
+        self.assertEqual(before["ref"], ref)
+        self.edit("relink", desk=desk, rev=2, item=placement, ref=moved)
+        self.assertEqual(self.call("workspace")["desks"][0]["items"], [{"id": placement, "ref": moved}])
+        self.sync([APPS[0]])
+        self.assertEqual(self.call("workspace")["refs"], [])

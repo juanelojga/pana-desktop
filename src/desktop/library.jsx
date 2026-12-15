@@ -97,22 +97,31 @@ function Dock({ m, ids }) {
     // OverflowList re-appends the indicator while measuring. Browsers drop
     // keyboard focus on detach, even if the element ends up in the same spot.
     const more = el.querySelector('[data-overflow-indicator]')
-    const edits = new MutationObserver(() => {})
-    edits.observe(el, { childList: true })
-    const recover = (e) => {
-      if (e.relatedTarget) return
-      queueMicrotask(() => {
-        if (document.activeElement !== document.body || !el.isConnected) return
-        if (edits.takeRecords().some((r) => Array.from(r.removedNodes).includes(more))) {
-          const target = more.hidden ? el.nextElementSibling : more
-          target.focus({ preventScroll: true })
-        }
-      })
+    let focused = false
+    const track = () => {
+      focused = true
     }
-    more.addEventListener('blur', recover)
+    const leave = (e) => {
+      if (e.relatedTarget) focused = false
+      else
+        setTimeout(() => {
+          focused = document.activeElement === more
+        }, 0)
+    }
+    const edits = new MutationObserver((records) => {
+      if (!focused || !el.isConnected || document.activeElement !== document.body) return
+      if (records.some((r) => Array.from(r.removedNodes).includes(more))) {
+        const target = more.hidden ? el.nextElementSibling : more
+        target.focus({ preventScroll: true })
+      }
+    })
+    edits.observe(el, { childList: true })
+    more.addEventListener('focus', track)
+    more.addEventListener('blur', leave)
     return () => {
       edits.disconnect()
-      more.removeEventListener('blur', recover)
+      more.removeEventListener('focus', track)
+      more.removeEventListener('blur', leave)
     }
   }, [])
   const manage = (e) => {

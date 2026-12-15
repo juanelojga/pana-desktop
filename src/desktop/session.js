@@ -1,3 +1,4 @@
+import { installReferences, syncReferences } from './media'
 import { installDesks, syncDesks } from './workspace'
 import { installDelivery, reconcileDelivery } from './delivery'
 // The server issues a stable, opaque namespace for this installation.
@@ -28,6 +29,7 @@ export function session(sdk, paint) {
 
   function reset() {
     generation++
+    state.clearAccess()
     state.pages?.clear()
     state.notice = state.deskId = state.expanded = null
     state.selection = []
@@ -106,6 +108,7 @@ export function session(sdk, paint) {
       state.device = readDevice()
     }
     state.data = data
+    syncReferences(state)
     if (state.pending?.sync && data.synced !== state.pending.before) state.pending = null
     if (state.pending?.request) {
       const status = data.requests[state.pending.request]
@@ -145,18 +148,26 @@ export function session(sdk, paint) {
   }
 
   function ask(options) {
-    const { sync, id } = options
+    const { sync, id, references } = options
     const scope = state.data.scope
-    const origin = document.activeElement
+    const origin = options.origin || document.activeElement
     if (state.modal) state.show(null)
     const request = crypto.randomUUID()
     perform(
       async () => {
         let text
-        if (sync) {
+        if (references) {
+          text = `In Pana Desktop (${sdk.id}), help me choose existing Notepad paths and uploads for my desk. Ask which ones if unclear. Verify current owner access, then send only those references with supply_references. No links, copied files or excerpts.`
+        } else if (sync) {
           text = `Update my Pana Desktop (${sdk.id}) library. Check my installed, launchable tricks now and use sync_library with their IDs, names and Hugeicons in launcher order. Do not reorder, install or remove anything.`
         } else {
-          const result = await send('request_open', { request, id })
+          let result
+          try {
+            result = await send('request_open', { request, id })
+          } catch (error) {
+            if (error.userMessage && scope === state.data?.scope) await refresh()
+            throw error
+          }
           if (scope !== state.data?.scope) return
           if (result.status !== 'pending') return refresh()
           text = `In Pana Desktop (${sdk.id}), resolve_request ${request}. Verify current access. Reply with one card to open that exact target, then call card_result for ${request} with status ready, unavailable or failed. Never guess a destination or install anything.`
@@ -164,13 +175,18 @@ export function session(sdk, paint) {
         state.pending = {
           ...options,
           origin,
-          request: sync ? null : request,
-          before: state.data.synced,
+          request: sync || references ? null : request,
+          before: references ? state.data.refSync : state.data.synced,
           status: 'pending',
           since: Date.now(),
         }
         paint()
-        await sdk.notify(text, { showChat: true })
+        try {
+          await sdk.notify(text, { showChat: true })
+        } catch (error) {
+          if (scope === state.data?.scope) state.pending = null
+          throw error
+        }
       },
       () => ask(options),
     )
@@ -207,6 +223,7 @@ export function session(sdk, paint) {
   setInterval(() => {
     if (!document.hidden && !state.busy) refresh()
   }, 10000)
+  installReferences(state)
   installDesks(state)
   installDelivery(state)
   return Object.assign(state, {

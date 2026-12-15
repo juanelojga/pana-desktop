@@ -4,6 +4,7 @@ import { appActions, Launch, Emblem } from './library'
 import { slots, placement } from './workspace'
 import valley from './valley.svg'
 import studio from './studio.svg'
+import { referenceApp, titleOf, RefTile, ReferencePicker } from './references'
 import './desks.css'
 
 const covers = { valley, studio }
@@ -186,7 +187,7 @@ export function place(m, desk, ref) {
 }
 
 function Place({ m, refKey }) {
-  const app = m.app(refKey.slice(2))
+  const app = referenceApp(m, refKey)
   if (!app)
     return (
       <Panel m={m} title="Unavailable">
@@ -237,6 +238,9 @@ function Picker({ m, desk }) {
   )
   return (
     <Panel m={m} title={'Add to ' + desk.name}>
+      <Button icon="file-01" onClick={() => m.show({ type: 'references' })}>
+        Notes and files
+      </Button>
       <Field
         type="search"
         placeholder="Find a trick"
@@ -292,7 +296,7 @@ function Conflict({ m, modal }) {
           </p>
           <ul class="review-items">
             {desk.items.map((i) => (
-              <li key={i.id}>{m.app(i.ref.slice(2))?.name || 'Unavailable'}</li>
+              <li key={i.id}>{titleOf(m, i)}</li>
             ))}
           </ul>
           {change.name && (
@@ -325,11 +329,24 @@ export function DeskDialogs({ m }) {
   if (!modal) return null
   if (modal.type === 'name') return <NameForm m={m} modal={modal} />
   if (modal.type === 'picker' && m.desk()) return <Picker m={m} desk={m.desk()} />
+  if (modal.type === 'references' && m.desk())
+    return <ReferencePicker m={m} desk={m.desk()} choose={place} />
+  if (modal.type === 'relink' && m.desk()) {
+    const item = m.desk().items.find((i) => i.id === modal.item)
+    return item ? (
+      <ReferencePicker m={m} desk={m.desk()} item={item} />
+    ) : (
+      <Panel m={m} title="Unavailable">
+        This placement changed.
+      </Panel>
+    )
+  }
   if (modal.type === 'place') return <Place m={m} refKey={modal.ref} />
   if (modal.type === 'conflict') return <Conflict m={m} modal={modal} />
 }
 
 export function Tile({ m, desk, item }) {
+  if (!item.ref.startsWith('t:')) return <RefTile m={m} desk={desk} item={item} />
   const id = item.ref.slice(2)
   const app = m.app(id)
   const actions = [
@@ -373,7 +390,9 @@ function Board({ m, desk }) {
         </div>
       </div>
       <Cover desk={desk} />
-      <h2 class="major">Shortcuts</h2>
+      <h2 class="major">
+        {desk.items.some((i) => !i.ref.startsWith('t:')) ? 'On this desk' : 'Shortcuts'}
+      </h2>
       {!desk.items.length ? (
         <Empty title="Your desk is empty" actions={<Button onClick={add}>Add a shortcut</Button>}>
           Put an installed trick here to keep it close.

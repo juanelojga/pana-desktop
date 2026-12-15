@@ -42,6 +42,14 @@ trick = Trick([
         history TEXT, created INTEGER NOT NULL DEFAULT (unixepoch())
     );
     """,
+    """
+    ALTER TABLE account ADD COLUMN ref_sync INTEGER NOT NULL DEFAULT 0;
+    CREATE TABLE refs (
+        id TEXT PRIMARY KEY, fingerprint TEXT NOT NULL UNIQUE, kind TEXT NOT NULL, owner TEXT NOT NULL,
+        locator TEXT, title TEXT, uploaded TEXT, excerpt TEXT,
+        expires INTEGER NOT NULL, revision INTEGER NOT NULL
+    );
+    """,
 ])
 
 
@@ -95,7 +103,7 @@ def replace_library(db, items):
                         "icon": icon if re.fullmatch(r"[a-z0-9-]{1,64}", icon) else "grid-view"})
     db.execute("UPDATE account SET library = ?, synced = max(unixepoch(), coalesce(synced, 0) + 1)", (json.dumps(entries),))
     db.execute("""UPDATE requests SET status = 'unavailable'
-                  WHERE target NOT IN (SELECT json_extract(value, '$.id') FROM json_each(?))
+                  WHERE instr(target, ':') = 0 AND target NOT IN (SELECT json_extract(value, '$.id') FROM json_each(?))
                   AND status = 'pending'""", (json.dumps(entries),))
     return {"tricks": len(entries)}
 

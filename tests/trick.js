@@ -4,6 +4,7 @@ import { promisify } from 'node:util'
 import { execFile } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { join, basename } from 'node:path'
+import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 
 const exec = promisify(execFile)
@@ -24,7 +25,13 @@ export const apps = [
   ['Settings', 'settings-01'],
 ].map(([name, icon], i) => ({ id: 'example.' + i, name, icon }))
 
-const sdk = `export function Trick({ id }) {
+const sdk = `// Simulate the SDK stamping only dynamically inserted, same-origin media links.
+new MutationObserver(()=>{
+  for(const a of document.querySelectorAll('a[href^="/api/media/"]')){
+    if(!a.search) a.search="?ticket="+crypto.randomUUID()
+  }
+}).observe(document.documentElement,{childList:true,subtree:true})
+export function Trick({ id }) {
   async function send(path, data) {
     const response = await fetch('/tricks/'+id+'/_api/'+path, {
       method:'POST', body: JSON.stringify(data)
@@ -65,11 +72,37 @@ export const test = base.extend({
       expect(stderr).toBe('')
       return JSON.parse(stdout)
     }
+    let origin = 'https://desktop.test'
+    let server
     const desktop = {
+      async serveMedia() {
+        // Chromium's download manager can bypass page routing. Use a loopback
+        // origin to exercise real attachment requests through the browser.
+        server = createServer((req, res) => {
+          const url = new URL(req.url, origin)
+          const ticket = url.searchParams.get('ticket')
+          if (!url.pathname.startsWith('/api/media/') || !ticket) {
+            res.writeHead(403).end()
+            return
+          }
+          if (req.method === 'HEAD') desktop.mediaChecks.push(ticket)
+          res.writeHead(desktop.media, {
+            'Content-Type': 'application/pdf',
+            'Content-Disposition': 'attachment',
+            'Cache-Control': 'no-store',
+          })
+          res.end('synthetic document')
+        })
+        await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+        origin = 'http://127.0.0.1:' + server.address().port
+      },
       env,
       run,
       call,
       messages: [],
+      media: 200,
+      mediaChecks: [],
+      supply: (...items) => call('supply_references', { items: JSON.stringify(items) }),
       calls: [],
       fail: null,
       drop: null,
@@ -88,9 +121,10 @@ export const test = base.extend({
       },
       async open(target = page, params = '', id = dir) {
         target.on('pageerror', (err) => errors.push(err.stack || err.message))
-        await target.route('https://desktop.test/**', async (route) => {
+        await target.route(origin + '/**', async (route) => {
           const path = new URL(route.request().url()).pathname
           const file = path.slice(('/tricks/' + id + '/').length)
+          if (server && path.startsWith('/api/media/')) return route.continue()
           if (path === '/sdk/trick.v3.js')
             return route.fulfill({ contentType: 'text/javascript', body: sdk })
           if (!path.startsWith('/tricks/' + id + '/')) return route.fulfill({ status: 404 })
@@ -113,15 +147,12 @@ export const test = base.extend({
           if (!file)
             return route.fulfill({
               contentType: 'text/html',
-              body: readFileSync(dir + '/gui/index.html', 'utf8').replaceAll(
-                '{{CP_BASE_URL}}',
-                'https://desktop.test',
-              ),
+              body: readFileSync(dir + '/gui/index.html', 'utf8').replaceAll('{{CP_BASE_URL}}', origin),
             })
           if (file.includes('..')) return route.abort()
           return route.fulfill({ path: join(dir, 'gui', file) })
         })
-        await target.goto('https://desktop.test/tricks/' + id + '/' + params)
+        await target.goto(origin + '/tricks/' + id + '/' + params)
       },
       refresh: (target) =>
         (target || page).evaluate(() =>
@@ -136,6 +167,7 @@ export const test = base.extend({
       await use(desktop)
       expect(errors).toEqual([])
     } finally {
+      server?.close()
       rmSync(home, { recursive: true, force: true })
     }
   },
