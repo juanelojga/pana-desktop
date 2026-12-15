@@ -1,16 +1,16 @@
 # Desks progress
 
-**Current assignment** — 01 · One-action launcher inside the installed Pana Desktop trick. [Scope and evidence](#installed-trick).
+**Current assignment** — 02 · Responsive launcher. [Scope and evidence](#installed-trick).
 
-**Next action** — Test the owner-only library and its card request flow. Keep native limitations separate from trick results.
+**Next action** — Check touch, overflow and rotation.
 
 Update this summary and the relevant row at each transition. Follow the [decision rules](EXECUTION.md#human-decisions). Keep completed checkpoints and evidence references available across sessions. A dash means no record yet.
 
 | ID | Assignment | Status | Approval reference | Latest checkpoint or review | Acceptance reference |
 | --- | --- | --- | --- | --- | --- |
 | 00 | [Host discovery](specs/00-host-discovery.md) | Trick boundary verified | [Dec 14](#decision-log) | [Discovery](#discovery) · [Trick](#installed-trick) | — |
-| 01 | [Launcher](specs/01-launcher.md) | In progress | [Dec 14](#decision-log) | — | — |
-| 02 | [Responsive launcher](specs/02-responsive-launcher.md) | Approved | [Dec 14](#decision-log) | — | — |
+| 01 | [Launcher](specs/01-launcher.md) | Verified in trick · native gaps | [Dec 14](#decision-log) | [Review 01](#review-01) | — |
+| 02 | [Responsive launcher](specs/02-responsive-launcher.md) | In progress | [Dec 14](#decision-log) | — | — |
 | 03 | [Notification inbox](specs/03-notification-inbox.md) | Approved | [Dec 14](#decision-log) | — | — |
 | 04 | [Priority banners](specs/04-priority-banners.md) | Approved | [Dec 14](#decision-log) | — | — |
 | 05 | [Desks home](specs/05-desks-home.md) | Approved | [Dec 14](#decision-log) | — | — |
@@ -86,3 +86,18 @@ The local checks used synthetic data and emulated viewports. No local test was s
 | 00.5 | Keep the host composer and system shortcut. Exercise the compiled trick with isolated data at each probe. | Earlier two-theme captures and [shell baseline](ARCHITECTURE.md#staging-baseline). |
 
 The verification boundary is the packaged GUI, manifest, SDK calls, actual handler processes, isolated owner data and observable behavior in staging. The integration harness must stub the Pana transport and external chat delivery locally. Live grants, host-owned preferences and third-party subscriptions need separate evidence. The native-only criteria remain open.
+
+### Review 01
+
+2026-12-14 · Device favorites and library · Development from `7a9c589` in `codex/desktop-desks`. Approved in the [decision log](#decision-log). Changed src/desktop (formerly src/intro), com.juanelojga.desktop, tests, package files, Vite config, README and ignore rules.
+
+| ID | Result | Observation and evidence |
+| --- | --- | --- |
+| 01.1 | Pass | Pin, move, reload and unpin leave ordered library data and the second device untouched. See `launcher.spec.js` and `01-library`. |
+| 01.2 | Blocked in host | The same validated request handles both entry points including a trick without links. Dismiss restores focus. Direct one-step launch and native return require a host launcher API. |
+| 01.3 | Blocked in host | Partial search, keyboard selection, one card request and Escape passed. See `01-search`. Global Ctrl/Cmd+K stays with Pana. Native focus and shortcut tests are outside this package. |
+| 01.4 | Pass in trick | Server checks the library on request and resolution. Unavailable pins are neutral after refresh. Storage retry, denied access and account isolation passed, including `01-offline`. Pana must check live grants before sending a card. |
+
+`npm test` passed both builds, 2 Python tests and 12 Playwright tests, including Explorer. See `~/.local/share/pana-desktop/reviews/2026-12-14/01/` for `suite.log`, `changes.patch` and `01-{state}-{width}x{height}-{theme}.png`. Reviewed light and dark in Chromium at 1440×900, 1024×768, 768×1024 and 375×812 using synthetic data and the actual package behind an emulated SDK. No physical-device or native host suite.
+
+**Self-review.** Fixed a focus race between the dropdown and its tooltip. Reviewed the empty, populated and keyboard Edit states against the rail mockup. The label explicitly describes a request to Pana. New handler and device data contain no access links. Preserve the original Pana launcher and chat.

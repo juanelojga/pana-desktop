@@ -1,0 +1,199 @@
+body {
+  background: var(--pana-color-background-body);
+  color: var(--pana-color-text-primary);
+  overflow-wrap: anywhere;
+}
+.shell {
+  --gutter: var(--pana-space-6);
+  display: grid;
+  grid-template-columns: 204px minmax(0, 1fr);
+  min-height: 100dvh;
+}
+.workspace,
+.loading {
+  min-width: 0;
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
+  padding: var(--gutter, var(--pana-space-6));
+  padding-bottom: calc(3 * var(--pana-space-8) + var(--pana-space-4) + env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--pana-space-4);
+  align-content: start;
+}
+.bar,
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--pana-space-2);
+  min-width: 0;
+}
+.bar {
+  justify-content: space-between;
+}
+.wrap {
+  flex-wrap: wrap;
+}
+.quiet,
+.hint,
+.app-label {
+  font-size: var(--pana-font-size-secondary);
+  line-height: var(--pana-font-line-height-secondary);
+}
+.quiet,
+.hint {
+  color: var(--pana-color-text-secondary);
+}
+.hint {
+  padding: var(--pana-space-4) var(--pana-space-2);
+}
+.hint p {
+  margin-top: var(--pana-space-1);
+}
+.library,
+.favorites {
+  min-width: 0;
+}
+.library > .quiet {
+  margin: var(--pana-space-1) 0 var(--pana-space-5);
+}
+.filter {
+  max-width: 480px;
+}
+.onboard {
+  min-height: 55dvh;
+  display: grid;
+  align-items: center;
+}
+.favorites {
+  padding: var(--gutter) var(--pana-space-3);
+  border-right: var(--pana-border-width) solid var(--pana-color-border);
+  background: var(--pana-color-background-card-muted);
+}
+.favorites h2 {
+  padding-inline: var(--pana-space-2);
+}
+.pin-list {
+  margin-top: var(--pana-space-4);
+  display: grid;
+  gap: var(--pana-space-1);
+}
+.pin {
+  min-width: 0;
+}
+.grip {
+  display: grid;
+  place-items: center;
+  touch-action: none;
+  cursor: grab;
+  padding: var(--pana-space-2);
+  color: var(--pana-color-text-secondary);
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(139px, 1fr));
+  gap: var(--pana-space-4) var(--pana-space-2);
+  margin-top: var(--pana-space-6);
+}
+.tile {
+  position: relative;
+  min-width: 0;
+  text-align: center;
+}
+.launch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--pana-space-3);
+  border: 0;
+  border-radius: var(--pana-radius-container);
+  background: transparent;
+  padding: var(--pana-space-4) var(--pana-space-2);
+  color: inherit;
+  width: 100%;
+  min-width: 0;
+  cursor: pointer;
+  user-select: none;
+  -webkit-touch-callout: none;
+  text-align: center;
+}
+.launch:focus-visible {
+  outline: var(--pana-focus-ring-width) solid var(--pana-color-focus-ring);
+  outline-offset: var(--pana-focus-ring-offset);
+}
+.launch:disabled {
+  color: var(--pana-color-text-disabled);
+  cursor: default;
+}
+.launch:hover:not(:disabled) {
+  background: var(--pana-color-state-hover);
+}
+.launch:active:not(:disabled) {
+  background: var(--pana-color-state-pressed);
+}
+.emblem {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: var(--pana-radius-20);
+  background: var(--pana-color-background-surface);
+  border: var(--pana-border-width) solid var(--pana-color-border);
+  box-shadow: var(--pana-shadow-xs);
+  flex-shrink: 0;
+}
+.tile .emblem {
+  background: linear-gradient(var(--pana-color-background-surface), var(--pana-color-background-muted));
+}
+.tile .emblem svg {
+  scale: 1.45;
+}
+.app-label {
+  max-width: 100%;
+  font-weight: var(--pana-font-weight-medium);
+}
+.tile .app-label {
+  font-size: var(--pana-font-size-body);
+  line-height: var(--pana-font-line-height-body);
+}
+.tile-actions {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+.compact {
+  flex-direction: row;
+  padding: var(--pana-space-2);
+  text-align: left;
+  border-radius: var(--pana-radius-element);
+  gap: var(--pana-space-2);
+}
+.compact .emblem {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--pana-radius-element);
+}
+.compact .app-label {
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+@media (max-width: 899px) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    --gutter: var(--pana-space-4);
+  }
+  .favorites {
+    border: 0;
+    padding: var(--gutter);
+  }
+  .pin-list {
+    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  }
+  .tiles {
+    grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+  }
+}

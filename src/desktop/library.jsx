@@ -1,0 +1,258 @@
+import { useLayoutEffect, useRef } from 'preact/hooks'
+import { Button, Tool, Empty, Field, Icon, Menu, contextProps } from './ui'
+import welcome from './desk.svg'
+
+export function pins(m) {
+  const ids = Array.isArray(m.device.pins) ? m.device.pins : []
+  return [...new Set(ids.filter((id) => typeof id === 'string'))]
+}
+
+function save(m, ids, message) {
+  if (!m.store({ pins: ids })) return
+  m.update({ error: null })
+  m.toast?.dismiss()
+  m.toast = PanaToast.show({ message, duration: 2400 })
+}
+
+function move(m, id, index) {
+  const next = pins(m)
+  if (!next.includes(id) || index < 0 || index >= next.length) return
+  next.splice(next.indexOf(id), 1)
+  next.splice(index, 0, id)
+  save(m, next, 'Favorite moved')
+}
+
+export function appActions(m, id) {
+  const ids = pins(m),
+    index = ids.indexOf(id)
+  const app = m.app(id)
+  const result = []
+  if (app) result.push({ label: 'Ask Pana to open', run: () => m.ask({ id }) })
+  if (index < 0 && app)
+    result.push({
+      label: 'Pin to favorites',
+      run: () => {
+        if (!m.app(id) || pins(m).includes(id)) return
+        save(m, [...pins(m), id], 'Pinned to favorites')
+      },
+    })
+  if (index >= 0) {
+    result.push({
+      label: 'Unpin',
+      run: () =>
+        save(
+          m,
+          pins(m).filter((key) => key !== id),
+          'Favorite removed',
+        ),
+    })
+    if (index > 0) result.push({ label: 'Move up', run: () => move(m, id, index - 1) })
+    if (index < ids.length - 1) result.push({ label: 'Move down', run: () => move(m, id, index + 1) })
+  }
+  return result
+}
+
+export function Emblem({ app }) {
+  return (
+    <span class="emblem" aria-hidden="true">
+      <Icon name={app?.icon || 'square-lock-02'} size="lg" />
+    </span>
+  )
+}
+
+export function Launch({ m, id, compact = false }) {
+  const app = m.app(id)
+  const name = app?.name || 'Unavailable'
+  return (
+    <button
+      type="button"
+      class={compact ? 'launch compact' : 'launch'}
+      aria-label={app ? 'Ask Pana to open ' + name : name}
+      disabled={!app}
+      aria-disabled={app ? m.busy : undefined}
+      {...contextProps(appActions(m, id))}
+      onClick={() => {
+        if (!m.busy) m.ask({ id })
+      }}
+    >
+      <Emblem app={app} />
+      <span class="app-label" title={name}>
+        {name}
+      </span>
+    </button>
+  )
+}
+
+export function Favorites({ m }) {
+  const ids = pins(m)
+  const root = useRef()
+  useLayoutEffect(() => {
+    if (!m.editing) return
+    const el = root.current
+    const drag = PanaDrag.attach({
+      root: el,
+      itemSelector: '[data-pin]',
+      getId: (row) => row.dataset.pin,
+      lists: () => [{ id: 'pins', el }],
+      itemsIn: () => Array.from(el.querySelectorAll('[data-pin]')),
+      ghostHost: () => el,
+      onDrop: (id, target) => move(m, id, target.index),
+    })
+    return () => drag.destroy()
+  }, [m.editing])
+  return (
+    <nav class="favorites" aria-label="Favorites">
+      <div class="bar">
+        <h2>Favorites</h2>
+      </div>
+      {!ids.length && (
+        <div class="hint">
+          <strong>No favorites yet</strong>
+          <p>Choose Pin to favorites from a trick’s menu.</p>
+        </div>
+      )}
+      <div ref={root} class="pin-list">
+        {ids.map((id, i) => {
+          const app = m.app(id),
+            name = app?.name || 'Unavailable'
+          return (
+            <div class="pin" data-pin={id} key={id}>
+              <div class="bar">
+                <Launch m={m} id={id} compact />
+                {(!app || m.editing) && (
+                  <Tool
+                    label={'Unpin ' + name}
+                    icon="cancel-01"
+                    onClick={() =>
+                      save(
+                        m,
+                        ids.filter((x) => x !== id),
+                        'Favorite removed',
+                      )
+                    }
+                  />
+                )}
+              </div>
+              {m.editing && (
+                <div class="bar">
+                  <span class="grip" aria-hidden="true">
+                    <Icon name="drag-drop-vertical" />
+                  </span>
+                  <Tool
+                    label={'Move ' + name + ' up'}
+                    disabled={i === 0}
+                    icon="arrow-up-02"
+                    onClick={() => move(m, id, i - 1)}
+                  />
+                  <Tool
+                    label={'Move ' + name + ' down'}
+                    disabled={i === ids.length - 1}
+                    icon="arrow-down-02"
+                    onClick={() => move(m, id, i + 1)}
+                  />
+                </div>
+              )}
+            </div>
+          )
+        })}
+      </div>
+    </nav>
+  )
+}
+
+export function Library({ m }) {
+  const list = m.data.library
+  const matches = list.filter((app) =>
+    app.name.toLocaleLowerCase().includes(m.query.trim().toLocaleLowerCase()),
+  )
+  const sync = () => m.ask({ sync: true })
+  return (
+    <section class="library">
+      <div class="bar">
+        <h1 tabIndex="-1" id="all-tricks">
+          All tricks
+        </h1>
+        {list.length > 0 && (
+          <div class="actions">
+            {<Tool label="Refresh tricks with Pana" icon="refresh-01" onClick={sync} />}
+            <Button
+              variant="ghost"
+              aria-pressed={m.editing}
+              onClick={() => m.update({ editing: !m.editing })}
+            >
+              {m.editing ? 'Done' : 'Edit'}
+            </Button>
+          </div>
+        )}
+      </div>
+      {!list.length ? (
+        <div class="onboard">
+          <Empty
+            title="Welcome to your desk"
+            art={
+              <div class="pana-empty-state__art">
+                <img src={welcome} width="360" height="200" alt="" />
+              </div>
+            }
+            actions={
+              <Button variant="primary" icon="grid-view" disabled={m.busy} onClick={sync}>
+                Get my tricks
+              </Button>
+            }
+          >
+            Ask Pana to bring your installed tricks here, then pin the ones you use most.
+          </Empty>
+        </div>
+      ) : (
+        <>
+          <p class="quiet">Choose a trick to ask Pana for an opening card in chat.</p>
+          <div class="filter">
+            <Field
+              type="search"
+              aria-label="Search tricks"
+              placeholder="Search tricks"
+              icon="search-01"
+              value={m.query}
+              onInput={(e) => m.update({ query: e.target.value })}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') {
+                  e.preventDefault()
+                  m.update({ query: '' })
+                }
+                if (e.key === 'ArrowDown') {
+                  e.preventDefault()
+                  document.querySelector('.tiles .launch')?.focus()
+                }
+              }}
+            />
+          </div>
+          {matches.length ? (
+            <div class="tiles">
+              {matches.map((app) => (
+                <div class="tile" key={app.id}>
+                  <Launch m={m} id={app.id} />
+                  <div class="tile-actions">
+                    <Menu label={'Manage ' + app.name} items={appActions(m, app.id)} />
+                  </div>
+                  {m.editing && (
+                    <Button variant="ghost" small onClick={() => appActions(m, app.id)[1].run()}>
+                      {pins(m).includes(app.id) ? 'Unpin' : 'Pin'}
+                    </Button>
+                  )}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <Empty
+              title="No matches"
+              icon="search-01"
+              actions={<Button onClick={() => m.update({ query: '' })}>Clear search</Button>}
+            >
+              Try a different trick name.
+            </Empty>
+          )}
+        </>
+      )}
+    </section>
+  )
+}

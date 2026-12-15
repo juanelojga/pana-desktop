@@ -2,29 +2,37 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Pana Desktop</title>
     <script>
-      // Without a host preference, Pana's tokens follow the system theme.
       function applyTheme(theme) {
         if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme
       }
       applyTheme(new URLSearchParams(location.search).get('theme'))
-      if (parent !== window) {
-        window.addEventListener('message', (event) => {
-          if (event.source === parent && event.data?.type === 'pana:theme') applyTheme(event.data.theme)
-        })
-        parent.postMessage({ type: 'pana:theme-request' }, '*')
-      }
+      window.addEventListener('message', event => {
+        if (event.source === parent && event.data?.type === 'pana:theme') applyTheme(event.data.theme)
+      })
+      if (parent !== window) parent.postMessage({ type: 'pana:theme-request' }, '*')
     </script>
-    <script type="module" crossorigin src="./assets/index-BycibulY.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-2KTLNXet.css">
+    <link rel="stylesheet" href="./assets/style-DdFbTQ1C.css">
   </head>
   <body>
-    <main>
-      <img src="./assets/desk-DVgaRD1k.svg" width="360" height="200" alt="">
-      <h1>Welcome to your desk</h1>
-      <p>This is an early look at Pana Desktop, a home for your favorite tricks, notes, and files.</p>
-    </main>
+    <div id="desktop">
+      <div class="pana-empty-state" role="status" aria-busy="true">Opening your desktop…</div>
+    </div>
+    <script>
+      setTimeout(() => {
+        const status = document.querySelector('#desktop > [aria-busy]')
+        if (status) {
+          status.removeAttribute('aria-busy')
+          status.textContent = 'Desktop could not connect. Refresh this trick in Pana to try again.'
+        }
+      }, 15000)
+    </script>
+    <script type="module">
+      import { Trick } from '{{CP_BASE_URL}}/sdk/trick.v3.js';
+      import { start } from './assets/main-CokbdCRB.js';
+      start(Trick({ id: location.pathname.split('/')[2] }));
+    </script>
   </body>
 </html>

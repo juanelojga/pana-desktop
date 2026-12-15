@@ -1,0 +1,85 @@
+"""One private SQLite database per Pana installation. No user-supplied account IDs."""
+import json
+import re
+
+from pana_trick import Fail, Trick
+
+trick = Trick([
+    """
+    CREATE TABLE account (scope TEXT NOT NULL, library TEXT NOT NULL);
+    INSERT INTO account VALUES(lower(hex(randomblob(16))), '[]');
+    """,
+    """
+    ALTER TABLE account ADD COLUMN synced INTEGER;
+    CREATE TABLE requests (
+        id TEXT PRIMARY KEY, target TEXT NOT NULL, status TEXT NOT NULL,
+        created INTEGER NOT NULL DEFAULT (unixepoch())
+    );
+    """,
+])
+
+
+def require_owner():
+    if trick.env.get("TRICK_CALLER_ROLE") != "owner":
+        raise Fail("Only the owner can use this desktop.")
+
+
+def account(db):
+    return db.execute("SELECT scope FROM account").fetchone()[0]
+
+
+def library(db):
+    return json.loads(db.execute("SELECT library FROM account").fetchone()[0])
+
+
+def parse(value, kind=list, limit=500):
+    try:
+        result = json.loads(value)
+        if isinstance(result, kind) and len(result) <= limit:
+            return result
+    except (ValueError, RecursionError):
+        pass
+    raise Fail("Check the format and try again.")
+
+
+def label(value, length=120):
+    if (not isinstance(value, str) or not value.strip() or len(value) > length
+            or re.search(r"[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]", value)):
+        raise Fail(f"Use a name between 1 and {length} characters.")
+    return value.strip()
+
+
+def identifier(value):
+    if not isinstance(value, str) or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._-]{0,159}", value):
+        raise Fail("Invalid reference.")
+    return value
+
+
+def replace_library(db, items):
+    entries, seen = [], set()
+    for item in parse(items):
+        if not isinstance(item, dict):
+            raise Fail("Provide a list of installed tricks.")
+        key = identifier(item.get("id"))
+        if key in seen:
+            raise Fail("Each trick should appear only once.")
+        seen.add(key)
+        icon = str(item.get("icon", "")).removeprefix("hugeicons:")
+        entries.append({"id": key, "name": label(item.get("name")),
+                        "icon": icon if re.fullmatch(r"[a-z0-9-]{1,64}", icon) else "grid-view"})
+    db.execute("UPDATE account SET library = ?, synced = unixepoch()", (json.dumps(entries),))
+    db.execute("""UPDATE requests SET status = 'unavailable'
+                  WHERE target NOT IN (SELECT json_extract(value, '$.id') FROM json_each(?))
+                  AND status = 'pending'""", (json.dumps(entries),))
+    return {"tricks": len(entries)}
+
+
+def target_for(db, key):
+    for app in library(db):
+        if app["id"] == key:
+            return app
+    raise Fail("This trick is unavailable. Refresh your library.")
+
+
+def requests(db):
+    return dict(db.execute("SELECT id, status FROM requests WHERE created >= unixepoch() - 3600"))

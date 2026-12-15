@@ -1,0 +1,196 @@
+// The server issues a stable, opaque namespace for this installation.
+// Only preferences and opaque IDs belong here, never display names or files.
+export function session(sdk, paint) {
+  let generation = 0
+  let signedOut = false
+  const state = {
+    sdk,
+    data: null,
+    device: {},
+    error: null,
+    busy: false,
+    view: 'library',
+    modal: null,
+    editing: false,
+    pending: null,
+    query: '',
+    paint,
+  }
+
+  function reset() {
+    generation++
+    PanaContextMenu.close()
+    state.toast?.dismiss()
+    state.data = null
+    state.device = {}
+    state.busy = false
+    state.pending = state.modal = state.error = null
+    state.query = ''
+    state.editing = false
+    state.view = 'library'
+    paint()
+  }
+
+  function displayError(message, retry) {
+    state.error = { message, retry }
+    paint()
+  }
+
+  function store(change) {
+    const next = { ...state.device, ...change }
+    try {
+      localStorage.setItem(state.key, JSON.stringify(next))
+    } catch {
+      displayError('Could not save on this device.', () => {
+        if (store(change)) {
+          state.error = null
+          paint()
+        }
+      })
+      return false
+    }
+    state.device = next
+    return true
+  }
+
+  async function refresh() {
+    if (signedOut) return
+    const cycle = ++generation
+    let data
+    try {
+      data = await sdk.query('workspace')
+    } catch {
+      if (cycle !== generation) return
+      reset()
+      displayError('Your desktop is offline. Reconnect and try again.', refresh)
+      return
+    }
+    if (cycle !== generation) return
+    if (!data?.ok || !data.scope) {
+      reset()
+      displayError(data?.error || 'Desktop is unavailable.', refresh)
+      return
+    }
+    if (state.data?.scope !== data.scope) {
+      if (state.data) reset()
+      state.key = 'pana-desktop:' + sdk.id + ':' + data.scope
+      try {
+        state.device = JSON.parse(localStorage.getItem(state.key)) || {}
+      } catch {
+        state.device = {}
+      }
+    }
+    state.data = data
+    if (state.pending?.sync && data.synced !== state.pending.before) state.pending = null
+    if (state.pending?.request) {
+      const status = data.requests[state.pending.request]
+      if (status && status !== 'pending') state.pending.status = status
+    }
+    paint()
+  }
+
+  async function perform(work, retry = () => perform(work)) {
+    if (state.busy || !state.data) return
+    const scope = state.data.scope
+    state.busy = true
+    state.error = null
+    paint()
+    try {
+      await work()
+    } catch (error) {
+      if (scope === state.data?.scope)
+        displayError(error.userMessage || 'Could not connect to Pana. Try again.', retry)
+    } finally {
+      if (scope === state.data?.scope) {
+        state.busy = false
+        paint()
+      }
+    }
+  }
+
+  async function send(name, payload) {
+    const result = await sdk.sendEvent(name, payload)
+    if (!result?.ok) {
+      const error = new Error()
+      error.userMessage = result?.error || 'Could not save the change.'
+      throw error
+    }
+    return result
+  }
+
+  function ask(options) {
+    const { sync, id } = options
+    const scope = state.data.scope
+    const origin = document.activeElement
+    const request = crypto.randomUUID()
+    perform(
+      async () => {
+        let text
+        if (sync) {
+          text = `Update my Pana Desktop (${sdk.id}) library. Check my installed, launchable tricks now and use sync_library with their IDs, names and Hugeicons in launcher order. Do not reorder, install or remove anything.`
+        } else {
+          const result = await send('request_open', { request, id })
+          if (scope !== state.data?.scope) return
+          if (result.status !== 'pending') return refresh()
+          text = `In Pana Desktop (${sdk.id}), resolve_request ${request}. Verify current access. Reply with one card to open that exact target, then call card_result for ${request} with status ready, unavailable or failed. Never guess a destination or install anything.`
+        }
+        state.pending = {
+          ...options,
+          origin,
+          request: sync ? null : request,
+          before: state.data.synced,
+          status: 'pending',
+          since: Date.now(),
+        }
+        paint()
+        await sdk.notify(text, { showChat: true })
+      },
+      () => ask(options),
+    )
+  }
+
+  window.addEventListener('message', (event) => {
+    if (event.source !== parent) return
+    const { type, trick_id } = event.data || {}
+    if (
+      type === 'mano-logout' ||
+      type === 'mano-auth-changed' ||
+      (type === 'mano-access-ended' && (!trick_id || trick_id === sdk.id))
+    ) {
+      signedOut = type !== 'mano-auth-changed'
+      reset()
+      if (signedOut) displayError('This desktop is no longer available.')
+      else refresh()
+    }
+    if (type === 'mano-trick-data-changed' && trick_id === sdk.id) refresh()
+  })
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) refresh()
+  })
+  window.addEventListener('online', refresh)
+  window.addEventListener('offline', () => {
+    reset()
+    displayError('Your desktop is offline. Reconnect and try again.', refresh)
+  })
+  setInterval(() => {
+    if (!document.hidden && !state.busy) refresh()
+  }, 10000)
+  return Object.assign(state, {
+    refresh,
+    store,
+    perform,
+    send,
+    displayError,
+    ask,
+    update(change) {
+      Object.assign(state, change)
+      paint()
+    },
+    show(modal) {
+      state.update({ modal, error: null })
+    },
+    app(id) {
+      return state.data.library.find((item) => item.id === id)
+    },
+  })
+}

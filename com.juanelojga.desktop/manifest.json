@@ -1,7 +1,48 @@
 {
   "id": "com.juanelojga.desktop",
   "name": "Pana Desktop",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "icon": "hugeicons:grid-view",
-  "entrypoint": "gui/index.html"
+  "entrypoint": "gui/index.html",
+  "events": {
+    "sync_library": {
+      "schema": {
+        "items": "string"
+      },
+      "handler": "scripts/run.sh"
+    },
+    "request_open": {
+      "schema": {
+        "request": "string",
+        "id": "string"
+      },
+      "handler": "scripts/run.sh"
+    },
+    "card_result": {
+      "schema": {
+        "request": "string",
+        "status": "string"
+      },
+      "handler": "scripts/run.sh"
+    }
+  },
+  "queries": {
+    "overview": {
+      "params": {},
+      "handler": "scripts/run.sh",
+      "returns": "object"
+    },
+    "workspace": {
+      "params": {},
+      "handler": "scripts/run.sh",
+      "returns": "object"
+    },
+    "resolve_request": {
+      "params": {
+        "request": "string"
+      },
+      "handler": "scripts/run.sh",
+      "returns": "object"
+    }
+  }
 }

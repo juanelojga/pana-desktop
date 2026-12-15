@@ -2,11 +2,9 @@
 
 A standalone Vite frontend built with the [Pana Design System](https://github.com/juanelojga/pana-system-design). The initial screen is a component explorer. It runs locally without a Pana host, SDK, or backend.
 
-## Install the welcome screen in Pana
+## Pana Desktop in Backstage
 
-The [Pana Desktop trick](com.juanelojga.desktop/) opens a read-only introduction. It follows Pana’s theme and stores no data. The Explorer still runs separately.
-
-![Pana Desktop welcome screen](docs/desktop-intro.png)
+The [Pana Desktop trick](com.juanelojga.desktop/) uses Pana’s theme and the owner’s private trick storage. Open Desktop, choose **Get my tricks** and wait for Pana to check the library. Pin with **Edit** or a trick’s menu. Pins are local to each device. Selecting a trick asks Pana for a card in chat. Pana verifies the destination and handles the actual launch. The Explorer runs separately.
 
 When Backstage watches `juanelojga/pana-desktop`, select **Development** (`release/next`) and install **Pana Desktop** (`com.juanelojga.desktop`). The repository includes the built screen, so installation needs no local build.
 
@@ -14,7 +12,7 @@ To test a change before it reaches `release/next`, choose **Preview** and select
 
 If Backstage watches a different repository, you can copy the entire `com.juanelojga.desktop/` folder to that repository’s root to keep its existing update source. See the [Backstage installation guide](https://github.com/juanelojga/pana-system-design/blob/c7f4e4ad675303904c252173b8c78768625aefd6/docs/getting-started.md#6-install-it-on-your-pana).
 
-To change the welcome screen, edit [src/intro/](src/intro/), run `npm run build:trick` after `npm ci`, and commit the resulting `com.juanelojga.desktop/gui/` with the source. Backstage serves these files directly. Run `npm test` to check the packaged screen and the Explorer.
+To change the installed screen, edit [src/desktop/](src/desktop/), run `npm run build:trick` after `npm ci`, and commit the resulting `com.juanelojga.desktop/gui/` with the source. Backstage serves these files directly. For handler changes, regenerate the manifest with `python3 com.juanelojga.desktop/backend/app.py --manifest > com.juanelojga.desktop/manifest.json`. Run `npm test` with Python 3.12+ and Playwright Chromium to check the handlers, packaged GUI and Explorer. See the [implementation guide](docs/implementation/README.md) and [verification log](docs/implementation/PROGRESS.md) for integration limits.
 
 ## Run
 
