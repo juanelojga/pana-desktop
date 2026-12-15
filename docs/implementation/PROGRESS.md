@@ -4,6 +4,8 @@
 
 **Local follow-up** — [Native launch verification](#native-launch-verification) covers the Desktop side of [#12](https://github.com/juanelojga/pana-desktop/issues/12). Live one-click opening awaits the [platform integration](NATIVE-LAUNCH.md).
 
+**Sidebar experiment** — [#11 staging verification](#sidebar-launch-verification) covers one-click opening and return with the optional Chrome extension. The native SDK remains independent.
+
 **Verification** — [Specifications 00–08 in the installed trick](#installed-trick) · [Build and browser results](#development-checks) · [Follow-up verification](#follow-up-verification). Host-only criteria remain open.
 
 Update this summary and the relevant row at each transition. Follow the [decision rules](EXECUTION.md#human-decisions). Keep completed checkpoints and evidence references available across sessions. A dash means no record yet.
@@ -320,3 +322,24 @@ Backstage reported **Up to date** for Pana Desktop on Development at `cd0363d`. 
 **Synthetic evidence.** [Keyboard search, light, 1440×900](evidence/01-sdk-search-1440x900-light.png) · [Desk and touch dock, dark, 375×812](evidence/01-sdk-dock-375x812-dark.png). These show Desktop controls and focus. The SDK assertions establish call counts. Touch was emulated. Local logs, diff and both themes are under `~/.local/share/pana-desktop/reviews/2026-12-15/native-launch-208c/`.
 
 **Live staging · Blocked.** The signed-in staging launcher listed Desktop, Design Showcase and Claude Connector. No live launch, message, deployment or extension trial was performed in this run. The current host, SDK and installed Desktop revisions remain unverified. The handoff has not been sent. Keep #12 open until a compatible platform build passes the [staging checklist](NATIVE-LAUNCH.md#staging-verification), including native permissions, no-link home, usable sessions, toolbar, split and expanded views, Back and return focus.
+
+### Sidebar launch verification
+
+2026-12-15 · America/Guayaquil · [#11](https://github.com/juanelojga/pana-desktop/issues/11) · [Install and reproduce](../../experiments/sidebar-launch/README.md) · Isolated Google Chrome 159.0.8154.58 on Linux, staging, extension 0.2.0. The live Desktop loaded `main-Dpgw7hcU.js`, matching the package at Development `aa3416e`. The exact installed commit, host build and SDK version were not independently exposed.
+
+**Live result.** One All tricks click opened Claude Connector with the correct toolbar. Selecting Usage worked. Design Showcase opened separately and its Controls filter worked. Each observed activation in the launch matrix produced one matching sidebar click and one target frame navigation. No confirmation or chat card appeared. No chat request was initiated by the tester. Internal `request_open` and `notify` counts remain unverified on staging.
+
+| Live check | Outcome |
+| --- | --- |
+| Extension off, then disabled and reloaded after testing | Both tiles showed the [#10 fallback](evidence/11-fallback.png) each time. Cancel dismissed it. |
+| All tricks, search, Favorites | Both targets passed click, keyboard and emulated touch. Search used ArrowDown and Enter. Favorites used Space. |
+| Return to Desktop | [Claude Connector](evidence/11-claude-return.png) and [Design Showcase](evidence/11-design-return.png) returned to All tricks via **← Desktop**. Click, keyboard, expanded view and [touch in the narrow dock](evidence/11-narrow-return.png) worked. [Narrow split view](evidence/11-narrow-design.png) kept Refresh clear of the title. |
+| Close and manual opening | Close dismissed the panel and cleared the extension control. Opening directly through Pana kept the original toolbar. Reopening Desktop starts a fresh frame without restoring the previous search or tile focus. |
+| Context menus and long press | Right click, Shift+F10 and emulated touch hold opened menus without a launch. |
+| Edit apps | The first run exposed a click during focus transfer. After the fix, [the notice](evidence/11-edit-guard.png) appeared with zero sidebar clicks or target navigations. A separate intentional click worked. |
+| Sidebar visibility | A 375 px viewport hid the sidebar and blocked launch. In a visible scrolling sidebar the extension now reveals an off-screen button and verifies that its center can be clicked. |
+| Desk shortcut | Pending live. No test desk was available. No shared desk was created. Both target IDs passed from desk shortcuts offline. |
+
+The test pins were removed, the extension disabled and the isolated profile discarded. No production deployment or Desktop package change. Keep #11 open for the remaining live checks. Physical touch and Edge were not exercised. [#12](NATIVE-LAUNCH.md) still requires platform support.
+
+**Offline checks.** `npm test` passed both builds, 15 backend tests and 75 Chromium tests. `npm run test:sidebar` passed 25 Chromium tests, including absent, duplicate, hidden and disabled targets, session isolation, Edit apps timing, return to both Desktop installations and zero SDK card requests or notifications. The fixture provides the sidebar and SDK while running the packaged GUI and handlers.

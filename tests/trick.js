@@ -124,9 +124,10 @@ export const test = base.extend({
           { key: 'pana-desktop:' + dir + ':' + scope, value: preferences },
         )
       },
-      async open(target = page, params = '', id = dir) {
+      // An embedded Desktop is served inside the host's iframe without navigating the host.
+      async serve(target, baseURL, id = dir) {
         target.on('pageerror', (err) => errors.push(err.stack || err.message))
-        await target.route(origin + '/**', async (route) => {
+        await target.route(baseURL + '/**', async (route) => {
           const path = new URL(route.request().url()).pathname
           const file = path.slice(('/tricks/' + id + '/').length)
           if (server && path.startsWith('/api/media/')) return route.continue()
@@ -152,11 +153,14 @@ export const test = base.extend({
           if (!file)
             return route.fulfill({
               contentType: 'text/html',
-              body: readFileSync(dir + '/gui/index.html', 'utf8').replaceAll('{{CP_BASE_URL}}', origin),
+              body: readFileSync(dir + '/gui/index.html', 'utf8').replaceAll('{{CP_BASE_URL}}', baseURL),
             })
           if (file.includes('..')) return route.abort()
           return route.fulfill({ path: join(dir, 'gui', file) })
         })
+      },
+      async open(target = page, params = '', id = dir) {
+        await desktop.serve(target, origin, id)
         await target.goto(origin + '/tricks/' + id + '/' + params)
       },
       refresh: (target) =>
