@@ -2,7 +2,7 @@
 
 **Current assignment** — Development deployment. [Scope and evidence](#installed-trick).
 
-**Next action** — Check a clean build with Python 3.12, verify the Development merge and observe the installed package in staging.
+**Next action** — Verify the Development merge and observe the installed package in staging. [Build and cross-browser results](#development-checks).
 
 Update this summary and the relevant row at each transition. Follow the [decision rules](EXECUTION.md#human-decisions). Keep completed checkpoints and evidence references available across sessions. A dash means no record yet.
 
@@ -211,3 +211,28 @@ The verification boundary is the packaged GUI, manifest, SDK calls, actual handl
 `npm test` passed both builds, 15 Python tests and 62 Playwright tests, including Explorer. See `~/.local/share/pana-desktop/reviews/2026-12-14/08/` for `suite.log`, `changes.patch` and `08-{state}-{width}x{height}-{theme}.png`. Reviewed light and dark in Chromium at 1440×900, 1024×768, 768×1024 and 375×812 using synthetic data and the actual package behind an emulated SDK. No physical-device or native host suite.
 
 **Self-review.** Corrected the save row under the compact dock and an error dismissal that reverted a checkbox. The pinned upstream package check now recognizes every handler and its documentation. Chat and GUI share the SDK owner role. Desktop holds the temporary proposal and requires explicit review, since the host supplies no chat-only identity or draft service. The harness models the conversation and cards. Live chat delivery is outside this verification.
+
+### Development checks
+
+2026-12-14 · `2ac9da3` compared with `release/next` at `f823c71`. The installed trick ID remains `com.juanelojga.desktop`. Backstage reported Development, automatic updates enabled and the expected repository. Release scope is Development only.
+
+**Standards.** The design snapshot, catalog and release metadata are unchanged. The packaged runtime and generated manifest match. All 15 repository skill definitions and links passed `npm run check:skills`. The upstream `scripts/lib/check.mjs` check from `pana-system-design@c7f4e4a` returned zero errors and warnings in strict mode. No server credentials or live workspace data are in the captures.
+
+**Spec.** Expanded the evidence for menu positions, zoom, landscape and rotation. A fixed popover could separate from its trigger on resize. The desktop wrapper now follows the trigger while open. A second click after an immediate network error in Firefox could send another failed request. Unchanged saves now keep their original identity through Try again. Selection changes clear the stale retry. Both regression tests failed before the fixes and pass afterward.
+
+| Environment and command | Result |
+| --- | --- |
+| Clean archive, Node 24.14.0, Python 3.12.16, `npm ci --no-audit --no-fund` then `npm test` | 15 backend and 65 Chromium tests passed. Both builds succeeded. Rebuilt GUI files match the committed files byte for byte. |
+| `npx playwright test --browser=firefox` | 65 passed on Firefox 159. |
+| `npx playwright test --browser=webkit` | 65 passed on WebKit 27.2 with temporary Ubuntu runtime libraries. |
+
+The extra browser runs emulate Explorer clipboard writes because Playwright cannot grant clipboard read access in those engines. Chromium exercises the real clipboard. Desktop tests exercise real packaged handlers with isolated synthetic data and an emulated Pana SDK. No native host suite, external messages, system push or physical devices are part of these runs.
+
+| Selected review evidence | Device size | Input |
+| --- | --- | --- |
+| [Priority banner, dark](evidence/04-banner-375x812-dark.png) | 375×812 | Text input, no focus change |
+| [Cuenca and favorites, light](evidence/05-home-1440x900-light.png) | 1440×900 | Pointer |
+| [Expanded Studio stack, dark](evidence/07-expanded-768x1024-dark.png) | 768×1024 | Pointer and resize |
+| [Rewind with exclusions, light](evidence/08-draft-768x1024-light.png) | 768×1024 | Checkbox selection and resize |
+
+For the full matrix of 314 screenshots, run `DESK_EVIDENCE="$(mktemp -d)" npm test` with an empty directory outside the tracked package. See also the [original discovery](#discovery), [installed boundary](#installed-trick) and [implementation map](ARCHITECTURE.md#installed-desktop-implementation).

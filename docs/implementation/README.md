@@ -2,6 +2,8 @@
 
 Give people one-action access to installed tricks, control over interruptions and a place to resume work alongside Pana chat. Desks is an optional home inside Pana. A person who never enables it keeps their current start screen.
 
+**Development implementation.** The installed trick and its current verification record are in [Progress](PROGRESS.md#installed-trick). The native host objectives below remain the reference for capabilities that need Pana platform changes.
+
 **Start here.** The first assignment is [00 · Host discovery](specs/00-host-discovery.md). Obtain the Pana host checkout and use the [discovery prompt](EXECUTION.md#host-discovery) when you approve that assignment. This package alone authorizes no work.
 
 ## How to use this package
