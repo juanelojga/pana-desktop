@@ -41,7 +41,7 @@ function pressSidebar(id, started) {
 // Pana replaces the iframe on navigation. Keep the return control in the
 // host toolbar only while the exact launched trick is showing.
 let stopWatching
-function offerReturn(panel, id, desktop) {
+function offerReturn(panel, id, desktop, sharedOrigin) {
   stopWatching?.()
   const back = document.createElement('button')
   back.type = 'button'
@@ -59,6 +59,7 @@ function offerReturn(panel, id, desktop) {
     const frame = panel.querySelector('iframe.app-fullwindow-iframe[src]')
     if (!frame || !panel.classList.contains('visible')) return
     const url = new URL(frame.src)
+    if (sharedOrigin && url.origin !== sharedOrigin) return
     if (/^https:\/\/[a-z0-9-]+\.stage\.dontfuckwithsancho\.com$/.test(url.origin) &&
         url.pathname.startsWith('/tricks/' + id + '/')) return frame
   }
@@ -100,6 +101,20 @@ function offerReturn(panel, id, desktop) {
   update()
 }
 
+// The sidebar keys shares by host and trick. It does not expose the share ID.
+function sharedChannels() {
+  const entries = document.querySelectorAll(
+    '#desktop-tricks-list button.desktop-app-button[data-open-app^="collab:"][data-open-app$="/com.adolfo.channels"]',
+  )
+  if (entries.length !== 1) return
+  const { openApp, appUrl, collab } = entries[0].dataset
+  const host = /^collab:([a-z0-9-]+\.stage\.dontfuckwithsancho\.com)\/com\.adolfo\.channels$/.exec(openApp)?.[1]
+  if (!host || collab !== '1') return
+  const origin = 'https://' + host
+  if (appUrl !== origin + '/tricks/com.adolfo.channels/') return
+  return { key: openApp, origin }
+}
+
 function activate(request) {
   const frame = document.activeElement
   if (!frame?.matches('iframe.app-fullwindow-iframe[src]') || !visible(frame)) return 'missing'
@@ -108,8 +123,10 @@ function activate(request) {
       request.id === source.pathname.split('/')[2]) return 'missing'
 
   const panel = frame.closest('.app-fullwindow')
-  const result = pressSidebar(request.id, request.started)
-  if (panel && result === 'activated') offerReturn(panel, request.id, source.pathname.split('/')[2])
+  const share = request.shared && sharedChannels()
+  if (request.shared && !share) return 'missing'
+  const result = pressSidebar(share?.key ?? request.id, request.started)
+  if (panel && result === 'activated') offerReturn(panel, request.id, source.pathname.split('/')[2], share?.origin)
   return result
 }
 

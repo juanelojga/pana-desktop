@@ -144,7 +144,13 @@
 
   {#snippet footer()}
     {#if target}
-      <Button small variant="ghost" aria-disabled={m.busy} onclick={() => m.launch(target)}>
+      <Button
+        small
+        variant="ghost"
+        data-launch-channels={m.sharedChannels(target) ? 'shared' : 'installed'}
+        aria-disabled={m.busy}
+        onclick={() => m.launch(target)}
+      >
         View all messages <Icon name="arrow-right-01" />
       </Button>
     {/if}

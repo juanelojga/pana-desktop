@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Pana Desktop • Open via sidebar",
-  "description": "Route a click on an installed Pana Desktop trick to its matching native sidebar button on staging.",
-  "version": "0.2.0",
+  "description": "Open installed tricks and shared Channels from Pana Desktop through the native sidebar on staging.",
+  "version": "0.3.0",
   "minimum_chrome_version": "106",
   "background": { "service_worker": "relay.js" },
   "content_scripts": [

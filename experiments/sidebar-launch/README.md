@@ -2,13 +2,19 @@
 
 [Issue #11](https://github.com/juanelojga/pana-desktop/issues/11) · [Verification record](../../docs/implementation/PROGRESS.md#sidebar-launch-verification) · [Independent SDK experiment](../../docs/implementation/NATIVE-LAUNCH.md)
 
-This optional Chrome or Edge extension runs on **Pana staging**. It uses the installed ID of whichever trick you choose. Claude Connector and Design Showcase are the two test cases. The extension is separate from the Desktop build.
+This optional Chrome or Edge extension runs on **Pana staging**. It opens installed tricks and supports shared Channels from the Home widget. The extension ships separately from Desktop.
+
+## Open Channels from Home
+
+Use the updated Desktop and extension v0.3.0 or later. Reload the unpacked extension, then reload Pana with the sidebar visible and **Edit apps** off. In **Home → Channels**, select **View all messages**. For shared Channels, the button appears after a successful preview refresh. Opening Channels sends no chat request.
+
+The button identifies whether Channels is installed or shared. The extension receives no preview text or share ID. For a share, it requires exactly one sidebar entry keyed by `collab:<staging host>/com.adolfo.channels` with a matching trick URL. If more than one share is listed, use Pana’s sidebar to choose the right one.
 
 ```text
-Desktop tile, favorite or desk shortcut
+Desktop tile, favorite, desk shortcut or View all messages
     │  trusted click, keyboard activation or tap
     ▼
-desktop.js   read data-app after Desktop handles long presses
+desktop.js   read data-app or data-launch-channels
     │
 relay.js     validate the Desktop frame and address its tab's top frame
     │
@@ -63,7 +69,7 @@ The last command also works against the checked-in GUI. It launches temporary Ch
 ## Boundaries
 
 - The top frame is restricted to the staging host. Only direct Desktop and Desktop Preview frames on a single staging subdomain handle tiles. The worker checks the sender again. No external service, persistent storage, broad tabs permission or page messaging is required.
-- This depends on `#desktop button.launch[data-app]`, the focused `iframe.app-fullwindow-iframe`, and `#desktop-tricks-list button.desktop-app-button[data-open-app]`. Return uses `.app-fullwindow.visible` and its `.app-fullwindow-chrome` toolbar. Duplicate IDs fail even if one copy is disabled.
+- This depends on `#desktop button.launch[data-app]` or `#desktop button[data-launch-channels]`, the focused `iframe.app-fullwindow-iframe`, and `#desktop-tricks-list button.desktop-app-button[data-open-app]`. Return uses `.app-fullwindow.visible` and its `.app-fullwindow-chrome` toolbar. Duplicate IDs fail even if one copy is disabled.
 - Pana can clear `is-trick-edit` as focus enters the iframe. The relay passes the activation start time so the host script can block a press begun during editing. Timing stays in memory. The extension never reads the launched trick’s contents.
 - When a long sidebar has scrolled past the target, the extension scrolls the list to reveal it. The button's center must then be reachable on screen. A clipped, covered or hidden button prevents launch. If the host ignores scripted clicks, use the native sidebar and report the failed case.
 - Disable the extension when testing [#12](https://github.com/juanelojga/pana-desktop/issues/12). The extension intercepts eligible clicks before Desktop can call the SDK. SDK launches need no sidebar markup.

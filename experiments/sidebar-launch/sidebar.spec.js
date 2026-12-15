@@ -6,13 +6,18 @@ const extension = fileURLToPath(new URL('./extension', import.meta.url))
 const staging = 'https://stage.dontfuckwithsancho.com'
 const origin = 'https://fixture.stage.dontfuckwithsancho.com'
 const [connector, showcase] = launchTargets
+const channels = { id: 'com.adolfo.channels', name: 'Channels', icon: 'message-01' }
+const sharedHost = 'team.stage.dontfuckwithsancho.com'
+const sharedKey = 'collab:' + sharedHost + '/' + channels.id
 
 // Only the host is simulated. The iframe uses the packaged GUI and temporary owner handlers.
 function shell(src) {
   return `<!doctype html>
     <nav id="desktop-tricks-list">
       <button class="desktop-app-button" data-open-app="${new URL(src).pathname.split('/')[2]}">Desktop</button>
-      ${launchTargets.map(({ id, name }) =>
+      <button class="desktop-app-button is-collab" data-collab="1" data-open-app="${sharedKey}"
+        data-app-url="https://${sharedHost}/tricks/${channels.id}/">Shared Channels</button>
+      ${[channels, ...launchTargets].map(({ id, name }) =>
         `<button class="desktop-app-button" data-open-app="${id}">${name}</button>`).join('')}
     </nav>
     <section class="app-fullwindow visible">
@@ -22,10 +27,10 @@ function shell(src) {
     <script>
       window.launches = []
       document.querySelector('nav').addEventListener('click', event => {
-        const id = event.target.closest('button').dataset.openApp
+        const { openApp: id, appUrl } = event.target.closest('button').dataset
         launches.push(id)
         if (document.body.dataset.navigate)
-          document.querySelector('iframe').src = '${origin}/tricks/' + id + '/'
+          document.querySelector('iframe').src = appUrl || '${origin}/tricks/' + id + '/'
       }, true)
     </script>`
 }
@@ -116,14 +121,71 @@ test('both installed IDs launch once from each Desktop entry point', async ({ pa
     await expect(tile(frame, app)).toBeFocused()
     await page.keyboard.press('Enter')
   })
+  await button(frame, 'Home').click()
   await check(app => button(favorites, 'Open ' + app.name).press('Space'))
-  await button(frame, 'Desks').click()
-  await button(frame, 'Open Studio').click()
+  await page.locator('iframe').evaluate((el, id) => el.src += '?desk=' + id, desk)
   await check(app => tile(frame, app).press('Enter'))
   await page.locator('iframe').evaluate(el => el.width = '375')
   await expect(favorites.getByRole('heading')).toHaveCount(0)
   await check(app => button(favorites, 'Open ' + app.name).tap())
 })
+
+async function sharedChannels(page, desktop, open) {
+  await desktop.seedDevice(page, { channels: true })
+  await desktop.call('request_channels', { request: 'test' })
+  await desktop.call('supply_channels', {
+    request: 'test', status: 'ready', share: 'verified-share', items: '[]',
+  })
+  const frame = await open()
+  await button(frame, 'Home').click()
+  return frame
+}
+
+test('View all messages opens shared Channels once and returns to Desktop', async ({ page, desktop, open }) => {
+  const frame = await sharedChannels(page, desktop, open)
+  await page.route('https://' + sharedHost + '/tricks/' + channels.id + '/', route =>
+    route.fulfill({ contentType: 'text/html', body: '<h1>Shared Channels</h1>' }))
+  await page.locator('body').evaluate(el => el.dataset.navigate = 'yes')
+  await button(frame, 'View all messages').click()
+  await expect(frame.getByRole('heading', { name: 'Shared Channels' })).toBeVisible()
+  await button(page, 'Back to Desktop').click()
+  await expect(button(frame, 'View all messages')).toBeVisible()
+  expect(await history(page)).toEqual([sharedKey, dir])
+})
+
+test('View all messages uses the installed Channels entry instead of the SDK or share', async ({ page, desktop, open }) => {
+  const launches = []
+  await page.exposeFunction('testOpenTrick', id => launches.push(id))
+  await desktop.sync([...launchTargets, channels])
+  const frame = await open()
+  await button(frame, 'Home').click()
+  await button(frame, 'View all messages').press('Enter')
+  await expect.poll(() => history(page)).toEqual([channels.id])
+  await expect(frame.getByRole('dialog')).toHaveCount(0)
+  expect(launches).toEqual([])
+})
+
+for (const [reason, change] of [
+  ['missing share', entry => entry.remove()],
+  ['mismatched host', entry => entry.dataset.appUrl = entry.dataset.appUrl.replace('team.', 'other.')],
+  ['multiple shares', entry => {
+    const other = entry.cloneNode(true)
+    other.dataset.openApp = entry.dataset.openApp.replace('team.', 'other.')
+    other.dataset.appUrl = entry.dataset.appUrl.replace('team.', 'other.')
+    other.disabled = true
+    entry.after(other)
+  }],
+]) {
+  test('View all messages avoids a wrong Channels launch with ' + reason, async ({ page, desktop, open }) => {
+    const frame = await sharedChannels(page, desktop, open)
+    await button(page, 'Shared Channels').evaluate(change)
+    const view = button(frame, 'View all messages')
+    await view.click()
+    await expect(frame.getByText(/No matching app/)).toBeVisible()
+    await expect(view).toBeFocused()
+    expect(await history(page)).toEqual([])
+  })
+}
 
 test('Preview opens one simulated target in the originating tab only', async ({ page, open }) => {
   const other = await page.context().newPage()
@@ -141,6 +203,13 @@ test('Preview opens one simulated target in the originating tab only', async ({ 
 
 test.describe('disabled extension', () => {
   test.use({ enabled: false })
+  test('shared Channels keeps its explicit card fallback', async ({ page, desktop, open }) => {
+    const frame = await sharedChannels(page, desktop, open)
+    await button(frame, 'View all messages').click()
+    await expect(button(frame, 'Ask Pana in chat')).toBeVisible()
+    expect(await history(page)).toEqual([])
+  })
+
   test('the installed fallback still offers a card without requesting one', async ({ page, open }) => {
     const frame = await open()
     await tile(frame).click()
