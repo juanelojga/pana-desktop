@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1000 240" fill="none">
+  <title>Andean rooftops</title>
+  <style>
+    svg { --sky:#fcead2; --haze:#f7d9b9; --sun:#ffae66; --ridge:#e4b698; --peak:#ab9186; --hill:#759797; --field:#467977; --tree:#235859; --sand:#ffdea8; --stone:#f5b88d; --clay:#d97251; --roof:#934d3b; --dome:#32677d; --glint:#74a4ae; --window:#624540 }
+    @media (prefers-color-scheme:dark) {
+      svg { --sky:#302f40; --haze:#a2696b; --sun:#f3d0a1; --ridge:#735266; --peak:#514463; --hill:#36435e; --field:#26334b; --tree:#182639; --sand:#c08067; --stone:#955962; --clay:#733e53; --roof:#533447; --dome:#25435d; --glint:#636382; --window:#ffd89c }
+    }
+    .trees {fill:var(--tree)}
+    .sand {fill:var(--sand)}
+    .stone {fill:var(--stone)}
+    .roof {fill:var(--roof)}
+  </style>
+  <defs>
+    <linearGradient id="dawn" x2=".2" y2="1">
+      <stop stop-color="var(--sky)"/><stop offset="1" stop-color="var(--haze)"/>
+    </linearGradient>
+    <linearGradient id="fog">
+      <stop stop-color="var(--sky)"/><stop offset=".19" stop-color="var(--sky)" stop-opacity=".97"/>
+      <stop offset=".55" stop-color="var(--sky)" stop-opacity=".15"/><stop offset=".76" stop-color="var(--sky)" stop-opacity="0"/>
+    </linearGradient>
+    <g id="house">
+      <path class="sand" d="M1 4h39v30H1z"/>
+      <path class="stone" d="M1 4h11v30H1z"/>
+      <path fill="var(--clay)" d="M-1 6 6-1h27l10 7Z"/>
+      <path class="roof" d="M-1 6 6-1l7 7zm13 0h31v2H12z"/>
+      <path fill="var(--window)" d="M4 11h3v5H4zm11 0h4v5h-4zm9 0h4v5h-4zm9 0h4v5h-4zm-18 9h4v5h-4zm9 0h4v11h-4zm9 0h4v5h-4z"/>
+    </g>
+    <g id="block">
+      <use xlink:href="#house" transform="translate(0 12) scale(.9)"/>
+      <use xlink:href="#house" transform="translate(36 3) scale(.87 1.3)"/>
+      <use xlink:href="#house" transform="translate(68 8) scale(1.2 1.1)"/>
+      <use xlink:href="#house" transform="translate(117 14) scale(.7 .9)"/>
+      <use xlink:href="#house" transform="translate(144 0) scale(1 1.4)"/>
+      <use xlink:href="#house" transform="translate(183 7) scale(.95 1.1)"/>
+    </g>
+    <g id="tower">
+      <path class="stone" d="M-28-4h56v69h-56z"/>
+      <path class="sand" d="M-28-4h38v69h-38z"/>
+      <path class="roof" d="M-32-4h64v5h-64zm0 28h64v4h-64Z"/>
+      <path fill="var(--window)" d="M-21 19V10a4 4 0 0 1 8 0v9zm15 0V10a4 4 0 0 1 8 0v9zm21 0V10a4 4 0 0 1 8 0v9z"/>
+      <path fill="var(--dome)" d="M-28-4q2-23 28-36Q26-27 28-4Z"/>
+      <path fill="var(--glint)" d="M-28-4q2-23 28-36Q-15-22-13-4zm22 0 6-36 4 36z"/>
+      <path class="roof" d="M-5-36v-7l5-4 5 4v7z"/>
+      <path stroke="var(--tree)" stroke-width="2" d="M0-45v-14m-5 5H5"/>
+    </g>
+    <g id="grove" class="trees">
+      <ellipse cx="8" cy="41" rx="8" ry="31"/><ellipse cx="25" cy="39" rx="10" ry="39"/><ellipse cx="42" cy="50" rx="9" ry="36"/>
+    </g>
+  </defs>
+  <path fill="url(#dawn)" d="M0 0h1000v240H0z"/>
+  <circle fill="var(--sun)" cx="787" cy="64" r="51"/>
+  <path fill="var(--ridge)" d="M0 129 268 82l82 12 57-21 38 6 59-22 24 8 60-24 83 19 51-14 102 21 49-19 48 11 79-46v227H0Z"/>
+  <path fill="var(--peak)" d="M50 40 295 99l128-10 105 9 146-42 123 26 99-49 39 17 65 18v172H0Z"/>
+  <path fill="var(--hill)" d="m0 71 199 33 128-10 109 26 89-8 83 12 85-46 86 23 92-11 34 8 95-59v201H0Z"/>
+  <path fill="var(--field)" d="m0 119 334 31 126-18 134 23 122-32 99-12 94 7 91-19v141H0Z"/>
+  <g opacity=".86" transform="translate(260 120) scale(.7)">
+    <use xlink:href="#block"/><use xlink:href="#block" x="220" y="5"/><use xlink:href="#block" x="440"/><use xlink:href="#block" x="660" y="9"/><use xlink:href="#block" x="880" y="-5"/>
+  </g>
+  <use xlink:href="#block" x="240" y="139"/><use xlink:href="#block" x="454" y="135"/>
+  <use xlink:href="#block" x="662" y="137"/><use xlink:href="#block" x="868" y="128"/>
+  <use xlink:href="#block" transform="translate(310 166) scale(1.12)"/>
+  <use xlink:href="#block" transform="translate(545 159) scale(1.18)"/>
+  <path class="roof" d="m722 161 52-23h112l44 23v44H722z"/>
+  <path class="sand" d="M722 161h208v57H722z"/>
+  <use xlink:href="#tower" transform="translate(827 108) scale(1.4)"/>
+  <use xlink:href="#tower" transform="translate(767 131) scale(.92)"/>
+  <use xlink:href="#tower" transform="translate(888 131) scale(.92)"/>
+  <path class="roof" d="M736 164h186v4H736z"/>
+  <path fill="var(--field)" d="M0 114q132-9 282 48 196 91 395 51 158-40 223-29 64 4 100-18v74H0Z"/>
+  <use xlink:href="#grove" x="697" y="148"/><use xlink:href="#grove" x="956" y="161"/>
+  <path class="trees" d="M0 139q182 13 371 80 66 14 151 9 122-12 221-1 151 18 257-34v47H0Z"/>
+  <path stroke="var(--tree)" stroke-width="2.2" stroke-linecap="round" d="M612 34q8 0 12 6 4-7 11-7m14-14q6 1 8 4 3-5 8-5m-3 20q6-1 8 3 5-6 10-6"/>
+  <path fill="url(#fog)" d="M0 0h1000v240H0z"/>
+</svg>
