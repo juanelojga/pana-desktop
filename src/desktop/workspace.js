@@ -39,7 +39,11 @@ function pageState(m) {
 }
 
 function restore(view) {
+  const previous = document.activeElement
   requestAnimationFrame(() => {
+    // The user may already be editing the new page before this frame.
+    const active = document.activeElement
+    if (active !== previous && active?.matches('input, textarea, select, [contenteditable]')) return
     const find = (attr, key) =>
       key &&
       Array.from(document.querySelectorAll('[data-' + attr + ']')).find(
