@@ -2,6 +2,7 @@
   "extends": "@tsconfig/svelte/tsconfig.json",
   "compilerOptions": {
     "strict": true,
+    "noUnusedLocals": true,
     "target": "ES2022",
     "isolatedModules": true,
     "noEmit": true,
