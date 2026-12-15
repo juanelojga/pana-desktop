@@ -33,7 +33,11 @@ Use Node.js 22.12 or later and run `npm ci` once to install dependencies.
 
 ### Test Desktop locally
 
+Desktop uses Svelte 5 and strict TypeScript. Start in [App.svelte](src/desktop/App.svelte) for the shell and [features](src/desktop/features/) for individual screens. Shared Pana controls live in [components](src/desktop/components/). The Explorer uses its own JavaScript entry point.
+
 With Python 3.12 or later, run `npm run dev:trick` and open the local URL printed by Vite. Add `?theme=dark` or `?theme=light` to try either theme. Edits in `src/desktop/` reload in the browser.
+
+Run `npm run check` to check Desktop types and Svelte templates. Both `npm run build:trick` and `npm test` run this check before packaging. Vite compiles the Svelte and TypeScript sources into JavaScript automatically. Backstage serves the resulting HTML, CSS, JavaScript and assets directly.
 
 Each server session starts with 12 sample tricks and a temporary SQLite database. The real Python handlers save changes across page reloads. Restarting the server resets the workspace. The mock SDK cannot launch installed tricks or send messages to Pana.
 

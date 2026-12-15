@@ -304,7 +304,7 @@ Backstage reported **Up to date** for Pana Desktop on Development at `cd0363d`. 
 
 ### Native launch verification
 
-2026-12-15 · America/Guayaquil · 01 follow-up · [#12](https://github.com/juanelojga/pana-desktop/issues/12) · Desktop-only work from clean Development `e47b5bc`. Changed [session handling](../../src/desktop/session.js), rebuilt the package (`main-Dpgw7hcU.js`), extended the Playwright fixture and launcher tests, and prepared the [platform handoff](NATIVE-LAUNCH.md). The backend, database, design snapshot and Explorer are unchanged.
+2026-12-15 · America/Guayaquil · 01 follow-up · [#12](https://github.com/juanelojga/pana-desktop/issues/12) · Desktop-only work from clean Development `e47b5bc`. Changed [session handling](../../src/desktop/state/session.svelte.ts), rebuilt the package (`main-Dpgw7hcU.js`), extended the Playwright fixture and launcher tests, and prepared the [platform handoff](NATIVE-LAUNCH.md). The backend, database, design snapshot and Explorer are unchanged.
 
 **Desktop with a simulated SDK**
 
