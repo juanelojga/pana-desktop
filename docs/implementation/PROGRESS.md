@@ -1,8 +1,8 @@
 # Desks progress
 
-**Current assignment** — Development deployment. [Scope and evidence](#installed-trick).
+**Current release** — Pana Desktop 0.2.0 installed on Development. [Deployment checks](#deployment).
 
-**Next action** — Verify the Development merge and observe the installed package in staging. [Build and cross-browser results](#development-checks).
+**Verification** — [Specifications 00–08 in the installed trick](#installed-trick) · [Build and browser results](#development-checks) · [Follow-up verification](#follow-up-verification). Host-only criteria remain open.
 
 Update this summary and the relevant row at each transition. Follow the [decision rules](EXECUTION.md#human-decisions). Keep completed checkpoints and evidence references available across sessions. A dash means no record yet.
 
@@ -236,3 +236,40 @@ The extra browser runs emulate Explorer clipboard writes because Playwright cann
 | [Rewind with exclusions, light](evidence/08-draft-768x1024-light.png) | 768×1024 | Checkbox selection and resize |
 
 For the full matrix of 314 screenshots, run `DESK_EVIDENCE="$(mktemp -d)" npm test` with an empty directory outside the tracked package. See also the [original discovery](#discovery), [installed boundary](#installed-trick) and [implementation map](ARCHITECTURE.md#installed-desktop-implementation).
+
+### Deployment
+
+2026-12-14 · America/Guayaquil · Installed Pana Desktop 0.2.0 on the Development channel only. [PR #7](https://github.com/juanelojga/pana-desktop/pull/7) merged into `release/next` at `c931c12`. Its trick directory matches `2ac9da3`. At 22:03 Backstage reported **Up to date** at that package revision. The install retained its automatic update setting. Production was untouched.
+
+**Clean checkout.** Pulled the merge with `git pull --ff-only origin release/next`. Ran `npm ci --no-audit --no-fund`, `npm run check:skills` and `npm test`. Both production builds, 15 handler tests and 65 Chromium tests passed. The build left no changes.
+
+**Staging.** Opened the installed Desktop with the live SDK and owner session. Checked All tricks, Desks, New desk, Inbox and notification preferences. Canceling an entered name returned focus and left no desk. The browser reported that notifications were blocked. No device permission or account rule changed. The launcher and card requests were tested with isolated transport. The deployment check did not send them to live chat.
+
+| Browser viewport | Available trick area in the light staging shell |
+| --- | --- |
+| 1440×900 | 686×836 |
+| 1024×768 | 478×704 |
+| 768×1024 | 767×904 |
+| 375×812 | 374×692 |
+
+The staging shell shares space with chat. The isolated visual tests use the full specified viewport for the trick, in both themes. The [installed boundary](#installed-trick) still applies to host navigation, system delivery, live access checks and events from other tricks.
+
+### Follow-up verification
+
+2026-12-14 · 01–03 and 08 · Development since `c931c12`. The [deployment check](#deployment) exposed an issue when resizing during dismissal. Comparing the release screenshots revealed a second issue when content above a menu moved. A WebKit run revealed a focus race in Rewind. All three failures were reproduced with isolated data before the fixes.
+
+- `c0949c7` · Closing notification preferences on a phone and immediately widening the viewport could open a fresh dialog or sidebar. The session now honors dismissal before changing layouts. The regression test verifies the sheet stays closed, the scroll lock clears, Inbox receives focus and its expanded state resets.
+- `4214486` · A library refresh could remove its waiting banner and leave the open search menu in the previous position. Desktop now repositions the menu after a render. The test checks its own trigger, viewport bounds, focus and Escape. [Search menu at 1440×900, light](evidence/01-search-1440x900-light.png).
+- `cd0363d` · Rewind could take focus back from the name field if editing started immediately after navigation. Focus restoration now respects a field that was focused in the meantime. Both immediate typing and the original cancel flow passed 12 times each on WebKit, including rejection of a whitespace-only name.
+
+**Self-review.** The fixes change Desktop's presentation and its compiled GUI. No change to the design snapshot, handler contracts, database, library order or saved preferences. Repeated the three affected test files twice in Chromium with 40 passes. Rebuilt all 314 captures at the original sizes in both themes. Compared them with the previous release and inspected all changed captures, including the priority and earlier groups in light and dark.
+
+**Final checks.** Built `cd0363d` from a clean archive with Node 24.14.0 and Python 3.12.16. The packaged GUI matched the committed files byte for byte. The strict trick check reported zero errors and zero warnings. All 15 skill definitions and links passed.
+
+| Command | Result |
+| --- | --- |
+| `npm ci --no-audit --no-fund` and `npm test` | Both builds, 15 backend tests and 68 Chromium tests passed |
+| `npx playwright test --browser=firefox` | 68 passed |
+| `npx playwright test --browser=webkit` | 68 passed |
+
+The [browser test boundaries](#development-checks) are unchanged. The local review at `~/.local/share/pana-desktop/reviews/2026-12-14/review.html` includes the 12 original welcome captures and all 314 screenshots from this build. Each image decoded successfully. The gallery and its ZIP contain only synthetic examples.
