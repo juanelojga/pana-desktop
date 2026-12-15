@@ -2,6 +2,8 @@
 
 A standalone Vite frontend built with the [Pana Design System](https://github.com/juanelojga/pana-system-design). The initial screen is a component explorer. It runs locally without a Pana host, SDK, or backend.
 
+For the proposed native Pana home, see the [Desks proposal and mockups](docs/desks.md) and the [Persistent mode implementation guide](docs/implementation/README.md). The guide starts with discovery in a separate Pana host checkout.
+
 ## Run
 
 Use Node.js 22.12 or later.
