@@ -1,161 +1,173 @@
 # Pana Desks
 
-**Product design proposal · Pana’s main interface · Illustrative data**
+**Design proposal · Desktop and tablet · Illustrative data**
 
-## A desktop for what you’re doing
+## Open a favorite in one action
 
-You remember “Cuenca.” You shouldn’t have to remember whether the hotel booking came from chat, which trick holds your itinerary or where you left the walking route.
+**Proposed Pana home.** Put frequently used tricks within reach and keep important updates visible. A click on Todo Lists should open the installed trick, even if it has never heard of Desks.
 
-![Cuenca with Maps, an itinerary note, a booking PDF, Budget, a Tickets stack and Ask Pana](desks/01-cuenca.png)
+![Proposed desktop with three pinned favorites, Cuenca shortcuts, a note, a PDF and a notification inbox](desks/05-shortcuts.png)
 
-A **desk** gives tricks, documents and notes familiar places together. **Ask Pana** works with items you choose. **Rewind** turns a conversation into a desk. **Stacks** keep related items together without giving them a whole desk.
+### Build on the existing launcher
 
-### Start with what you have
+Keep Pana’s launcher responsible for opening tricks. Use the same installed trick ID, name, icon, permissions and launch behavior from the rail, search and every desk. A shortcut is a reference. It installs nothing and copies no data. Closing a trick returns to the desk and restores focus.
 
-Start with one empty desk. **Add** offers **Trick**, **Document** and **Note**. Pick an installed trick, choose an existing document or attach a file, or write a quick note. A new note goes into Notepad. A new file must finish uploading before its icon appears as saved.
+**Favorites** stay at the top of the rail in the order you choose. **Shortcuts** belong to the current desk. Cuenca can include Todo Lists and Whiteboard while Studio includes Backstage and Design Showcase. Adding a shortcut to another desk leaves the original in place.
 
-Use **New desk** to name another activity. The sidebar keeps your order. The library lists accessible items by type across desks. **Cmd/Ctrl+K** searches titles and trick names, shows where each result lives and offers **Open** or **Show on desk**.
+### Make the first release useful on its own
 
-### Give each desk a purpose
+Start with favorites, one-click opening and a way to find everything else. Keep **All tricks** available and preserve the existing launcher order. Add notification controls for participating tricks next. The organizer can follow independently. A separate trick alone can’t deliver the one-click launch shown here.
 
-**Studio** brings Trick Builder, Backstage and Showcase together with a design brief and launch notes. **Everyday** keeps Calendar, Tasks, Budget and Habits beside a grocery list. **Cuenca** opens Budget at Trip expenses while Everyday opens it at This month.
+## The same tricks on a tablet
 
-## Ask Pana about selected items
+**Proposed touch layout.** A tap opens a trick. A long press opens its menu. The dock beside the composer holds the same favorites as the desktop rail.
 
-Select **Hotel booking.pdf** and **Itinerary**, then choose **Ask Pana**. “Check the hotel booking and add check-in to Friday’s plan.” The note stays open beside the conversation.
+![Tablet layout with a long-press menu for Routines, a dock and the existing Pana composer](desks/09-touch.png)
 
-![Pana showing the selected sources, a booking reference and a proposed edit to the itinerary](desks/02-ask-pana.png)
+### Add an existing trick
 
-### Make the scope visible
+Open **All tricks**, hold Routines and choose **Pin to favorites**. It appears in the dock on every desk. Choose **Add to desk** to place it on just one desk. Removing the shortcut leaves the original trick installed. Pinning never turns on alerts.
 
-Show selected items above the message with a remove control on each. With no selection, ask which booking to use if several match. Don’t attach every file on a desk. The selection identifies extra sources for this request. Pana may also see the open trick through its existing screen context.
+### Keep the layout predictable
 
-### Show the result before changing the note
+Keep icons in their saved order when rotating or resizing. Preserve empty slots. Show overflow in **More** without dropping favorites or rewriting the desktop layout. Offer the same menu through **Edit**, right-click and keyboard controls. This is an in-Pana dock. Native iPad Home Screen integration is outside the proposal.
 
-Pana proposes **15:00 · Check in at Casa Río** and identifies the booking as its source. **Update note** writes through Notepad and refreshes the open view. Cancel leaves the note alone. If the note changed in the meantime, show the latest version and ask the person to review the change again.
+## Choose what deserves attention
 
-If Pana can’t read the PDF, say so and offer to use selected text. If the trick can’t edit notes, offer a draft to copy. Never mark an edit complete until the trick confirms it.
+**Proposed host settings.** Give each trick separate controls. You can keep Todo Lists one tap away and hear nothing from it, or surface only approaching deadlines.
 
-### Let people ask for more
+![Dark mode preferences for Todo Lists, with separate settings for due tasks, list updates, sound and privacy](desks/06-preferences.png)
 
-“Show what’s due today” reads from Tasks. “Make a packing list from this plan” previews a new note. “Check my trip tasks every morning” opens a routine draft with its schedule and sources. Saving a desk never starts a routine. Scheduled work stays visible and pausable in **Routines**.
+### Three choices for each supported event
 
-## Turn a conversation into a desk
+**Priority** brings the alert to the top of the inbox and can show a banner. **Inbox only** keeps a record without interrupting work. **Off** skips that event. In this example, due tasks are priority, list changes go to the inbox and completed tasks are off.
 
-Say **“Save this as a desk”** or choose it in the chat menu. Rewind suggests the items that mattered in the conversation and lets you decide what belongs together.
+### Show only what the trick can provide
 
-![Reviewing suggested tricks, a note and a document before saving the Cuenca desk](desks/03-rewind.png)
+Pana needs an explicit source trick and event type to offer these controls. Don’t infer priority from chat text. A trick without events keeps its normal launcher and chat behavior. Explain why detailed options are unavailable and offer an existing Pana reminder where useful.
 
-### Review what will open
+### Keep private details private
 
-Change the name, remove items or choose a different destination. Maps can open Walking route only if it supports that link. Otherwise show **Home**. A note needs a resolvable Notepad path, and the booking needs an accessible file reference. Leave unavailable items unchecked with a reason.
+Unread counts, desktop banners, sound and preview text are independent settings. Default to silent delivery and hidden details. The preview responds immediately. Changes affect future alerts. Turning off a banner leaves the underlying task, chat and routine intact.
 
-If two notes fit, ask which to keep. If nothing can open, offer **Add items** or **Create empty desk**. Leave **Link to this conversation** off by default. Turning it on adds **Open chat** to the desk.
+## Act without losing your place
 
-### Save without losing the conversation
+**Proposed priority banner.** You’re arranging the morning route in Whiteboard. A Todo Lists deadline approaches. You can open the task or continue working.
 
-**Save desk** creates the desk and its placements together. Stay in chat with **Cuenca saved** and **Open desk**. Cancel discards the preview. On failure, keep edits and let the person retry without creating duplicates. If Cuenca exists, offer to add the reviewed items or name a separate desk. Preserve occupied slots and ask before changing a saved view.
+![A private priority banner above the chat next to Whiteboard, with Open task and Snooze actions](desks/08-banner.png)
 
-Rewind stores references. Opening a desk shows the latest accessible content. It never copies the transcript or replays actions. Deleting the conversation removes the shortcut. Items that depended on the chat for access may become unavailable.
+### One notification, several ways to find it
 
-## Keep things where you put them
+The banner, rail badge and inbox refer to one event. Use a stable event ID to collapse retries. Opening the alert marks that event read after successful navigation. Opening a trick from the rail leaves its other unread alerts alone. **Mark all as read** changes the inbox state only.
 
-“Put my design tricks together and keep Notepad in my dock.” Pana previews a Design stack on Studio and one global pin. Review the members and destination, then **Apply** or **Cancel**.
+**Open task** appears only with a supported, authorized destination. Otherwise label the button **Open Todo Lists** and go to the trick’s normal start screen. A revoked destination must never expose a cached task title or bypass access checks.
 
-![Studio in dark mode with an open Design stack, a launch note, a brief, a live Tasks icon and Undo](desks/04-studio.png)
+### Quiet by design
 
-### Move, add or pin
+Dismissing the banner leaves the alert in the inbox. **Snooze 10 min** postpones this banner only. Skip the repeat if the task is already resolved. Avoid a second banner for the same Pana reply. Respect device notification permissions and quiet hours. Announce updates without stealing keyboard focus.
 
-**Move to desk** takes the item and its saved view to another desk, leaving a gap. Drag onto a desk name or use **More**. **Add to desk** leaves the original in place and adds another reference. Editing the same note from either desk updates one source. **Remove from desk** only removes the reference.
+## What works in Pana now
 
-**Pin to dock** keeps a favorite on every desk. A pinned trick opens that desk’s saved view, even inside a stack. Without one, it opens trick home. Pin a specific document or note to open that exact item everywhere. A pinned Notepad trick and a pinned itinerary have different labels.
+**Existing behavior, illustrated.** Put a trick near the top of the rail for quick access. Ask Pana for a specific reminder with a trick card. The example task list and conversation are fictional.
 
-### Preserve the layout
+![Illustration of a reordered launcher with Todo Lists open beside a Pana reminder and tappable card](desks/07-today.png)
 
-In **Arrange**, select items and choose **New stack**. Put the stack in the first selected slot and leave the other slots empty. Preview up to four members and a count. Allow mixed contents and one level of grouping. **Ungroup** previews the free slots it will use.
+### Find and open a trick
 
-Drop on an empty slot or choose **Swap** for an occupied one. Dropping on a desk name appends the item. Offer **Undo** after a move or approved reorganization. A failed save keeps the previous layout. Newly installed tricks wait in **Unplaced** until added to a desk.
+On desktop, choose the pencil for **Edit apps** and drag favorites near the top of the existing rail. The host stores one launcher order. This is reordering, so another edit can move them again.
 
-## Pick up where you left off
+In staging, **Ctrl+K** opened search. Typing part of “Design Showcase” and clicking its result opened the installed trick. Clicking its visible rail icon also opened it directly. Enter by itself did not open the result in that test. Keep the existing search shortcut available from inside tricks.
 
-Open Itinerary from Cuenca and follow a link to Packing list. Switch to Studio, then come back tomorrow. **Continue · Packing list** resumes your work. The Itinerary icon still opens the itinerary.
+### Get a reminder today
 
-### What opens on return
+“Remind me at 4:30 PM to confirm the airport pickup. Include a card for Todo Lists.” A reminder can arrive in Pana chat. Pana reports that its replies can also trigger permitted push notifications under Pana’s name. Delivery to a specific device was not tested. Current push messages do not provide the per-trick controls shown earlier.
 
-| Entry point | Result |
-| --- | --- |
-| Desk | Show the saved layout. Restore focus to the last used item when possible. On restart, return to the last active desk. |
-| Trick | Open its saved starting view. Navigation never changes this choice. **Set as starting view** updates it for this desk alone. Back from a linked detail leads to the trick’s list. |
-| Note | Open the specific record in its owning trick. Several different notes from the same trick can sit side by side. |
-| Document | Open the referenced file in an available viewer. Label **Download** when that is the only supported action. Return to a page only if the viewer supports it. |
-| Continue | Resume the last visit if it supplied a valid target. Otherwise hide the action. Clear it when the originating placement leaves this desk. |
+## A desk for unfinished work
 
-### Living icons
+**Optional organizer trick.** Desks can keep a set of references beside Pana chat before the host gains native desk support. The launcher rail stays available for direct access.
 
-Tasks can show **3 due today**, a note can show its first lines and a PDF can show its cover. Reserve space so updates never move icons. Offer a per-item preview setting and a global off switch. Hide sensitive previews by default. Drop expired summaries and cached thumbnails when access changes.
+![Cuenca organizer with an itinerary, hotel booking, Tickets stack and trick references beside chat](desks/01-cuenca.png)
 
-### When something goes missing
+### Keep references to the original items
 
-If a trick’s starting view disappears, open its home with **Choose another view**. For a missing document or note, keep its slot with **Item unavailable** and offer **Relink** or **Remove from desk**. Notepad links use paths. After a move, use the new path when known or ask to relink. Never substitute a file with a similar name. Hide stale details. For a connection failure, offer **Retry**.
+Show Notepad notes by path and user-uploaded files by name and date. **Download** uses Pana’s authorized media link. A booking PDF stays a document. The organizer does not need to import it into Notepad. Keep tickets and notes together in a mixed stack.
 
-### Finish a temporary desk
+A note preview can be a user-approved excerpt saved with the desk. Treat it as a snapshot. Hide it if access cannot be verified. Keep previews off for sensitive content and never store access tickets as permanent links.
 
-Mark Cuenca **Temporary** to surface **Finish desk**. Confirm before archiving. Stop previews, hide the desk and return to the previous active desk or an empty start. Archive preserves positions, stacks and references. **Restore** rechecks access. Archiving leaves sources and dock pins intact. Show any related routines and offer to pause them separately.
+### Resume honestly
 
-### What the desk remembers
+Restore the last desk, stack membership, focus and item positions. A shortcut may offer a declared starting view. Show **Continue** only when the owning trick supplies a valid destination. A screen description is insufficient to recreate navigation or recover unsaved work. Each existing trick keeps responsibility for its records and drafts.
 
-Keep desk order, archive state, optional chat links, dock order and the last active desk per person. Each placement records its slot, stack, source reference and optional starting view. Keep focus and Continue separate. Recheck access before use. Store references only, excluding credentials, temporary media tickets and content.
+## Turn chat into a desk
 
-## What Pana can do today
+**Proposed Rewind flow.** Say “Save this as a desk.” Pana suggests items from the conversation. A review card opens a draft in Desks using a declared link.
 
-Pana checked its staging host and trick documentation on 14 December 2026. It can change individual tricks and the order of the existing launcher. The full design requires changes to Pana’s main interface.
+![Cuenca review with seven selected items and the original conversation still visible](desks/03-rewind.png)
 
-### Capability check
+### Review before saving
 
-| Area | What Pana reported | What the design adds |
+Choose the name, check each item and remove anything private or irrelevant. Pana supplies candidate trick names and note paths through chat. The organizer should not depend on undocumented access to another trick’s data. Keep unavailable items unchecked with a reason.
+
+Cancel discards the draft. Save commits the selected references and positions together. A retry must not create another desk. If Cuenca exists, show what would be added and preserve existing positions. Saving never replays earlier actions, enables a routine or copies the conversation.
+
+### Come back later
+
+The new trick would declare a desk ID parameter, validate ownership and use its own queries and events for chat and screen edits. Pana can then send a card that opens that desk. Treat a missing desk as unavailable and return to the desk list. A chat shortcut should never confer new access.
+
+## Where a shortcut needs the host
+
+**Organizer limitation.** A standalone trick has no supported way to open another trick directly. A person who just wants Notepad should be able to click its existing rail icon immediately.
+
+![Itinerary selected in Desks with Ask Pana to open and the resulting Notepad card in chat](desks/02-ask-pana.png)
+
+### Opening a specific note from an organizer
+
+Select Itinerary and choose **Ask Pana to open**. Desks can notify Pana of the requested reference. Pana resolves the Notepad path and replies with a card. Tapping the card opens the note. Show a pending state until the response arrives. If the note moved, ask to relink it. Never guess from a similar filename.
+
+### Opening the same note from native Desks
+
+With launch handling in Pana itself, selecting Itinerary can go directly through the existing declared-link mechanism. Use the same validation as a chat card. Older tricks without links still open at home. The person needs no new account, extra installation or duplicate copy of the trick.
+
+### Missing files
+
+For a missing upload, keep the slot, remove the preview and show **File unavailable** with **Ask Pana** or **Relink**. A stored file reference is not an archival guarantee. Pana reported different retention for generated files and user uploads, and limits on guest access.
+
+## Organize without rearranging
+
+**Optional organizer trick.** Studio groups design tools while keeping a note and brief in their familiar places. A pin inside this organizer stays local to Desks.
+
+![Dark Studio desk with a Design stack open and a chat explanation of faster launcher access](desks/04-studio.png)
+
+### Move, group and undo
+
+**Move to desk** transfers a placement and leaves a gap. **Add to desk** creates another reference. If the item is already there, reveal it and ask before replacing its saved view. Keep both layouts unchanged on failure. Offer **Undo** after a successful move or approved conversational edit.
+
+Group selected items at the first selected position. Preview the free slots before ungrouping. Keep stacks one level deep. Newly installed tricks appear in the existing launcher and can be offered under **Unplaced**. Never move other icons to accommodate them.
+
+### Finish a desk
+
+A temporary desk offers **Finish desk**. Confirm before archiving. Retain layout and source references, stop previews and recheck access on restore. Keep global favorites, installed tricks and the original files intact. Ask separately before pausing any related routine.
+
+## Compatibility and release checks
+
+This proposal reuses Pana’s installed tricks. Basic launch is the common behavior. Deep links, resumable views and event-specific alerts depend on what each trick supports.
+
+### Compatibility by capability
+
+| Existing capability | Reuse | Fallback or addition |
 | --- | --- | --- |
-| Tricks | Pana can change a trick’s UI, backend, queries, events and links. It cannot edit the host shell. | An activity desktop in the host, or a smaller organizer that runs as a trick. |
-| Layout | Pana can list installed tricks and change one flat launcher order that syncs across devices. | Desk layouts, mixed stacks and a persistent dock. Keep the global order intact. |
-| Notes | Notepad supports create, edit, list, search, move and delete. A chat card can open a note by path. | Put notes directly on a desk, show selected sources and review changes beside the note. |
-| Documents | Pana can read and quote chat PDFs. Notepad handles Markdown, HTML and images. It cannot edit PDFs in place. | A file library. Page citations and durable access to chat files remain unverified. |
-| Return | Cards can open views through parameters a trick declares. Pana can see a text snapshot of the open trick. | Rewind, cross-trick references and a way to restore the last view. A text snapshot cannot restore navigation. |
-| Routines | Pana can pause and resume routines. A trick can display its own summaries. | Associate routines with desk items. Live launcher badges require host support. |
+| Installed launcher entry | Use Pana’s normal open action and current permissions for any launchable trick. | The host adds favorites and desk placement. Preserve the global launcher order. |
+| Declared view parameters | Use the trick’s own validation and navigation. Notepad accepts a path. | Open trick home when no view is supported. If an item is missing, say so. |
+| Chat and routines | Use Pana’s existing composer, cards and pausable routines. | A trick notifying Pana does not itself send a user-facing push. |
+| User uploads | Use authorized media links. Check availability on each open. | No access means no preview. Offer relinking. |
+| Structured events | Reuse existing event data where its meaning and source are known. | Add opt-in notification categories and host delivery. Never invent a badge from a generic data refresh. |
 
-### Duplicate items
+### Verify before release
 
-Allow one launcher per trick and one reference per distinct note or document on each desk. Reveal an exact duplicate. If a move would replace a starting view, show both destinations and ask before committing either change.
+Test one existing trick with no links, Notepad by path, a shared trick with revoked access and an unavailable file. Compare opening from a favorite with opening from the current rail. Both should reach the same trick with the same permissions in one action. Check that rearranging, switching desks and rotating the display leave the original data intact.
 
-### Confirmation
+For alerts, test a duplicate, a muted category, an expired link, hidden previews and denied system notification access. Verify keyboard and touch alternatives, focus return, both themes and reduced motion. Follow the [Pana Design System](../public/design/DESIGN.md).
 
-Pana reports that sharing tricks, sending messages to others, installing from links and high-risk browser actions require confirmation. Saving a desk does none of these. Reviewing a layout or a note edit is an additional design choice.
+### Evidence and limits
 
-### Platform references
-
-The [Explorer](../README.md) runs without a host. See the upstream [frontend guide](https://github.com/juanelojga/pana-system-design/blob/c7f4e4ad675303904c252173b8c78768625aefd6/docs/frontend.md#7-deep-links) for navigation, context and media, the [backend guide](https://github.com/juanelojga/pana-system-design/blob/c7f4e4ad675303904c252173b8c78768625aefd6/docs/backend.md#5-how-the-gui-and-the-agent-call-it) for queries, events and routines, and the [example Notes manifest](https://github.com/juanelojga/pana-system-design/blob/c7f4e4ad675303904c252173b8c78768625aefd6/examples/com.example.notes/manifest.json) for the sample trick, which differs from Notepad.
-
-## How we’ll know it works
-
-Give someone the trip conversation. Ask them to save the items they need, switch to Studio and return tomorrow to update the itinerary. Watch whether they can predict what each item will open.
-
-### Test the idea inside a trick first
-
-Pana recommends a **Desks trick** that owns its groups, slots and references. Use its own queries and events so chat and the interface can edit the same layout. Start with Notepad paths and supported trick links through chat cards. Verify direct cross-trick launching and durable file access before promising either. Keep unsupported items out of the saved set and explain why.
-
-The full design still belongs in the host. Bring the dock, cross-trick references, live icons and Continue into the shell once those capabilities exist. Sharing desks and restoring entire windows are out of scope.
-
-### Acceptance checks
-
-| Scenario | Pass condition |
-| --- | --- |
-| Save from chat | Exclude Budget and cancel. Nothing changes. Repeat and save. A retry creates one desk with Maps, the itinerary and the booking. |
-| Work with Pana | Remove the PDF from the selected sources. Pana does not fetch it for the request. With access restored, a proposed edit identifies its source. Cancel leaves the note unchanged. |
-| Return to work | Continue opens Packing list and Itinerary opens the original note. Budget opens Trip expenses on Cuenca and This month on Everyday. |
-| Preserve positions | Group tricks, undo, resize and reload. Slots, gaps and membership survive. One global Notepad pin remains. |
-| Recover gracefully | Revoke file access and restore an archived desk. The file has no stale preview. Other items open normally. |
-| Use the keyboard | Create a desk, move a document to a chosen slot, group it with a note and ask Pana about both without dragging. |
-
-### Interaction and accessibility
-
-Follow the [Pana Design System](../public/design/DESIGN.md). Use SideNav with the current desk marked, a named launch button and a separate More menu per item. Include **Choose position**. The [Drag component](../public/design/components/drag/README.md) handles lists. The host must map pointer positions to grid slots. Announce moves and return focus after closing an overlay with Escape.
-
-Use a side panel to keep chat and its sources visible together. On narrow screens, use BottomSheet for navigation and review. Preserve reading order without overwriting saved positions. Keep the dock reachable, support both themes and respect reduced motion.
+The desktop rail, split view, expanded view and search were inspected on staging on 14 December 2026. Pana reported checking host code and trick docs. See the [frontend guide](https://github.com/juanelojga/pana-system-design/blob/c7f4e4ad675303904c252173b8c78768625aefd6/docs/frontend.md#7-deep-links) for link and media behavior and the [backend guide](https://github.com/juanelojga/pana-system-design/blob/c7f4e4ad675303904c252173b8c78768625aefd6/docs/backend.md#5-how-the-gui-and-the-agent-call-it) for shared queries and events. The [Explorer](../README.md) runs without a Pana host. The screens are mockups. No live integration, exhaustive trick compatibility test or physical iPad test was performed.
