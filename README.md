@@ -2,6 +2,20 @@
 
 A standalone Vite frontend built with the [Pana Design System](https://github.com/juanelojga/pana-system-design). The initial screen is a component explorer. It runs locally without a Pana host, SDK, or backend.
 
+## Install the welcome screen in Pana
+
+The [Pana Desktop trick](com.juanelojga.desktop/) opens a read-only introduction. It follows Pana’s theme and stores no data. The Explorer still runs separately.
+
+![Pana Desktop welcome screen](docs/desktop-intro.png)
+
+When Backstage watches `juanelojga/pana-desktop`, select **Development** (`release/next`) and install **Pana Desktop** (`com.juanelojga.desktop`). The repository includes the built screen, so installation needs no local build.
+
+To test a change before it reaches `release/next`, choose **Preview** and select the PR branch. Backstage installs the preview side by side as `com.juanelojga.desktop.beta`.
+
+If Backstage watches a different repository, you can copy the entire `com.juanelojga.desktop/` folder to that repository’s root to keep its existing update source. See the [Backstage installation guide](https://github.com/juanelojga/pana-system-design/blob/c7f4e4ad675303904c252173b8c78768625aefd6/docs/getting-started.md#6-install-it-on-your-pana).
+
+To change the welcome screen, edit [src/intro/](src/intro/), run `npm run build:trick` after `npm ci`, and commit the resulting `com.juanelojga.desktop/gui/` with the source. Backstage serves these files directly. Run `npm test` to check the packaged screen and the Explorer.
+
 ## Run
 
 Use Node.js 22.12 or later.

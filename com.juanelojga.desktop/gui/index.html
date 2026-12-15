@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pana Desktop</title>
+    <script>
+      // Without a host preference, Pana's tokens follow the system theme.
+      function applyTheme(theme) {
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme
+      }
+      applyTheme(new URLSearchParams(location.search).get('theme'))
+      if (parent !== window) {
+        window.addEventListener('message', (event) => {
+          if (event.source === parent && event.data?.type === 'pana:theme') applyTheme(event.data.theme)
+        })
+        parent.postMessage({ type: 'pana:theme-request' }, '*')
+      }
+    </script>
+    <script type="module" crossorigin src="./assets/index-BycibulY.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-2KTLNXet.css">
+  </head>
+  <body>
+    <main>
+      <img src="./assets/desk-DVgaRD1k.svg" width="360" height="200" alt="">
+      <h1>Welcome to your desk</h1>
+      <p>This is an early look at Pana Desktop, a home for your favorite tricks, notes, and files.</p>
+    </main>
+  </body>
+</html>
