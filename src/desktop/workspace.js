@@ -2,7 +2,15 @@
 export function slots(layout, desk) {
   const remaining = new Set(desk.items.map((item) => item.id))
   const saved = Array.isArray(layout) ? layout : []
-  const order = saved.map((id) => (remaining.delete(id) ? id : null))
+  const groups = new Map(
+    desk.items
+      .filter((i) => i.children?.length && !saved.includes(i.id))
+      .map((i) => [i.children[0].id, i.id]),
+  )
+  const order = saved.map((id) => {
+    const key = groups.get(id) || id
+    return remaining.delete(key) ? key : null
+  })
   return [...order, ...remaining]
 }
 
@@ -20,6 +28,7 @@ function pageState(m) {
     view: m.view,
     deskId: m.deskId,
     query: m.query,
+    unplaced: m.unplaced,
     editing: m.editing,
     top: window.scrollY,
     focus: focus?.dataset?.placement,
@@ -51,6 +60,7 @@ function applyView(m, view) {
     view: missing ? 'list' : view.view,
     deskId: missing ? null : view.deskId,
     query: view.query || '',
+    unplaced: !!view.unplaced,
     editing: !!view.editing,
     modal: null,
     side: m.wide ? m.side : null,
@@ -84,18 +94,100 @@ function visit(m, view, deskId, focus, extra = {}) {
   restore(next)
 }
 
+export function stackLayout(order, stack) {
+  const ids = order.slice()
+  const start = ids.indexOf(stack.id)
+  if (start < 0) return ids
+  ids[start] = null
+  // Use the stack slot first. Then use free slots, never displace another item.
+  stack.children.forEach((child, index) => {
+    const hole = index ? ids.indexOf(null) : start
+    ids[hole < 0 ? ids.length : hole] = child.id
+  })
+  return ids
+}
+
 function adjustLayouts(m, record, result) {
-  const layouts = { ...m.device.layouts }
+  const layouts = { ...m.device.layouts, ...record.intent?.layouts }
+  const prior = {}
   for (const desk of m.data.desks) {
-    if (desk.id === result.desk || layouts[desk.id]) layouts[desk.id] = slots(layouts[desk.id], desk)
+    if (desk.id !== result.desk && !layouts[desk.id]) continue
+    const known = m.device.layouts?.[desk.id] || []
+    if (record.kind === 'group' && record.desk === desk.id && known.includes(record.intent.first)) {
+      layouts[desk.id] = known.map((id) => (id === record.intent.first ? result.focus : id))
+    }
+    layouts[desk.id] = slots(layouts[desk.id], desk)
+    if (JSON.stringify(known) !== JSON.stringify(layouts[desk.id])) prior[desk.id] = known
   }
-  return layouts
+  return { layouts, prior }
+}
+
+export function undo(m) {
+  const last = m.device.undo
+  if (!last || m.busy) return
+  if (last.original) m.edit({ kind: 'undo', original: last.original }, { layouts: last.layouts })
+  else {
+    const desk = m.desk(last.desk)
+    if (!desk) return
+    const layouts = { ...m.device.layouts, [desk.id]: slots(last.layouts[desk.id], desk) }
+    if (m.store({ layouts, undo: null }, () => undo(m))) {
+      m.dismissToast()
+      m.update({ error: null, modal: null })
+    }
+  }
+}
+
+function offerUndo(m, message) {
+  m.dismissToast()
+  m.toast = PanaToast.show({ message, action: 'Undo', duration: 6500, onAction: () => undo(m) })
+}
+
+export function reposition(m, desk, id, index, approved = false) {
+  const order = slots(m.device.layouts?.[desk.id], desk)
+  const source = order.indexOf(id)
+  if (
+    source < 0 ||
+    !Number.isInteger(index) ||
+    index < 0 ||
+    index > order.length ||
+    index > 999 ||
+    source === index
+  )
+    return
+  if (order[index] && !approved) {
+    m.show({ type: 'swap', id, index, displaced: order[index] })
+    return
+  }
+  const next = order.slice()
+  next[source] = next[index] || null
+  next[index] = id
+  const layouts = { ...m.device.layouts, [desk.id]: next }
+  const previous = { desk: desk.id, layouts: { [desk.id]: order } }
+  if (!m.store({ layouts, undo: previous }, () => reposition(m, desk, id, index))) return
+  m.update({ modal: null, error: null })
+  offerUndo(m, 'Position saved on this device')
+  restore({ focus: id })
 }
 
 function completed(m, record, result) {
-  const layouts = adjustLayouts(m, record, result)
-  if (!m.store({ outbox: null, layouts }, () => completed(m, record, result))) return
-  m.visit('desk', result.desk, result.focus)
+  const { layouts, prior } = adjustLayouts(m, record, result)
+  const change = { outbox: null, layouts }
+  if (result.undoable) change.undo = { original: result.operation, layouts: prior }
+  if (record.kind === 'undo') change.undo = null
+  if (!m.store(change, () => completed(m, record, result))) return
+  if (m.desk(result.desk)) m.visit('desk', result.desk, result.focus)
+  else m.visit('list')
+  if (result.undoable)
+    offerUndo(
+      m,
+      record.kind === 'finish'
+        ? 'Desk archived'
+        : record.kind === 'restore'
+          ? 'Desk restored'
+          : 'Desk updated',
+    )
+  else if (record.kind === 'undo') m.dismissToast()
+  if (result.duplicate) m.update({ notice: 'Already on this desk.' })
 }
 
 async function recover(m, record) {
@@ -132,6 +224,11 @@ export async function syncDesks(m, first) {
     applyView(m, { view: 'list' })
     m.notice = 'This desk is unavailable.'
   }
+  if (m.view === 'desk' && current(m, m.deskId)) {
+    const desk = m.desk()
+    m.selection = (m.selection || []).filter((id) => desk.items.some((i) => i.id === id && !i.children))
+    if (!desk.items.some((i) => i.id === m.expanded)) m.expanded = null
+  }
   if (m.view === 'desk' && !m.busy && !m.device.outbox) {
     const known = m.device.layouts?.[m.deskId]
     const order = slots(known, current(m, m.deskId))
@@ -141,7 +238,7 @@ export async function syncDesks(m, first) {
 }
 
 function submit(m, change, intent = {}, operation = crypto.randomUUID()) {
-  const record = { operation, kind: change.kind, intent }
+  const record = { operation, kind: change.kind, desk: change.desk, intent }
   const retry = () => submit(m, change, intent, operation)
   return m.perform(async (active) => {
     const last = m.device.outbox
@@ -154,6 +251,7 @@ function submit(m, change, intent = {}, operation = crypto.randomUUID()) {
     // Persist only the operation identity and local slot intent. On a lost reply
     // the receipt is authoritative. It is safe to retry with the same identity.
     if (!m.store({ outbox: record }, retry)) return
+    m.paint()
     let result
     try {
       result = await m.send('edit_desks', { operation, change: JSON.stringify(change) })

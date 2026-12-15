@@ -1,8 +1,8 @@
 # Desks progress
 
-**Current assignment** — 07 · Desk organization. [Scope and evidence](#installed-trick).
+**Current assignment** — 08 · Rewind. [Scope and evidence](#installed-trick).
 
-**Next action** — Add explicit local arrangement, one-level stacks, atomic moves, Undo and archiving.
+**Next action** — Implement reviewed chat suggestions, retry-safe saves and validated desk and draft cards.
 
 Update this summary and the relevant row at each transition. Follow the [decision rules](EXECUTION.md#human-decisions). Keep completed checkpoints and evidence references available across sessions. A dash means no record yet.
 
@@ -15,8 +15,8 @@ Update this summary and the relevant row at each transition. Follow the [decisio
 | 04 | [Priority banners](specs/04-priority-banners.md) | Verified in trick · native gaps | [Dec 14](#decision-log) | [Review 04](#review-04) | — |
 | 05 | [Desks home](specs/05-desks-home.md) | Verified in trick · native gaps | [Dec 14](#decision-log) | [Review 05](#review-05) | — |
 | 06 | [Notes and documents](specs/06-notes-and-documents.md) | Verified in trick · native gaps | [Dec 14](#decision-log) | [Review 06](#review-06) | — |
-| 07 | [Desk organization](specs/07-desk-organization.md) | In progress | [Dec 14](#decision-log) | — | — |
-| 08 | [Rewind](specs/08-rewind.md) | Approved | [Dec 14](#decision-log) | — | — |
+| 07 | [Desk organization](specs/07-desk-organization.md) | Verified in trick | [Dec 14](#decision-log) | [Review 07](#review-07) | — |
+| 08 | [Rewind](specs/08-rewind.md) | In progress | [Dec 14](#decision-log) | — | — |
 
 ## Decision log
 
@@ -179,3 +179,19 @@ The verification boundary is the packaged GUI, manifest, SDK calls, actual handl
 `npm test` passed both builds, 8 Python tests and 47 Playwright tests, including Explorer. See `~/.local/share/pana-desktop/reviews/2026-12-14/06/` for `suite.log`, `changes.patch` and `06-{state}-{width}x{height}-{theme}.png`. Reviewed light and dark in Chromium at 1440×900, 1024×768, 768×1024 and 375×812 using synthetic data and the actual package behind an emulated SDK. No physical-device or native host suite.
 
 **Self-review.** Confirmed fresh check before download and redaction after invalidation. No credentials, source bodies or inferred paths enter device state. A ten-minute maximum on owner confirmation bounds the time without a live grant API. The UI removes reference details when hidden and rechecks on return. Physical downloads and a live third-party note were not exercised. Fixed focus recovery on the native overflow reparent, then passed 12 forced-measurement rotation runs.
+
+### Review 07
+
+2026-12-14 · Arrange, group and finish · Development from `832683d` in `codex/desktop-desks`. Approved in the [decision log](#decision-log). Changed src/desktop, tests, vite.config.js and com.juanelojga.desktop.
+
+| ID | Result | Observation and evidence |
+| --- | --- | --- |
+| 07.1 | Pass | Keyboard and pointer reorders changed only local slots. Whiteboard moved from slot 1 to 6 and back without a revision change. Rejected transfers left both desks intact. Copy retained the source. Duplicates reveal their containing placement and never replace a view. |
+| 07.2 | Pass | Launch ideas, Whiteboard and the brief formed a shared stack at slot 2. Todo Lists stayed in slot 4. Cancel preserved the stack, preview assigned free slots, and Undo regrouped it. See `selected`, `expanded` and `preview`. |
+| 07.3 | Pass | Selective inverse edits preserved a concurrent rename, refused colliding placement changes and blocked nesting. Device changes have local Undo. Moved items leave holes. Buttons and menus cover drag actions. See `undo`. |
+| 07.4 | Pass | A newly installed trick appeared under Unplaced after sync. Existing layouts stayed unchanged. |
+| 07.5 | Pass | Finish requires confirmation. A second device lost the archived board and previews, then restored a neutral note slot after revocation. Favorites, files and routines are independent. See `finish` and `restored` including the gap at slot 5. |
+
+`npm test` passed both builds, 10 Python tests and 53 Playwright tests, including Explorer. See `~/.local/share/pana-desktop/reviews/2026-12-14/07/` for `suite.log`, `changes.patch` and `07-{state}-{width}x{height}-{theme}.png`. Reviewed light and dark in Chromium at 1440×900, 1024×768, 768×1024 and 375×812 using synthetic data and the actual package behind an emulated SDK. No physical-device or native host suite.
+
+**Self-review.** Found two Undo actions briefly exposed during the dismissal animation. The prior toast becomes inert and hidden from accessibility APIs immediately. Repeated the affected test and ran the complete suite. Saved views beyond verified references and routine controls remain in the owning trick.

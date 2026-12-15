@@ -95,6 +95,12 @@ export function Banner({ title, children, error = false }) {
 }
 
 export function Problem({ m }) {
+  if (m.busy && m.device.outbox && !m.error)
+    return (
+      <div class="saving quiet" role="status">
+        Saving changes…
+      </div>
+    )
   if (!m.error) return null
   return (
     <Banner title={m.error.message} error>

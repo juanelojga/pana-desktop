@@ -6,12 +6,10 @@ import unicodedata
 from uuid import uuid4
 
 import references
+from organization import (Stale, group, expand, stack_change, locate, find_ref,
+                          transfer, undo_fields, validate_items)
 from pana_trick import Fail
 from store import identifier, label, parse, target_for
-
-
-class Stale(Exception):
-    """No changes have been persisted. The caller must review current membership."""
 
 
 def folded(name):
@@ -46,22 +44,6 @@ def settings(db, data, current=None):
     subtitle = data.get("subtitle", previous.get("subtitle", ""))
     return {"name": name, "cover": cover,
             "subtitle": label(subtitle, 90) if subtitle != "" else ""}
-
-
-def locate(desk, item):
-    key = identifier(item)
-    for placement in desk["items"]:
-        if placement["id"] == key:
-            return placement
-    raise Stale
-
-
-def find_ref(desk, ref):
-    for placement in desk["items"]:
-        for entry in placement.get("children", [placement]):
-            if entry["ref"] == ref:
-                return placement
-    return None
 
 
 def verify_ref(db, ref):
@@ -113,14 +95,16 @@ class Edit:
             if "include" in data:
                 result.update(add(self.db, desk, data["include"]))
             return result
-        desk = self.load(data.get("desk"), data.get("rev"))
+        if kind == "undo":
+            return self.undo(data.get("original"))
+        desk = self.load(data.get("desk"), data.get("rev"), archived=kind == "restore")
         result = {"desk": desk["id"]}
         if kind == "rename":
             desk.update(settings(self.db, data, desk))
         elif kind == "add":
             result.update(add(self.db, desk, data.get("ref")))
         elif kind == "relink":
-            entry = locate(desk, data.get("item"))
+            entry, _ = locate(desk, data.get("item"), nested=True)
             ref = data.get("ref")
             verify_ref(self.db, ref)
             if "ref" not in entry or ref[:2] != entry["ref"][:2] or ref[:2] not in ("n:", "f:"):
@@ -130,23 +114,60 @@ class Edit:
             entry["ref"] = ref
             result["focus"] = entry["id"]
         elif kind == "remove":
-            desk["items"].remove(locate(desk, data.get("item")))
+            item, parent = locate(desk, data.get("item"), nested=True)
+            if item.get("children"):
+                raise Fail("Ungroup the stack before removing it.")
+            parent.remove(item)
+        elif kind in ("move", "copy"):
+            destination = self.load(data.get("to"), data.get("toRev"))
+            return transfer(desk, destination, data, lambda ref: verify_ref(self.db, ref))
+        elif kind == "group":
+            result["focus"] = group(desk, data)
+        elif kind == "ungroup":
+            result["focus"] = expand(desk, data.get("item"))
+        elif kind in ("rename_stack", "put_in_stack", "take_out"):
+            result["focus"] = stack_change(desk, data)
+        elif kind == "finish":
+            if data.get("confirmed") is not True:
+                raise Fail("Confirm before finishing a desk.")
+            desk["archived"] = True
+        elif kind == "restore":
+            # Keep unavailable IDs as neutral slots. Never copy old titles or
+            # snapshots from history back into the authoritative catalog.
+            references.prune(self.db)
+            desk["archived"] = False
         else:
             raise Fail("Unsupported edit.")
         return result
+
+    def undo(self, original):
+        row = self.db.execute("""SELECT history FROM receipts WHERE operation = ?
+                                 AND created >= unixepoch() - 86400""", (identifier(original),)).fetchone()
+        if not row or not row["history"]:
+            raise Fail("This edit can no longer be undone.")
+        changes = json.loads(row["history"])
+        for key, history in changes.items():
+            if "after" not in history:
+                raise Fail("This edit can no longer be undone.")
+            after = history["after"]
+            current = get(self.db, key)
+            desk = self.load(key, current["rev"], archived=after["archived"])
+            undo_fields(desk, history["before"], after)
+            match = named(self.db, desk["name"])
+            if match and match["id"] != key:
+                raise Stale
+        return {"desk": next(iter(changes))}
 
     def commit(self):
         changes = {}
         for key, desk in self.desks.items():
             if self.before[key] == desk:
                 continue
-            if len(desk["items"]) > 500:
-                raise Fail("This desk is full.")
             desk["rev"] += 1
             self.db.execute("""INSERT INTO desks VALUES (?, ?, ?)
                                ON CONFLICT(id) DO UPDATE SET folded = excluded.folded, body = excluded.body""",
                             (key, folded(desk["name"]), json.dumps(desk)))
-            changes[key] = {"before": self.before[key], "rev": desk["rev"]}
+            changes[key] = {"before": self.before[key], "after": desk}
         return changes
 
 
@@ -168,10 +189,15 @@ def edit(db, operation, change):
     work = Edit(db)
     try:
         result = work.apply(data)
+        for desk in work.desks.values():
+            validate_items(desk)
     except Stale:
         return {"conflict": True, "found": False}
     changes = work.commit()
-    result.update(found=True, operation=operation)
+    if data.get("kind") == "undo":
+        db.execute("UPDATE receipts SET history = NULL WHERE operation = ?", (data["original"],))
+        changes = {}
+    result.update(found=True, operation=operation, undoable=bool(changes))
     db.execute("UPDATE receipts SET history = NULL WHERE history IS NOT NULL AND created < unixepoch() - 86400")
     db.execute("INSERT INTO receipts(operation, signature, result, history) VALUES (?, ?, ?, ?)",
                (operation, signature, json.dumps(result), json.dumps(changes) if changes else None))

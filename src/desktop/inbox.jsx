@@ -131,7 +131,14 @@ export function openAlert(m, item) {
     }
     const { app, action } = describe(m, item)
     if (!action) return
-    m.update({ view: 'library', side: null, modal: null, query: app?.name || '', editing: false })
+    m.update({
+      view: 'library',
+      unplaced: false,
+      side: null,
+      modal: null,
+      query: app?.name || '',
+      editing: false,
+    })
     const target = app
       ? Array.from(document.querySelectorAll('.library .launch')).find(
           (el) => el.dataset.app === app.id,

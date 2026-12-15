@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from 'preact/hooks'
 import { Button, Tool, Empty, Field, Icon, Menu, Panel, contextProps } from './ui'
+import { placement } from './workspace'
 import welcome from './desk.svg'
 
 export function pins(m) {
@@ -10,7 +11,7 @@ export function pins(m) {
 function save(m, ids, message) {
   if (!m.store({ pins: ids })) return
   m.update({ error: null })
-  m.toast?.dismiss()
+  m.dismissToast()
   m.toast = PanaToast.show({ message, duration: 2400 })
 }
 
@@ -267,8 +268,10 @@ function PinList({ m, editing }) {
 
 export function Library({ m }) {
   const list = m.data.library
-  const matches = list.filter((app) =>
-    app.name.toLocaleLowerCase().includes(m.query.trim().toLocaleLowerCase()),
+  const matches = list.filter(
+    (app) =>
+      (!m.unplaced || !m.data.desks.some((d) => placement(d, 't:' + app.id))) &&
+      app.name.toLocaleLowerCase().includes(m.query.trim().toLocaleLowerCase()),
   )
   const sync = () => m.ask({ sync: true })
   return (
@@ -311,7 +314,7 @@ export function Library({ m }) {
       ) : (
         <>
           <p class="quiet">Choose a trick to ask Pana for an opening card in chat.</p>
-          <div class="filter">
+          <div class="filter library-filter">
             <Field
               type="search"
               aria-label="Search tricks"
@@ -330,6 +333,13 @@ export function Library({ m }) {
                 }
               }}
             />
+            <Button
+              aria-pressed={!!m.unplaced}
+              variant={m.unplaced ? 'primary' : 'secondary'}
+              onClick={() => m.update({ unplaced: !m.unplaced })}
+            >
+              Unplaced
+            </Button>
           </div>
           {matches.length ? (
             <div class="tiles">
@@ -351,7 +361,9 @@ export function Library({ m }) {
             <Empty
               title="No matches"
               icon="search-01"
-              actions={<Button onClick={() => m.update({ query: '' })}>Clear search</Button>}
+              actions={
+                <Button onClick={() => m.update({ query: '', unplaced: false })}>Clear search</Button>
+              }
             >
               Try a different trick name.
             </Empty>

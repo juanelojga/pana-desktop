@@ -1,10 +1,11 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { Menu, Button, Empty, Panel, Field, Selector, Group, Switch, Tool, Banner, Icon } from './ui'
 import { appActions, Launch, Emblem } from './library'
-import { slots, placement } from './workspace'
+import { undo, placement } from './workspace'
 import valley from './valley.svg'
 import studio from './studio.svg'
 import { referenceApp, titleOf, RefTile, ReferencePicker } from './references'
+import { Grid, extraActions, ArrangeDialog, member } from './arrange'
 import './desks.css'
 
 const covers = { valley, studio }
@@ -73,6 +74,7 @@ function Cover({ desk, small }) {
 
 function DeskList({ m }) {
   const list = m.data.desks.filter((d) => !d.archived)
+  const archived = m.data.desks.filter((d) => d.archived)
   const create = () => m.show({ type: 'name' })
   return (
     <>
@@ -112,6 +114,22 @@ function DeskList({ m }) {
           </div>
         )}
       </section>
+      {archived.length > 0 && (
+        <Group label="Finished desks" helper="Restoring checks which references are still available.">
+          {archived.map((d) => (
+            <div key={d.id} class="pana-group__row">
+              <span>{d.name}</span>
+              <Button
+                aria-label={'Restore ' + d.name}
+                disabled={m.busy}
+                onClick={() => m.edit({ kind: 'restore', desk: d.id, rev: d.rev })}
+              >
+                Restore
+              </Button>
+            </div>
+          ))}
+        </Group>
+      )}
       <div class="home-choice">
         <Group
           label="On this device"
@@ -287,6 +305,19 @@ function Picker({ m, desk }) {
 function Conflict({ m, modal }) {
   const { change, intent } = modal
   const desk = m.desk(change.desk)
+  const destination = change.to && m.desk(change.to)
+  const retryable =
+    !['undo', 'finish', 'restore', 'ungroup', 'group', 'put_in_stack', 'take_out'].includes(
+      change.kind,
+    ) &&
+    (!change.to || destination)
+  if (change.kind === 'undo')
+    return (
+      <Panel m={m} title="This desk changed">
+        <p>Cannot undo this edit because an affected item changed. Your current desks are unchanged.</p>
+        <Button onClick={() => m.visit('list')}>Review desks</Button>
+      </Panel>
+    )
   return (
     <Panel m={m} title="This desk changed" form>
       {desk ? (
@@ -299,6 +330,12 @@ function Conflict({ m, modal }) {
               <li key={i.id}>{titleOf(m, i)}</li>
             ))}
           </ul>
+          {destination && (
+            <p>
+              Destination <strong>{destination.name}</strong> now contains{' '}
+              {destination.items.map((i) => titleOf(m, i)).join(', ') || 'no items'}.
+            </p>
+          )}
           {change.name && (
             <p>
               Rename to <strong>{change.name}</strong>
@@ -310,11 +347,16 @@ function Conflict({ m, modal }) {
       )}
       <div class="buttons">
         <Button onClick={() => m.show(null)}>Cancel</Button>
-        {!!desk && (
+        {!!desk && retryable && (
           <Button
             variant="primary"
             disabled={m.busy}
-            onClick={() => m.edit({ ...change, rev: desk.rev }, intent)}
+            onClick={() =>
+              m.edit(
+                { ...change, rev: desk.rev, ...(destination ? { toRev: destination.rev } : {}) },
+                intent,
+              )
+            }
           >
             Apply again
           </Button>
@@ -332,7 +374,7 @@ export function DeskDialogs({ m }) {
   if (modal.type === 'references' && m.desk())
     return <ReferencePicker m={m} desk={m.desk()} choose={place} />
   if (modal.type === 'relink' && m.desk()) {
-    const item = m.desk().items.find((i) => i.id === modal.item)
+    const item = member(m.desk(), modal.item)
     return item ? (
       <ReferencePicker m={m} desk={m.desk()} item={item} />
     ) : (
@@ -343,14 +385,17 @@ export function DeskDialogs({ m }) {
   }
   if (modal.type === 'place') return <Place m={m} refKey={modal.ref} />
   if (modal.type === 'conflict') return <Conflict m={m} modal={modal} />
+  return <ArrangeDialog m={m} desk={m.desk()} />
 }
 
-export function Tile({ m, desk, item }) {
-  if (!item.ref.startsWith('t:')) return <RefTile m={m} desk={desk} item={item} />
+export function Tile({ m, desk, item, stack }) {
+  const extra = extraActions(m, desk, item, stack)
+  if (!item.ref.startsWith('t:')) return <RefTile m={m} desk={desk} item={item} extra={extra} />
   const id = item.ref.slice(2)
   const app = m.app(id)
   const actions = [
     ...(app ? appActions(m, id) : []),
+    ...extra,
     {
       label: 'Remove from desk',
       run: () => m.edit({ kind: 'remove', desk: desk.id, rev: desk.rev, item: item.id }),
@@ -372,9 +417,11 @@ function Board({ m, desk }) {
   const options = [
     { label: 'Rename desk', run: () => m.show({ type: 'name', desk: desk.id, rev: desk.rev }) },
     { label: 'New desk', run: () => m.show({ type: 'name' }) },
+    ...(m.device.undo && (m.device.undo.original || m.device.undo.desk === desk.id)
+      ? [{ label: 'Undo last change', run: () => undo(m) }]
+      : []),
+    { label: 'Finish desk', run: () => m.show({ type: 'finish', rev: desk.rev }) },
   ]
-  const order = slots(m.device.layouts?.[desk.id], desk)
-  const items = new Map(desk.items.map((i) => [i.id, i]))
   const add = () => m.show({ type: 'picker' })
   return (
     <section class="desk-board">
@@ -390,21 +437,26 @@ function Board({ m, desk }) {
         </div>
       </div>
       <Cover desk={desk} />
-      <h2 class="major">
-        {desk.items.some((i) => !i.ref.startsWith('t:')) ? 'On this desk' : 'Shortcuts'}
-      </h2>
+      <div class="bar">
+        <h2 class="major">
+          {desk.items.some((i) => !i.ref?.startsWith('t:')) ? 'On this desk' : 'Shortcuts'}
+        </h2>
+        {!!desk.items.length && (
+          <Button
+            variant="ghost"
+            aria-pressed={m.arranging}
+            onClick={() => m.update({ arranging: !m.arranging, selection: [], expanded: null })}
+          >
+            {m.arranging ? 'Done' : 'Arrange'}
+          </Button>
+        )}
+      </div>
       {!desk.items.length ? (
         <Empty title="Your desk is empty" actions={<Button onClick={add}>Add a shortcut</Button>}>
           Put an installed trick here to keep it close.
         </Empty>
       ) : (
-        <div class="tiles board-slots">
-          {order.map((id, index) => (
-            <div class="slot" data-slot={index} key={id || 'gap-' + index}>
-              {id && <Tile m={m} desk={desk} item={items.get(id)} />}
-            </div>
-          ))}
-        </div>
+        <Grid m={m} desk={desk} Tile={Tile} />
       )}
     </section>
   )

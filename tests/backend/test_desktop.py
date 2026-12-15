@@ -247,3 +247,56 @@ class DesktopTest(unittest.TestCase):
         self.assertEqual(self.call("workspace")["desks"][0]["items"], [{"id": placement, "ref": moved}])
         self.sync([APPS[0]])
         self.assertEqual(self.call("workspace")["refs"], [])
+
+    def test_cross_desk_move_duplicate_rollback_and_selective_undo(self):
+        self.sync()
+        a = self.edit("create", name="A", include="t:test.todo")["desk"]
+        b = self.edit("create", name="B")["desk"]
+        item = self.call("workspace")["desks"][0]["items"][0]["id"]
+        args = {"desk": a, "rev": 1, "item": item, "to": b, "toRev": 1}
+        self.assertTrue(self.edit("move", **dict(args, toRev=2))["conflict"])
+        self.assertEqual([len(d["items"]) for d in self.call("workspace")["desks"]], [1, 0])
+        copy = self.edit("copy", **args)
+        self.assertNotEqual(copy["focus"], item)
+        self.assertTrue(self.edit("move", **dict(args, toRev=2))["duplicate"])
+        self.assertEqual([len(d["items"]) for d in self.call("workspace")["desks"]], [1, 1])
+        self.edit("undo", original=copy["operation"])
+        moved = self.edit("move", **dict(args, toRev=3))
+        self.assertEqual([len(d["items"]) for d in self.call("workspace")["desks"]], [0, 1])
+        self.edit("add", desk=b, rev=4, ref="t:test.notes")
+        self.edit("rename", desk=a, rev=2, name="Renamed")
+        self.edit("undo", original=moved["operation"])
+        first, second = self.call("workspace")["desks"]
+        self.assertEqual(first["name"], "Renamed")
+        self.assertEqual(first["items"], [{"id": item, "ref": "t:test.todo"}])
+        self.assertEqual([i["ref"] for i in second["items"]], ["t:test.notes"])
+        self.edit("undo", original=moved["operation"], fails=True)
+        moved = self.edit("move", desk=a, rev=first["rev"], item=item, to=b, toRev=second["rev"])
+        self.edit("add", desk=a, rev=first["rev"]+1, ref="t:test.todo")
+        self.assertTrue(self.edit("undo", original=moved["operation"])["conflict"])
+        self.assertEqual([len(d["items"]) for d in self.call("workspace")["desks"]], [1, 2])
+
+    def test_one_level_mixed_stacks_archive_and_guarded_restore(self):
+        self.sync()
+        n, f = self.supply({"kind":"note", "owner":"test.notes", "path":"Travel/Plan"},
+                           {"kind":"file","file":"a.pdf","date":"2026-10-30"})["refs"]
+        desk = self.edit("create", name="Travel")["desk"]
+        ids = [self.edit("add", desk=desk, rev=i+1, ref=ref)["focus"]
+               for i, ref in enumerate([n, f, "t:test.todo", "t:test.notes"])]
+        self.edit("group", desk=desk, rev=5, name="Bad", items=[ids[0], ids[0]], fails=True)
+        stack = self.edit("group", desk=desk, rev=5, name="Trip", items=ids[2::-1])["focus"]
+        self.edit("group", desk=desk, rev=6, name="Bad", items=[stack, ids[3]], fails=True)
+        self.assertTrue(self.edit("add", desk=desk, rev=6, ref=n)["duplicate"])
+        self.assertEqual(self.call("media_target", desk=desk, item=ids[1], ref=f)["file"], "a.pdf")
+        self.edit("finish", desk=desk, rev=6, fails=True)
+        self.edit("finish", desk=desk, rev=6, confirmed=True)
+        self.call("media_target", desk=desk, item=ids[1], ref=f, fails=True)
+        self.assertTrue(self.edit("add", desk=desk, rev=7, ref="t:test.todo")["conflict"])
+        self.supply({"ref":n,"available":False})
+        self.edit("restore", desk=desk, rev=7)
+        restored = self.call("workspace")
+        self.assertNotIn("Travel/Plan", json.dumps(restored))
+        self.assertEqual(restored["library"], APPS)
+        self.assertEqual(restored["desks"][0]["items"][0]["name"], "Trip")
+        self.edit("ungroup", desk=desk, rev=8, item=stack)
+        self.assertEqual([i["id"] for i in self.call("workspace")["desks"][0]["items"]], ids[2::-1]+[ids[3]])

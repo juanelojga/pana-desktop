@@ -27,6 +27,14 @@ export function session(sdk, paint) {
     paint,
   }
 
+  function dismissToast() {
+    if (!state.toast) return
+    state.toast.el.inert = true
+    state.toast.el.setAttribute('aria-hidden', 'true')
+    state.toast.dismiss()
+    state.toast = null
+  }
+
   function reset() {
     generation++
     state.clearAccess()
@@ -35,7 +43,7 @@ export function session(sdk, paint) {
     state.selection = []
     state.arranging = false
     PanaContextMenu.close()
-    state.toast?.dismiss()
+    dismissToast()
     clearTimeout(state.due)
     state.banner = null
     state.data = null
@@ -148,6 +156,7 @@ export function session(sdk, paint) {
   }
 
   function ask(options) {
+    dismissToast()
     const { sync, id, references } = options
     const scope = state.data.scope
     const origin = options.origin || document.activeElement
@@ -228,6 +237,7 @@ export function session(sdk, paint) {
   installDelivery(state)
   return Object.assign(state, {
     readDevice,
+    dismissToast,
     refresh,
     store,
     perform,

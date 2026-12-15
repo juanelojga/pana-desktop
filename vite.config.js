@@ -53,6 +53,7 @@ function desktopTrick() {
     'alertdialog',
     'overflowlist',
     'tabs',
+    'checkbox',
     'timeinput',
     'group',
     'selector',
