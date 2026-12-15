@@ -7,12 +7,12 @@ import {
   probes,
   capture,
   inspect,
-  pin,
   expectMenuAt,
 } from './trick.js'
 
 test.use({ hasTouch: true, viewport: { width: 375, height: 812 } })
 
+const pinsPanel = (page) => page.getByRole('tabpanel', { name: 'Favorites' })
 const dock = (page) => page.getByRole('navigation', { name: 'Favorites' })
 const more = (page) => dock(page).getByRole('button', { name: /More/ })
 const sheet = (page) => page.getByRole('dialog', { name: 'Favorites' })
@@ -44,9 +44,10 @@ test('02.1 hold, scroll, cancel and tap are distinct', async ({ page, desktop })
   await expect(page.getByRole('menu')).toHaveCount(0)
   await gesture(target, 'hold')
   await menu(page, 'Pin to favorites').tap()
-  await expect(dock(page).getByText('Routines')).toBeVisible()
+  await page.getByRole('tab', { name: 'Favorites' }).tap()
+  await expect(pinsPanel(page).getByText('Routines')).toBeVisible()
   expect(desktop.calls).not.toContain('request_open')
-  await button(dock(page), 'Open Routines').tap()
+  await button(pinsPanel(page), 'Open Routines').tap()
   await expect.poll(() => launches).toEqual(['example.3'])
   expect(desktop.calls).not.toContain('request_open')
   expect(desktop.messages).toEqual([])
@@ -59,11 +60,8 @@ for (const theme of ['light', 'dark'])
       desktop,
     }) => {
       await desktop.sync()
+      await desktop.seedDevice(page, { home: true, pins: apps.slice(0, 5).map((app) => app.id) })
       await desktop.open(page, '?theme=' + theme)
-      await expect(more(page)).toHaveCount(0)
-      for (const app of apps.slice(0, 4)) await pin(page, app.name)
-      await expect(more(page)).toBeHidden()
-      await pin(page, apps[4].name)
       await expect(more(page)).toBeVisible()
       await more(page).focus()
       await page.locator('.pana-overflow-list').evaluate((el) => el._panaOverflow.layout())
@@ -80,8 +78,6 @@ for (const theme of ['light', 'dark'])
       ])
       await page.keyboard.press('Escape')
       await expect(more(page)).toBeFocused()
-      const search = page.getByRole('searchbox')
-      await search.fill('todo')
       await page.evaluate(() => {
         window.writes = 0
         const set = Storage.prototype.setItem
@@ -101,7 +97,6 @@ for (const theme of ['light', 'dark'])
       await expect(sheet(page)).toBeVisible()
       await button(sheet(page), 'Close').press('Enter')
       await expect(sheet(page)).not.toBeVisible()
-      await expect(search).toHaveValue('todo')
       expect(await page.evaluate(() => window.writes)).toBe(0)
       await more(page).press('Enter')
       await button(sheet(page), 'Unpin Design Showcase').tap()
@@ -126,7 +121,9 @@ for (const theme of ['light', 'dark'])
         [280, 410],
         [720, 450],
       ])
-      await button(dock(page), 'Manage favorites').tap()
+      await page.getByRole('tab', { name: 'Favorites' }).tap()
+      await expect(dock(page)).toHaveCount(0)
+      await inspect(page, '02-favorites-long', [[320, 390], [280, 410], [720, 450]])
       await page.evaluate(() => {
         const set = Storage.prototype.setItem
         Storage.prototype.setItem = function () {
@@ -134,16 +131,16 @@ for (const theme of ['light', 'dark'])
           throw Error()
         }
       })
-      await button(sheet(page), 'Unpin ' + name).tap()
-      await expect(sheet(page).getByRole('alert')).toBeVisible()
-      await expect(button(sheet(page), 'Unpin ' + name)).toBeVisible()
-      await button(sheet(page), 'Try again').tap()
-      await expect(sheet(page).getByText('No favorites yet')).toBeVisible()
+      await button(pinsPanel(page), 'Unpin ' + name).tap()
+      await expect(page.getByRole('alert')).toBeVisible()
+      await expect(button(pinsPanel(page), 'Unpin ' + name)).toBeVisible()
+      await button(page, 'Try again').tap()
+      await expect(pinsPanel(page).getByText('No favorites yet')).toBeVisible()
     })
 
     test('02 responsive controls ' + theme, async ({ page, desktop }) => {
       await desktop.sync()
-      await desktop.seedDevice(page, { pins: apps.map((a) => a.id) })
+      await desktop.seedDevice(page, { home: true, pins: apps.map((a) => a.id) })
       await desktop.open(page, '?theme=' + theme)
       await expect(more(page)).toBeVisible()
       await inspect(page, '02-favorites')
@@ -155,6 +152,7 @@ for (const theme of ['light', 'dark'])
       await inspect(page, '02-sheet')
       await page.keyboard.press('Escape')
       await expect(sheet(page)).toBeHidden()
+      await button(page, 'Configuration').click()
       for (const [width, height] of probes) {
         await page.setViewportSize({ width, height })
         const first = page.locator('.tile .launch').first()

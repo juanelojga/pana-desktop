@@ -9,17 +9,12 @@
   import welcome from '../../desk.svg'
   import { pins, appActions } from './library'
   import { trickArt } from './trick-art'
-  import { placement } from '../../services/workspace'
   import type { Session } from '../../state/session.svelte'
 
   let { m }: { m: Session } = $props()
   const list = $derived(m.workspace.library)
   const matches = $derived(
-    list.filter(
-      (app) =>
-        (!m.unplaced || !m.workspace.desks.some((d) => placement(d, 't:' + app.id))) &&
-        app.name.toLocaleLowerCase().includes(m.query.trim().toLocaleLowerCase()),
-    ),
+    list.filter((app) => app.name.toLocaleLowerCase().includes(m.query.trim().toLocaleLowerCase())),
   )
   const sync = () => m.ask({ sync: true })
 </script>
@@ -52,16 +47,7 @@
             }
           }}
         />
-        <Button
-          aria-pressed={!!m.unplaced}
-          variant={m.unplaced ? 'primary' : 'secondary'}
-          onclick={() => m.update({ unplaced: !m.unplaced })}
-        >
-          Unplaced
-        </Button>
       </div>
-    {/if}
-    {#if list.length > 0}
       <div class="actions">
         <Tool label="Refresh tricks with Pana" icon="refresh-01" onclick={sync} />
         <Button
@@ -74,12 +60,9 @@
       </div>
     {/if}
   </div>
-  {#if m.editing || !list.length}
-    <Button variant="ghost" onclick={() => m.visit({ view: 'list' })}>Manage desks</Button>
-  {/if}
   {#if !list.length}
     <div class="onboard">
-      <Empty title="Welcome to your desk">
+      <Empty title="Welcome to Desktop">
         Ask Pana to bring your installed tricks here, then pin the ones you use most.
         {#snippet art()}
           <div class="pana-empty-state__art">
@@ -120,7 +103,7 @@
     <Empty title="No matches" icon="search-01">
       Try a different trick name.
       {#snippet actions()}
-        <Button onclick={() => m.update({ query: '', unplaced: false })}>Clear search</Button>
+        <Button onclick={() => m.update({ query: '' })}>Clear search</Button>
       {/snippet}
     </Empty>
   {/if}

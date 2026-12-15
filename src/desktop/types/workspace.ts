@@ -42,7 +42,7 @@ export interface Workspace {
   serverTime: number
 }
 export type Snapshot = Omit<Workspace, 'refs'> & { refs: (Reference & { deadline: number })[] }
-export type View = 'home' | 'library' | 'list' | 'desk' | 'review'
+export type View = 'home' | 'library' | 'favorites' | 'list' | 'desk' | 'review'
 export interface Page {
   view: View
   deskId?: string | null
@@ -53,10 +53,10 @@ export interface Page {
   deskButton?: string
   editing?: boolean
   query?: string
-  unplaced?: boolean
 }
 export type Navigation = { replace?: boolean } & (
-  | { view: 'home' | 'library' | 'list'; editing?: boolean }
+  | { view: 'home' | 'list' }
+  | { view: 'library' | 'favorites'; editing?: boolean; query?: string; keepFocus?: boolean }
   | { view: 'desk'; deskId: string; focus?: string; card?: 'desk' }
   | { view: 'review'; draftId: string; card?: 'draft' }
 )

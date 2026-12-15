@@ -16,7 +16,7 @@ for (const id of [dir, dir + '.beta']) {
     await page.setViewportSize({ width: 375, height: 640 })
     await desktop.open(page, '?theme=dark', id)
     await expect(button(page, 'Get my tricks')).toBeVisible()
-    await expect(page.getByRole('heading', { name: 'Welcome to your desk' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Welcome to Desktop' })).toBeVisible()
     await page.locator('main img').evaluate((image) => image.decode())
     await expect(page.locator('html')).toHaveJSProperty('scrollWidth', 375)
     await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark')

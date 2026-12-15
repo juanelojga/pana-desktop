@@ -58,6 +58,7 @@ test('03.3–5 only a confirmed local destination or observed set becomes read',
   await desktop.rule('app:example.0', 'listing', 'priority')
   await desktop.sync([{ ...apps[0], name: 'Tasks' }, apps[1]])
   await desktop.open()
+  await page.getByRole('tab', { name: 'Favorites' }).click()
   await open(page)
   await expect(badge(page)).toHaveText('3')
   await expect(button(page, 'Open task')).toHaveCount(0)
@@ -68,6 +69,7 @@ test('03.3–5 only a confirmed local destination or observed set becomes read',
   desktop.fail = null
   await button(page, 'Try again').click()
   await expect(page.getByRole('searchbox')).toHaveValue('Tasks')
+  await expect(page.getByRole('tab', { name: 'All tricks' })).toHaveAttribute('aria-selected', 'true')
   await expect(badge(page)).toHaveText('2')
   await open(page)
   await desktop.sync([apps[1]])

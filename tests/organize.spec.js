@@ -1,4 +1,4 @@
-import { test, expect, apps, button, manageDesks, menu, inspect, capture } from './trick.js'
+import { test, expect, apps, button, menu, inspect, capture } from './trick.js'
 
 const board = (page) => page.locator('.desk-board')
 const modal = (page) => page.getByRole('dialog')
@@ -95,8 +95,8 @@ test('07.2 mixed grouping, expansion, preview, cancel and ungroup', async ({
   await setup(desktop, page)
   await desktop.open()
   const other = await browser.newPage()
+  await desktop.seedDevice(other, { home: true })
   await desktop.open(other)
-  await manageDesks(other)
   await button(other, 'Open Studio').click()
   await button(page, 'Arrange').click()
   for (const name of ['Launch ideas', 'Whiteboard', 'Design brief.pdf']) await select(page, name)
@@ -120,7 +120,7 @@ test('07.2 mixed grouping, expansion, preview, cancel and ungroup', async ({
   await button(page, 'Undo').click()
   await expect(cell(page, 1)).toContainText('Design')
 })
-test('07.4–5 unplaced, finish, recheck and restore on another device', async ({
+test('07.4–5 finish, recheck and restore on another device', async ({
   page,
   browser,
   desktop,
@@ -151,10 +151,10 @@ test('07.4–5 unplaced, finish, recheck and restore on another device', async (
   await desktop.sync([...apps, { id: 'extra', name: 'New install', icon: 'grid-view' }])
   await desktop.refresh()
   await expect(board(page)).not.toContainText('New install')
-  await button(page.getByRole('navigation', { name: 'Desktop views' }), 'All tricks').click()
-  await button(page, 'Unplaced').click()
+  await button(page.getByRole('navigation', { name: 'Desktop views' }), 'Configuration').click()
+  await expect(button(page, 'Unplaced')).toHaveCount(0)
   await expect(page.locator('.library')).toContainText('New install')
-  await expect(page.locator('.library')).not.toContainText('Todo Lists')
+  await expect(page.locator('.library')).toContainText('Todo Lists')
   await second.close()
 })
 for (const theme of ['light', 'dark'])

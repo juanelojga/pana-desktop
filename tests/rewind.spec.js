@@ -1,4 +1,4 @@
-import { test, expect, apps, button, manageDesks, menu, inspect, manifest } from './trick.js'
+import { test, expect, apps, button, menu, inspect, manifest } from './trick.js'
 
 const drafts = async (desktop) => (await desktop.call('workspace')).drafts
 const desks = async (desktop) => (await desktop.call('workspace')).desks
@@ -26,8 +26,8 @@ test('08.1–2 only an explicit chat request proposes a desk, cancel discards it
 }) => {
   expect(Object.keys(manifest.links).sort()).toEqual(['desk', 'draft'])
   await desktop.sync()
+  await desktop.seedDevice(page, { home: true })
   await desktop.open()
-  await manageDesks(page)
   expect(desktop.messages).toHaveLength(0)
   await button(page, 'Save from chat').click()
   await expect(page.getByText('Waiting for suggestions')).toBeVisible()
@@ -294,8 +294,8 @@ test('08.2 entering a name immediately after opening review keeps the field focu
   page,
 }) => {
   await start(desktop)
+  await desktop.seedDevice(page, { home: true })
   await desktop.open()
-  await manageDesks(page)
   // Move focus in the same frame as navigation, before deferred focus restoration.
   await button(page, 'Review Cuenca').evaluate((opener) => {
     opener.click()
